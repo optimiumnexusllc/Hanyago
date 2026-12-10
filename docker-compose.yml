@@ -41,8 +41,8 @@ services:
     restart: unless-stopped
     ports: ["80:80", "443:443"]
     environment:
-      API_DOMAIN: ${API_DOMAIN:?ex. api.hanyago.ml}
-      ADMIN_DOMAIN: ${ADMIN_DOMAIN:?ex. admin.hanyago.ml}
+      API_DOMAIN: ${API_DOMAIN:?ex. api.hanyago.ne}
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN:?ex. admin.hanyago.ne}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddydata:/data
