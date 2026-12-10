@@ -72,6 +72,7 @@ flowchart LR
 | Retour arrière | Automatique si un contrôle échoue ; manuel en une commande | `deploy/scripts/rollback.sh` |
 | Surveillance | Contrôle toutes les 15 min, certificat HTTPS compris ; une panne ouvre un ticket GitHub, le retour à la normale le ferme | `.github/workflows/surveillance.yml` |
 | Dépendances | Pull requests hebdomadaires de mise à jour, testées par la CI | `.github/dependabot.yml` |
+| APK d'essai | Applications passager et chauffeur construites à chaque modification du code mobile, à installer directement | `.github/workflows/android.yml` |
 | Apps mobiles | AAB (Google Play) et APK signés sur un tag `mobile-vX.Y.Z` | `.github/workflows/mobile.yml` |
 
 **Une seule image pour tous les environnements.** L'adresse de l'API n'est plus figée dans le back-office au moment de la construction : elle est lue au démarrage du conteneur. L'image validée en préproduction est donc exactement celle qui part en production.
