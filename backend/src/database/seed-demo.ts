@@ -8,11 +8,11 @@ import Redis from 'ioredis';
 import dataSource from './data-source';
 import { Driver, DriverStatus, PaymentMethod, PaymentStatus, Ride, RideStatus, Tenant, User, UserRole } from './entities';
 
-const FIRST = ['Moussa', 'Awa', 'Seydou', 'Fatoumata', 'Bakary', 'Aminata', 'Oumar', 'Kadiatou', 'Ibrahim', 'Mariam', 'Souleymane', 'Djeneba', 'Mamadou', 'Hawa', 'Adama'];
+const FIRST = ['Moussa', 'Aïchatou', 'Issoufou', 'Mariama', 'Abdoulaye', 'Hadiza', 'Ibrahim', 'Zeinabou', 'Souley', 'Rakia', 'Hamidou', 'Fati', 'Boubacar', 'Haoua', 'Amadou'];
 const PLACES: [string, number, number][] = [
-  ['ACI 2000', 13.5116, 2.1254], ['Badalabougou', 13.4924, 2.1393], ['Hamdallaye', 13.5174, 2.1083], ['Grand Marché', 13.5234, 2.1293],
-  ['Hippodrome', 13.5324, 2.1433], ['Kalaban Coura', 13.4624, 2.1483], ['Magnambougou', 13.4874, 2.1833], ['Lafiabougou', 13.5124, 2.0833],
-  ['Aéroport Modibo Keïta', 13.4064, 2.1783], ['Faladié', 13.4774, 2.1683], ['Missira', 13.5284, 2.1383], ['Quinzambougou', 13.5204, 2.1503],
+  ['Plateau', 13.5200, 2.1050], ['Yantala', 13.5300, 2.0900], ['Koira Kano', 13.5550, 2.1150], ['Lazaret', 13.5450, 2.0800],
+  ['Grand Marché', 13.5150, 2.1200], ['Petit Marché', 13.5110, 2.1140], ['Gamkalley', 13.5050, 2.1350], ['Banifandou', 13.5350, 2.1300],
+  ['Aéroport Diori Hamani', 13.4815, 2.1836], ['Harobanda', 13.4980, 2.1120], ['Talladjé', 13.5000, 2.1550], ['Dar Es Salam', 13.5350, 2.1500],
 ];
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 const pick = <T,>(l: T[]) => l[Math.floor(Math.random() * l.length)];
@@ -92,7 +92,7 @@ async function main() {
         pickupLat: plat, pickupLng: plng, pickupAddress: pa, dropoffLat: dlat, dropoffLng: dlng, dropoffAddress: da,
         estimatedDistanceM: Math.round(rnd(1500, 9000)), estimatedDurationS: Math.round(rnd(400, 1800)), estimatedFare: fare,
         finalFare: done ? fare : null as any, commission: done ? Math.round(fare * 0.15) : null as any, driverEarning: done ? Math.round(fare * 0.85) : null as any,
-        currency: 'XOF', paymentMethod: pick([PaymentMethod.CASH, PaymentMethod.CASH, PaymentMethod.ORANGE_MONEY, PaymentMethod.WAVE, PaymentMethod.MOOV_MONEY]),
+        currency: 'XOF', paymentMethod: pick([PaymentMethod.CASH, PaymentMethod.CASH, PaymentMethod.AIRTEL_MONEY, PaymentMethod.ZAMANI_CASH, PaymentMethod.MOOV_MONEY]),
         paymentStatus: done ? PaymentStatus.SUCCEEDED : PaymentStatus.CANCELLED, startPin: '0000', shareToken: `demo-${day}-${k}-${Math.random().toString(36).slice(2, 10)}`,
         createdAt: at, completedAt: done ? new Date(at.getTime() + 20 * 60_000) : null as any, passengerRating: done ? pick([4, 5, 5, 5]) : null as any,
       }));

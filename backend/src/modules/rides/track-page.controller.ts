@@ -69,7 +69,7 @@ const STEPS={searching:0,scheduled:0,accepted:1,arrived:2,in_progress:3,complete
 const LABEL={searching:['Recherche d’un chauffeur','Un instant…'],scheduled:['Course réservée','Le chauffeur sera attribué avant l’heure prévue'],accepted:['Le chauffeur arrive','En route vers le point de départ'],arrived:['Le chauffeur est arrivé','Au point de prise en charge'],in_progress:['En route','Trajet en cours vers la destination'],completed:['Arrivé à destination','Le trajet est terminé'],no_driver:['Aucun chauffeur trouvé','La demande a expiré']};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const HAS_MAP=typeof L!=='undefined';
-const map=HAS_MAP?L.map('map',{zoomControl:false,attributionControl:true}).setView([12.6392,-8.0029],14):null;
+const map=HAS_MAP?L.map('map',{zoomControl:false,attributionControl:true}).setView([13.5116,2.1254],14):null;
 if(HAS_MAP)L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',subdomains:'abcd',maxZoom:19}).addTo(map);
 const icon=(cls,color)=>!HAS_MAP?null:L.divIcon({className:'',html:'<div class="'+cls+'" style="background:'+color+'"></div>',iconSize:[20,20],iconAnchor:[10,10]});
 let car,pick,drop,line,fitted=false;
