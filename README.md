@@ -13,7 +13,10 @@ Plateforme complète de réservation de courses pour Niamey et l'Afrique de l'Ou
   <img alt="Flutter" src="https://img.shields.io/badge/Apps-Flutter-02569B?logo=flutter&logoColor=white"/>
   <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white"/>
   <img alt="Redis" src="https://img.shields.io/badge/Redis-temps%20r%C3%A9el-DC382D?logo=redis&logoColor=white"/>
+  <a href="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/ci.yml/badge.svg"/></a>
+  <a href="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/deploy.yml"><img alt="Déploiement" src="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/deploy.yml/badge.svg"/></a>
   <img alt="Tests" src="https://img.shields.io/badge/tests%20e2e-142%20r%C3%A9ussis-2EA44F"/>
+  <img alt="Installation" src="https://img.shields.io/badge/installation-1%20commande-FF8A1F"/>
   <img alt="Pays" src="https://img.shields.io/badge/lancement-Niger-F59E0B"/>
 </p>
 
@@ -23,6 +26,8 @@ Plateforme complète de réservation de courses pour Niamey et l'Afrique de l'Ou
   <a href="#-architecture">Architecture</a> ·
   <a href="#démarrage-local">Démarrage</a> ·
   <a href="#mise-en-production">Production</a> ·
+  <a href="#-installation-tout-en-un">Installation</a> ·
+  <a href="DEPLOIEMENT.md">Déploiement</a> ·
   <a href="CONFIANCE-ET-SOUVERAINETE.md">Confiance &amp; souveraineté</a> ·
   <a href="SECURITY.md">Sécurité</a>
 </p>
@@ -38,6 +43,7 @@ Plateforme complète de réservation de courses pour Niamey et l'Afrique de l'Ou
 - ⚖️ **Équité** : forfaits sans commission, « passager absent » sans pénalité, contestations traitées par l'équipe.
 - 🏷️ **Marque blanche** : plusieurs pays et plusieurs marques sur un seul serveur, réglés depuis le back-office.
 - 🗣️ **Langues** : français et anglais ; haoussa et zarma en cours de traduction.
+- 🚀 **Industrialisé** : installation en une commande, livraison continue testée, retour arrière automatique, surveillance.
 - 📶 **Réseau faible** : reconnexion automatique, positions GPS filtrées, polices et logos embarqués dans l'app.
 
 ## 📸 Aperçu
@@ -117,7 +123,9 @@ hanyago/
 ├── mobile/    Apps Flutter : packages/hanyago_core (partagé), apps/passenger, apps/driver
 ├── brand/     Logos, icônes, favicons, images de partage
 ├── docs/      Captures d'écran
-├── docker-compose.yml + Caddyfile   Déploiement serveur avec HTTPS automatique
+├── deploy/    Production : install.sh (tout-en-un), compose, Caddy, scripts (déploiement, retour arrière, sauvegardes)
+├── .github/   CI, déploiement continu, surveillance, apps Android, Dependabot
+├── Makefile   Raccourcis (make aide)
 ```
 
 > 🛣️ **Le nom** : *hanya* signifie « la route, le chemin » en haoussa ; HANYAGO = 35/8 en numérologie pythagoricienne. Voir [NOM-ET-NUMEROLOGIE.md](NOM-ET-NUMEROLOGIE.md).
@@ -287,11 +295,36 @@ Compte de développement : `admin@hanyago.local` / `ChangezMoi2026!` (à remplac
 
 ## Mise en production
 
+### ⚡ Installation tout-en-un
+
+Un serveur Ubuntu neuf → Hanyago en ligne, en **une commande** (sécurisation du serveur, HTTPS, base de données, sauvegardes, données initiales, super-administrateur, préparation du déploiement continu) :
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/optimiumnexusllc/Hanyago/main/deploy/install.sh -o install.sh
+sudo bash install.sh
+```
+
+### 🔁 Livraison continue
+
+Ensuite, tout est automatique : tests → images Docker → analyse de sécurité → test de démarrage → **préproduction** à chaque push sur `main`, **production** à chaque tag `vX.Y.Z` après votre approbation. Un échec déclenche le retour automatique à la version précédente, et la plateforme est surveillée toutes les 15 minutes.
+
+```bash
+make release VERSION=v1.0.0               # publie une version (production après approbation)
+make retour-arriere SERVER=deploy@IP      # revient à la version précédente en quelques secondes
+```
+
+Guide complet : **[DEPLOIEMENT.md](DEPLOIEMENT.md)**.
+
+<details>
+<summary>Essai local sur une seule machine, sans la chaîne automatisée</summary>
+
 ```bash
 cp .env.example .env && cp backend/.env.example backend/.env   # remplir les deux
 docker compose up -d --build
 docker compose exec api node dist/database/seed.js
 ```
+</details>
+
 Caddy obtient les certificats HTTPS automatiquement pour `API_DOMAIN` et `ADMIN_DOMAIN`.
 
 Pour des itinéraires précis sans coût par requête, installez **OSRM** sur les données OpenStreetMap d'Afrique de l'Ouest (Geofabrik), puis mettez `ROUTING_PROVIDER=osrm`. Sans OSRM, l'estimation à vol d'oiseau × 1,35 fonctionne mais reste moins précise.

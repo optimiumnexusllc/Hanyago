@@ -69,7 +69,7 @@ Quatre éléments doivent être fixés à la compilation : l'**identifiant de ma
 ```bash
 flutter build appbundle --release \
   --dart-define=TENANT_SLUG=hanyago-ne \
-  --dart-define=API_URL=https://api.hanyago.ml
+  --dart-define=API_URL=https://api.hanyago.ne
 ```
 
 Pour publier plusieurs marques depuis le même code, créez des *flavors* Android dans `android/app/build.gradle` :
