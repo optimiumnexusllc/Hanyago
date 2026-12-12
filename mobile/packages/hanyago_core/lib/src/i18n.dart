@@ -18,6 +18,11 @@ class T {
       'earnings': 'Mes revenus', 'cash_received': 'J’ai reçu les espèces', 'payment_method': 'Paiement', 'promo': 'Code promo',
       'support': 'Assistance', 'profile': 'Mon profil', 'first_name': 'Prénom', 'last_name': 'Nom', 'save': 'Enregistrer',
     },
+    // haoussa et zarma (Niger) : premières versions, à faire relire par des locuteurs natifs
+    'ha': {
+      'where_to': 'Ina za ka?', 'order': 'Nema', 'continue': 'Ci gaba', 'cancel': 'Soke', 'searching': 'Ana neman direba…',
+      'completed': 'Tafiya ta ƙare', 'accept': 'Karɓa', 'decline': 'Ƙi', 'history': 'Tafiye-tafiyena', 'pay': 'Biya',
+    },
     'en': {
       'phone': 'Phone number', 'continue': 'Continue', 'code': 'SMS code', 'verify': 'Verify', 'where_to': 'Where to?',
       'pickup': 'Pickup', 'dropoff': 'Destination', 'order': 'Request', 'searching': 'Finding a driver…',

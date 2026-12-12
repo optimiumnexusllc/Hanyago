@@ -8,6 +8,7 @@
 import * as bcrypt from 'bcryptjs';
 import dataSource from './data-source';
 import { City, IncentiveProgram, PaymentMethod, SubscriptionPlan, SurgeRule, Tenant, User, UserRole, VehicleClass } from './entities';
+import { seedV9 } from './seed-v9';
 
 async function main() {
   const ds = await dataSource.initialize();
@@ -147,6 +148,7 @@ async function main() {
     console.log(`Superadmin créé : ${email}`);
   }
   console.log(`Marques : ${niger.slug}, ${ci.slug} — ville Niamey prête.`);
+  await seedV9(ds);
   await ds.destroy();
 }
 
