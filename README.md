@@ -99,7 +99,7 @@ Le fond de carte des captures est illustratif. En production, il vient d'OpenStr
 </tr>
 <tr>
 <td><img src="docs/images/admin-sante-paiements.png" alt="Santé des paiements"/><br/><sub><b>Santé des encaissements</b> : taux de réussite, abandons, délai de confirmation, motifs de refus et paiements sauvés par le secours.</sub></td>
-<td><img src="docs/images/admin-paiements-a-verifier.png" alt="Paiements à vérifier"/><br/><sub><b>À vérifier</b> : paiements Zamani Cash par code marchand, avec la référence du SMS, validés ou refusés par l'équipe.</sub></td>
+<td><img src="docs/images/admin-paiements-a-verifier.png" alt="Paiements à vérifier"/><br/><sub><b>À vérifier</b> : paiements Zamani Cash par code marchand avec la référence du SMS, et confirmation iPayMoney sans montant, mise de côté au lieu d'être créditée : l'équipe valide ou refuse.</sub></td>
 </tr>
 </table>
 
