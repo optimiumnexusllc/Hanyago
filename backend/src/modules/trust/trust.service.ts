@@ -26,7 +26,7 @@ import { WalletService } from '../wallet/wallet.service';
  * - contestations (chauffeur ou passager) avec remboursement traçable ;
  * - carte de la demande non servie pour orienter les chauffeurs (liquidité) ;
  * - registre de conformité des chauffeurs (permis, assurance) et export ;
- * - export des données personnelles (droit d'accès, loi malienne n° 2013-015).
+ * - export des données personnelles (droit d'accès, loi nigérienne n° 2022-59 modifiée).
  */
 @Injectable()
 export class TrustService {
