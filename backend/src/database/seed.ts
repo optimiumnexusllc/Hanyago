@@ -45,13 +45,15 @@ async function main() {
       logoUrl: `${process.env.PUBLIC_URL ?? 'http://localhost:3000'}/icon-512.png`,
       legalName: 'Hanyago SARL',
     },
+    // Niger : Airtel Money en direct, Moov Money (Flooz) et Zamani Cash via iPayMoney (agrégateur nigérien),
+    // code marchand en secours. Réglable dans « Moyens de paiement » du back-office.
     paymentProviders: [
-      { method: PaymentMethod.CASH, provider: 'cash', enabled: true, label: 'Espèces' },
-      // Niger : Airtel Money et Moov Money (Flooz) dominent, Zamani Cash (ex-Orange) progresse.
-      // Couverture de l'agrégateur à confirmer sur votre contrat marchand.
-      { method: PaymentMethod.AIRTEL_MONEY, provider: 'cinetpay', enabled: true, label: 'Airtel Money' },
-      { method: PaymentMethod.MOOV_MONEY, provider: 'cinetpay', enabled: true, label: 'Moov Money (Flooz)' },
-      { method: PaymentMethod.ZAMANI_CASH, provider: 'cinetpay', enabled: true, label: 'Zamani Cash' },
+      { method: PaymentMethod.AIRTEL_MONEY, provider: 'airtel_money', fallbackProvider: 'moneroo', enabled: true, label: 'Airtel Money', sortOrder: 0 },
+      { method: PaymentMethod.MOOV_MONEY, provider: 'ipaymoney', fallbackProvider: 'merchant_code', enabled: true, label: 'Moov Money (Flooz)', sortOrder: 1 },
+      { method: PaymentMethod.ZAMANI_CASH, provider: 'ipaymoney', fallbackProvider: 'merchant_code', enabled: true, label: 'Zamani Cash', sortOrder: 2 },
+      { method: PaymentMethod.WAVE, provider: 'wave', enabled: false, label: 'Wave', sortOrder: 3 },
+      { method: PaymentMethod.CARD, provider: 'ipaymoney', enabled: false, label: 'Carte bancaire', sortOrder: 4 },
+      { method: PaymentMethod.CASH, provider: 'cash', enabled: true, label: 'Espèces', sortOrder: 5 },
     ],
   });
 
