@@ -24,6 +24,7 @@ Plateforme de mobilité et de livraison pour Niamey et l'Afrique de l'Ouest : co
 <p align="center">
   <a href="#-aperçu">Aperçu</a> ·
   <a href="#fonctionnalités">Fonctionnalités</a> ·
+  <a href="#paiement-mobile-money-en-ligne">Paiements</a> ·
   <a href="#version-9--services-de-proximité">Services de proximité</a> ·
   <a href="#envois-automatiques">Envois automatiques</a> ·
   <a href="#-architecture">Architecture</a> ·
@@ -39,7 +40,7 @@ Plateforme de mobilité et de livraison pour Niamey et l'Afrique de l'Ouest : co
 
 ## ✨ En bref
 
-- 💵 **Paiement local** : espèces, Airtel Money, Moov Money (Flooz) et Zamani Cash.
+- 💳 **Mobile money en ligne** : Airtel Money en direct, Moov Money (Flooz), Zamani Cash et carte bancaire via iPayMoney, Moneroo ou FedaPay, Wave dès son ouverture. Fournisseur de **secours automatique**, identifiants **chiffrés**, tout se règle dans le back-office ([détails](#paiement-mobile-money-en-ligne)).
 - 🏍️ **Tous les véhicules** : motos-taxis (kabou-kabou), tricycles, voitures éco et confort, camionnettes, camions de déménagement, porteurs 10 t, semi-remorques 30 t.
 - 📦 **Quatre services** : courses, **livraison de colis**, **déménagement** (déménageurs, étages, assurance) et **fret** (poids, volume, réservation jusqu'à 30 jours, axes Niamey–Maradi–Zinder et corridors vers les ports), avec photo du chargement et code de livraison.
 - 🤝 **Prix fixe ou négocié** : le passager propose son prix, les chauffeurs font une offre.
@@ -88,6 +89,20 @@ Le fond de carte des captures est illustratif. En production, il vient d'OpenStr
 
 ### Le back-office
 
+<p align="center"><img src="docs/images/admin-moyens-de-paiement.png" alt="Moyens de paiement" width="100%"/></p>
+<p align="center"><i>Moyens de paiement : Airtel Money en direct avec Moneroo en secours, Moov Money et la carte via iPayMoney, Zamani Cash par code marchand.</i></p>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/admin-connexions-paiement.png" alt="Connexions de paiement"/><br/><sub><b>Connexions</b> : Airtel Money et Wave en direct, iPayMoney, Moneroo et FedaPay, code marchand ; résultat du dernier test.</sub></td>
+<td width="50%"><img src="docs/images/admin-connexion-fournisseur.png" alt="Connexion d'un fournisseur"/><br/><sub><b>Connecter un fournisseur</b> : mode test ou production, secrets masqués (4 derniers caractères), URL de notification propre à la marque.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/images/admin-sante-paiements.png" alt="Santé des paiements"/><br/><sub><b>Santé des encaissements</b> : taux de réussite, abandons, délai de confirmation, motifs de refus et paiements sauvés par le secours.</sub></td>
+<td><img src="docs/images/admin-paiements-a-verifier.png" alt="Paiements à vérifier"/><br/><sub><b>À vérifier</b> : paiements Zamani Cash par code marchand, avec la référence du SMS, validés ou refusés par l'équipe.</sub></td>
+</tr>
+</table>
+
 <table>
 <tr>
 <td width="50%"><img src="docs/images/admin-courses.png" alt="Courses"/><br/><sub><b>Courses</b> : filtres (en cours, colis, prix négocié, signalées), statuts et montants.</sub></td>
@@ -115,10 +130,10 @@ Le fond de carte des captures est illustratif. En production, il vient d'OpenStr
 </tr>
 <tr>
 <td><img src="docs/images/admin-tarifs.png" alt="Villes et tarifs"/><br/><sub><b>Villes &amp; tarifs</b> : prise en charge, prix au km et à la minute, majorations horaires, camions et déménagement.</sub></td>
-<td><img src="docs/images/admin-marques-white-label.png" alt="Marques"/><br/><sub><b>Marques (white label)</b> : pays, devise, couleurs, paiements et options (dont les services de proximité).</sub></td>
+<td><img src="docs/images/admin-marques-white-label.png" alt="Marques"/><br/><sub><b>Marques (white label)</b> : pays, devise, couleurs, support et options (dont les services de proximité).</sub></td>
 </tr>
 <tr>
-<td><img src="docs/images/admin-paiements.png" alt="Paiements"/><br/><sub><b>Paiements</b> : Airtel Money, Moov Money, Zamani Cash ; statuts, rapprochement automatique.</sub></td>
+<td><img src="docs/images/admin-paiements.png" alt="Paiements"/><br/><sub><b>Paiements</b> : moyen et fournisseur, bascule sur le secours, référence déclarée, statut ; rapprochement automatique.</sub></td>
 <td><img src="docs/images/admin-croissance.png" alt="Croissance"/><br/><sub><b>Croissance</b> : parrainage, objectifs chauffeurs, forfaits sans commission.</sub></td>
 </tr>
 <tr>
@@ -147,7 +162,7 @@ flowchart LR
     API --> PG[(PostgreSQL)]
     API --> R[(Redis<br/>positions GEO · verrous · temps réel)]
   end
-  API -- webhooks vérifiés --> MM[💵 Mobile money<br/>encaissement et envois]
+  API -- webhooks signés par marque --> MM[💳 Mobile money et carte<br/>Airtel · Moov Flooz · Zamani · Wave<br/>iPayMoney · Moneroo · FedaPay]
   API --> AT[📶 Recharges crédit / data]
   API --> SMS[✉️ SMS / appels masqués]
   API --> FCM[🔔 Notifications push]
@@ -178,7 +193,8 @@ hanyago/
 | **Attribution** | Offre au chauffeur libre le plus proche (index géographique Redis), expiration après 15 s puis passage au suivant, élargissement du rayon, verrou anti double attribution |
 | **Tarifs** | Par ville et par catégorie (prise en charge, km, minute, minimum, frais), majorations par jour et par heure, arrondi, prix final recalculé sur le trajet réel et plafonné à +25 % du devis |
 | **Argent** | Commission configurable par marque. Course en espèces : la commission est débitée du chauffeur. Course payée en ligne : la part du chauffeur lui est créditée. Part reversée aux parcs (flottes). Solde minimum avant blocage |
-| **Paiements** | Au Niger : espèces, Airtel Money, Moov Money (Flooz), Zamani Cash. Autres pays : Orange Money, Wave, MTN MoMo, carte. Fournisseurs : Airtel Money en direct, CinetPay (agrégateur multi-pays), Wave Checkout, Orange Money Web Pay, plus un mode test. Webhooks revérifiés côté serveur et protégés contre les doublons. **Envois automatiques** (reversements, retraits, récompenses) avec plafonds et rapprochement |
+| **Paiements** | Au Niger : espèces, Airtel Money, Moov Money (Flooz), Zamani Cash, Wave, carte. Autres pays : Orange Money, Moov Money, Wave, Sama Money, MTN MoMo. En direct : Airtel Money, Wave Checkout, Orange Money Web Pay. Agrégateurs : iPayMoney, Moneroo, FedaPay, CinetPay, PayDunya. Sans API : code marchand validé par l'équipe. Secours automatique, montants min./max., identifiants chiffrés par marque, webhooks signés puis revérifiés, protégés contre les doublons. **Envois automatiques** (reversements, retraits, récompenses) avec plafonds et rapprochement |
+| **Moyens de paiement** (back-office) | Moyens proposés et leur ordre, fournisseur principal et de secours, connexions en mode test ou production avec bouton « Tester », URL de notification à copier, santé des encaissements, paiements par code marchand à vérifier |
 | **Services de proximité** | USSD et SMS, liens de vente WhatsApp, gaz et eau, points relais, transport scolaire, offres de saison, convois, cars et taxis collectifs, colis par car, bourse de fret avec suivi hors réseau, tontine, location-vente, partage des bénéfices (voir la [version 9](#version-9--services-de-proximité)) |
 | **White label** | Chaque marque a son pays, sa devise, son indicatif, son fuseau, ses langues, ses couleurs, son logo, ses moyens de paiement, sa commission et son support. Les apps lisent leur configuration au démarrage |
 | **Back-office** | Tableau de bord en temps réel, carte en direct, courses, chauffeurs (documents, validation, solde), passagers, paiements, reversements commerçants, services de proximité, tarifs, promos, SOS, marques avec aperçu de l'app, équipe et rôles, journal d'audit |
@@ -232,6 +248,36 @@ Envoi ── automatique vers le mobile money du commerçant (l'équipe ne trait
 | **Réglages** | Option activable par marque ; frais (%) et minimum par colis réglés par le super-admin |
 
 > L'argent encaissé est retenu sur le portefeuille du livreur : il le reverse en rechargeant son portefeuille par mobile money, comme pour les commissions des courses en espèces. Un livreur dont le solde passe sous le seuil autorisé ne reçoit plus de courses avant d'avoir reversé.
+
+## Paiement mobile money en ligne
+
+Le client paie dans l'application, sur la page de suivi ou depuis un lien WhatsApp avec le moyen qu'il utilise déjà. Tout se règle dans **Back-office > Moyens de paiement**, marque par marque, sans toucher au serveur.
+
+**Au Niger (Hanyago)**
+
+| Moyen | En direct chez l'opérateur | Par un agrégateur | Sans API |
+|---|---|---|---|
+| Airtel Money | Airtel Money Open API (validation sur le téléphone, envois automatiques) | iPayMoney, Moneroo, FedaPay | code marchand |
+| Moov Money (Flooz) | | iPayMoney | code marchand |
+| Zamani Cash | | iPayMoney | code marchand |
+| Wave | Wave Checkout (dès l'ouverture de votre compte marchand au Niger) | | code marchand |
+| Carte bancaire | | iPayMoney, Moneroo, FedaPay | |
+
+iPayMoney est l'agrégateur nigérien agréé comme établissement de paiement : il couvre les trois opérateurs. Au Mali, [TaaGo](https://github.com/optimiumnexusllc/TaaGo) propose Orange Money, Moov Money, Wave, Sama Money et la carte. Le même code sert les deux pays : la liste des fournisseurs s'adapte au pays de la marque.
+
+| | Comment ça marche |
+|---|---|
+| **Connexions** | Un fournisseur par carte : identifiants, mode **test** (bac à sable) ou **production**, bouton **Tester la connexion** (appel authentifié, résultat mémorisé). Les valeurs secrètes sont chiffrées en base (AES-256-GCM) et ne sont plus jamais affichées : seuls leurs 4 derniers caractères le sont. Chaque modification est journalisée, sans les valeurs |
+| **Moyens proposés** | Pour chaque moyen : libellé, fournisseur principal, **fournisseur de secours**, montants minimum et maximum, ordre d'affichage dans les apps. Une couverture non annoncée par le fournisseur déclenche un avertissement |
+| **Secours automatique** | Si le fournisseur principal est injoignable ou refuse de créer le paiement, le secours prend le relais dans la même seconde. Le paiement garde la trace de la bascule |
+| **Notifications** | Une URL par marque et par fournisseur (`/payments/webhook/<fournisseur>/t/<marque>`). La signature est vérifiée avec les identifiants de la marque (secret iPayMoney, HMAC Moneroo et Wave), puis le statut et le montant sont **revérifiés auprès du fournisseur** avant tout crédit. iPayMoney n'ayant pas d'API de statut publiée, son webhook signé fait foi |
+| **Code marchand** | Pour un opérateur sans API ou en attendant un contrat : le client paie le numéro marchand Zamani Cash ou Flooz par USSD, puis saisit la référence du SMS sur une page légère. Le paiement passe « à vérifier », l'équipe valide après contrôle du relevé. Une référence ne sert qu'une fois |
+| **Santé** | Par fournisseur et par moyen : taux de réussite, refus, abandons, délai médian de confirmation, dernier succès, motifs de refus, paiements sauvés par le secours |
+| **Compatibilité** | Sans connexion dans le back-office, les clés du fichier `.env` continuent de servir. Le bilan de mise en service vérifie chaque moyen actif : connexion en production, dernier test réussi |
+
+<p align="center"><img src="docs/images/paiement-code-marchand.png" alt="Paiement par code marchand" width="300"/><br/><sub>Paiement Zamani Cash par code marchand : numéro, consignes et référence du SMS, sur une page qui tient en 3G.</sub></p>
+
+> **À faire de votre côté** : ouvrir les comptes marchands (Airtel Money, iPayMoney, et Wave dès son ouverture au Niger), saisir leurs clés en mode test, faire un paiement réel de 100 F, puis passer en production. Les champs d'API suivent la documentation publique de chaque fournisseur ; votre contrat peut les faire varier, d'où le test systématique.
 
 ## Version 9 : services de proximité
 
@@ -511,7 +557,7 @@ Le code est prêt, mais ces éléments ne peuvent pas être fournis par le logic
 - [ ] **Société et autorisations** : immatriculation, statut d'exploitant de plateforme de transport, conditions imposées aux chauffeurs (permis, assurance, autorisation de transport). À valider avec un avocat local.
 - [ ] **Données personnelles** : déclaration auprès de la HAPDP (Haute Autorité de Protection des Données à caractère Personnel du Niger, loi n° 2022-59). Politique de confidentialité et CGU à publier (URL à saisir dans Marques).
 - [ ] **Marque** : recherche d'antériorité et dépôt à l'OAPI, nom de domaine.
-- [ ] **Paiements** : contrats marchands pour Airtel Money, Moov Money (Flooz) et Zamani Cash, en direct ou via un agrégateur ; confirmez que votre agrégateur couvre bien le Niger. Clés à mettre dans `.env`. **Vérifiez chaque intégration en mode bac à sable** : les champs d'API suivent la documentation publique des fournisseurs et peuvent varier selon votre contrat.
+- [ ] **Paiements** : compte marchand Airtel Money (Open API) et un agrégateur couvrant le Niger (iPayMoney pour Moov Money et Zamani Cash ; Moneroo ou FedaPay en secours pour Airtel Money et la carte). Clés à saisir dans **Back-office > Moyens de paiement > Connexions**, en mode test d'abord. **Vérifiez chaque intégration en bac à sable** : les champs d'API suivent la documentation publique des fournisseurs et peuvent varier selon votre contrat. Numéros marchands Zamani Cash et Flooz pour le paiement par code marchand.
 - [ ] **SMS** : compte SMS chez un opérateur nigérien ou un agrégateur (Africa's Talking, Twilio) avec un nom d'expéditeur validé.
 - [ ] **Notifications push** : projet Firebase. Le point d'accroche se trouve dans `NotificationsService.push` ; en attendant, tout passe par le temps réel tant que l'app est ouverte.
 - [ ] **Serveur** : un VPS de 4 Go de RAM suffit au départ. Prévoyez des sauvegardes quotidiennes de Postgres et du volume `uploads`.
@@ -530,7 +576,7 @@ Le code est prêt, mais ces éléments ne peuvent pas être fournis par le logic
 
 ## Tests réalisés
 
-`npm run test:e2e` lance dix suites (305 vérifications ; `e2e-trust.js` en compte 38 pour la version 7, `e2e-logistics.js` 25 pour la version 8, `e2e-cod.js` 18 pour le paiement à la livraison, `e2e-v9.js` 97 pour les services de proximité, `e2e-auto.js` 23 pour les envois automatiques et la surveillance des camions). La première, `e2e-ride-flow.js`, déroule 22 vérifications de bout en bout sur une vraie base de données :
+`npm run test:e2e` lance onze suites (345 vérifications ; `e2e-trust.js` en compte 38 pour la version 7, `e2e-logistics.js` 25 pour la version 8, `e2e-cod.js` 18 pour le paiement à la livraison, `e2e-v9.js` 97 pour les services de proximité, `e2e-auto.js` 23 pour les envois automatiques et la surveillance des camions, `e2e-payments.js` 40 pour le paramétrage des paiements : secrets masqués, webhook signé par marque, code marchand de bout en bout, secours, santé). La première, `e2e-ride-flow.js`, déroule 22 vérifications de bout en bout sur une vraie base de données :
 - configuration de la marque, connexion OTP passager et chauffeur ;
 - validation du chauffeur, devis ;
 - offre en temps réel, acceptation, refus d'un mauvais code de démarrage ;
