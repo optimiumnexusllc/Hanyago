@@ -86,12 +86,13 @@ export class DispatchService implements OnModuleDestroy {
 
     const r0 = this.cfg.get<number>('dispatch.searchRadiusKm')!;
     const rMax = this.cfg.get<number>('dispatch.maxRadiusKm')!;
-    let candidates = await this.locations.nearby(ride.tenantId, ride.vehicleClassCode, ride.pickupLat, ride.pickupLng, r0, tried);
-    if (!candidates.length && rMax > r0) {
-      candidates = await this.locations.nearby(ride.tenantId, ride.vehicleClassCode, ride.pickupLat, ride.pickupLng, rMax, tried);
-    }
-
+    // rayon proche d'abord, puis élargi si personne ne passe les filtres (pas seulement si personne
+    // n'est trouvé : les chauffeurs proches peuvent tous être écartés par un filtre)
+    const seen = new Set<string>();
+    for (const radius of rMax > r0 ? [r0, rMax] : [r0]) {
+    const candidates = (await this.locations.nearby(ride.tenantId, ride.vehicleClassCode, ride.pickupLat, ride.pickupLng, radius, tried)).filter((x) => !seen.has(x.driverId));
     for (const c of candidates) {
+      seen.add(c.driverId);
       // filtre métier : chauffeur approuvé, en ligne, solde suffisant, destination compatible
       const d = await this.drivers.findOne({ where: { id: c.driverId } });
       if (!d || !d.online || d.status !== 'approved') continue;
@@ -129,6 +130,7 @@ export class DispatchService implements OnModuleDestroy {
       });
       this.schedule(rideId, timeout * 1000, () => this.expireOffer(rideId, d.id));
       return;
+    }
     }
 
     // personne de disponible : on réessaie quelques fois avant d'abandonner
@@ -181,7 +183,9 @@ export class DispatchService implements OnModuleDestroy {
     const rMax = this.cfg.get<number>('dispatch.maxRadiusKm')!;
     const candidates = await this.locations.nearby(ride.tenantId, ride.vehicleClassCode, ride.pickupLat, ride.pickupLng, rMax, new Set());
     let sent = 0;
-    for (const c of candidates.slice(0, 15)) {
+    // filtres d'abord, puis 15 envois au plus
+    for (const c of candidates) {
+      if (sent >= 15) break;
       const d = await this.drivers.findOne({ where: { id: c.driverId } });
       if (!d || !d.online || d.status !== 'approved') continue;
       if (d.walletBalance < (await this.minBalance(ride.tenantId))) continue;

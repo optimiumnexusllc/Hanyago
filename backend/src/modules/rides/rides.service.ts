@@ -2,7 +2,7 @@ import { BadRequestException, ConflictException, ForbiddenException, Injectable,
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import Redis from 'ioredis';
-import { In, LessThan, Repository } from 'typeorm';
+import { In, LessThan, Not, Repository } from 'typeorm';
 import { AuthUser } from '../../common/auth';
 import { haversineMeters } from '../../common/geo';
 import { randomPin, randomToken } from '../../common/util';
@@ -463,13 +463,16 @@ export class RidesService {
     return this.view(ride.id, user);
   }
 
-  async complete(user: AuthUser, rideId: string, deliveryCode?: string) {
+  async complete(user: AuthUser, rideId: string, deliveryCode?: string, codCash?: boolean) {
     const ride = await this.ownRideAsDriver(user, rideId);
     if (ride.status !== RideStatus.IN_PROGRESS) throw new BadRequestException('La course n’a pas démarré');
     if (this.needsProof(ride) && !ride.proofPhotos?.some((p) => p.stage === 'dropoff')) {
       throw new BadRequestException({ message: 'Photographiez le chargement livré avant de terminer', code: 'PROOF_REQUIRED', stage: 'dropoff' });
     }
     if (ride.serviceType !== 'ride') await this.checkCode(ride, 'delivery', deliveryCode, ride.deliveryCode, 'Code de livraison incorrect : demandez-le au destinataire');
+    // destinataire en train de payer par mobile money : on attend l'opérateur (sinon le livreur serait
+    // débité d'espèces jamais reçues, ou le destinataire paierait deux fois)
+    if (ride.codAmount && !ride.codCollectedAt) ride.codCollectedAt = await this.merchant.settlePendingCod(ride, !!codCash);
     // sans espèces, le colis contre paiement n'est remis qu'une fois payé par mobile money
     if (ride.codAmount && !ride.codCollectedAt && !PaymentsService.cashAllowed(await this.tenants.byId(ride.tenantId))) {
       // le livreur ne peut pas sortir seul d'une livraison impayée : l'équipe est prévenue (une fois par 10 min)
@@ -574,12 +577,19 @@ export class RidesService {
       throw new BadRequestException({ message: 'Rien à payer pour cette course', code: 'NOTHING_TO_PAY' });
     }
     const tenant = await this.tenants.byId(ride.tenantId);
+    // une relance à la fois (double appui, deux téléphones)
+    if ((await this.redis.set(`payretry:${ride.id}`, '1', 'EX', 10, 'NX')) !== 'OK') {
+      throw new BadRequestException({ message: 'Relance déjà en cours', code: 'RETRY_PENDING' });
+    }
     if (method && method !== ride.paymentMethod) {
       if (method === PaymentMethod.CASH) throw new BadRequestException('Choisissez un moyen de paiement mobile');
       this.payments.assertMethodAllowed(tenant, method);
       // l'ancienne demande en attente est abandonnée : on ne paie qu'avec le nouveau portefeuille
+      // (si le client la valide quand même, l'équipe est alertée pour le rembourser)
       await this.payments.cancelPendingRidePayment(ride.id);
-      await this.rides.update({ id: ride.id }, { paymentMethod: method });
+      // sous condition : le chauffeur a pu passer la course en espèces entre-temps
+      const res = await this.rides.update({ id: ride.id, paymentStatus: Not(PaymentStatus.SUCCEEDED), paymentMethod: Not(PaymentMethod.CASH) }, { paymentMethod: method });
+      if (!res.affected) throw new BadRequestException({ message: 'Rien à payer pour cette course', code: 'NOTHING_TO_PAY' });
       ride.paymentMethod = method;
     }
     const p = await this.payments.initiateRidePayment(ride);
