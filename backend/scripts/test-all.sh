@@ -21,7 +21,7 @@ reset() {
   done
   psql "$DATABASE_URL" -qc 'update drivers set online = false' >/dev/null 2>&1 || true
   # suites historiques : selfie et vérification du permis désactivés (testés par e2e-trust)
-  psql "$DATABASE_URL" -qc "update tenants set features = features || '{\"driverSelfie\":false,\"licenseCheck\":false,\"riderSelfie\":false}'::jsonb" >/dev/null 2>&1 || true
+  psql "$DATABASE_URL" -qc "update tenants set features = features || '{\"driverSelfie\":false,\"licenseCheck\":false,\"riderSelfie\":false,\"strictOnboarding\":false}'::jsonb" >/dev/null 2>&1 || true
   # suites historiques écrites avec des courses payées en espèces : espèces réactivées
   # (les réglages réels du Niger, sans espèces, sont testés par e2e-niger avec niger_defaults)
   cash_on
@@ -47,4 +47,5 @@ reset && bash scripts/restart-api.sh && node test/e2e-v9.js
 reset && bash scripts/restart-api.sh && node test/e2e-auto.js
 reset && bash scripts/restart-api.sh && node test/e2e-payments.js
 reset && bash scripts/restart-api.sh && node test/e2e-audit.js
+reset && bash scripts/restart-api.sh && node test/e2e-workflows.js
 reset && niger_defaults && bash scripts/restart-api.sh && node test/e2e-niger.js

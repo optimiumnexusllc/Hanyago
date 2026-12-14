@@ -16,7 +16,7 @@ Plateforme de mobilité et de livraison pour Niamey et l'Afrique de l'Ouest : co
   <a href="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/ci.yml/badge.svg"/></a>
   <a href="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/deploy.yml"><img alt="Déploiement" src="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/deploy.yml/badge.svg"/></a>
   <a href="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/android.yml"><img alt="Android" src="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/android.yml/badge.svg"/></a>
-  <img alt="Tests" src="https://img.shields.io/badge/tests%20e2e-305%20r%C3%A9ussis-2EA44F"/>
+  <img alt="Tests" src="https://img.shields.io/badge/tests%20e2e-473%20r%C3%A9ussis-2EA44F"/>
   <img alt="Installation" src="https://img.shields.io/badge/installation-1%20commande-FF8A1F"/>
   <img alt="Pays" src="https://img.shields.io/badge/lancement-Niger-F59E0B"/>
 </p>
@@ -406,6 +406,17 @@ Plus rien n'attend l'équipe dans le cas normal : l'argent et les récompenses p
 > - **CinetPay** : certains comptes exigent une validation des transferts par e-mail, à faire désactiver par CinetPay.
 > - **Message vocal** : l'enregistrement du repère depuis l'application arrive dans une prochaine version (il s'envoie déjà par l'API).
 
+## Inscriptions, partenaires et webhooks
+
+Les parcours complets (chauffeur, livreur, camionneur, partenaires, clients, console) sont décrits pas à pas dans le document « Workflows TaaGo et HanyaGo ».
+
+- **Dossier du chauffeur, du livreur ou du camionneur** : l'app affiche « Mon dossier », une liste de contrôle (`GET /driver/me/checklist`) qui dit ce qui manque et qui doit agir. La console montre l'avancement dans la file de validation. Avec `strictOnboarding` (actif par défaut), la validation est refusée tant qu'une pièce manque. Refus et suspension exigent un motif, envoyé par notification et SMS, comme toute pièce refusée.
+- **Permis** : une classe lourde ajoutée après la validation est contrôlée contre la catégorie du permis ; un permis refusé met le chauffeur hors ligne ; un permis expiré ne peut pas être déclaré vérifié.
+- **Candidatures partenaires** : point relais, parc, vendeur, opérateur de ligne, transport scolaire, transporteur, commerçant candidatent depuis l'app (« Devenir partenaire »). L'équipe décide dans « Candidatures partenaires » ; un point relais ou un parc accepté est créé aussitôt. Chaque décision est journalisée.
+- **Gestionnaire de parc** : un espace « Mon parc » (chauffeurs, courses de la semaine, note, solde) et des reversements plafonnés au solde. La part d'un parc reste entre 0 et 50 %.
+- **Webhooks sortants** (`PUT /me/webhook`) : `ride.accepted`, `ride.started`, `ride.completed`, `ride.cancelled`, `cod.paid`, `sale_order.created`. Chaque envoi est signé (`X-Signature: t=…,v1=HMAC-SHA256(t.corps)`), va seulement vers une adresse https publique (vérifiée à la connexion), est retenté deux fois puis mis en pause après 20 échecs.
+- **Codes de retrait et de livraison** (relais, colis de car, fret) : bloqués après 5 erreurs en une heure, essais comptés avant la comparaison.
+
 ## Historique des versions
 
 <details open>
@@ -642,7 +653,7 @@ La plupart relèvent d'un expert dont l'appel à candidatures et le cahier des c
 
 ## Tests réalisés
 
-`npm run test:e2e` lance 23 tests unitaires (signatures de webhook, montants, envois ambigus, domaines autorisés, masquage du journal, code de connexion WhatsApp) puis treize suites (429 vérifications ; `e2e-niger.js` en compte 50 pour les réglages réels du Niger : pas de moto-taxi ni de moto vers Dosso, aucune espèce, USSD et SMS avec choix du mobile money, colis payé par le destinataire, une demande à la fois, séquestre jusqu'à la remise, rien versé si annulé ou payé trop tard, relance du paiement d'une course refusée ; `e2e-trust.js` en compte 38 pour la version 7, `e2e-logistics.js` 25 pour la version 8, `e2e-cod.js` 18 pour le paiement à la livraison, `e2e-v9.js` 102 pour les services de proximité, `e2e-auto.js` 23 pour les envois automatiques et la surveillance des camions, `e2e-payments.js` 40 pour le paramétrage des paiements : secrets masqués, webhook signé par marque, code marchand de bout en bout, secours, santé, `e2e-audit.js` 29 pour la non-régression de l'audit de sécurité : cloisonnement entre marques, champs protégés, retraits simultanés, codes bloqués après 5 erreurs, historique sans secrets, iPayMoney). La première, `e2e-ride-flow.js`, déroule 22 vérifications de bout en bout sur une vraie base de données :
+`npm run test:e2e` lance 31 tests unitaires (signatures de webhook, montants, envois ambigus, domaines autorisés, masquage du journal, code de connexion WhatsApp, adresses des webhooks sortants, codes devinés en parallèle, dossier chauffeur) puis quatorze suites (473 vérifications ; `e2e-workflows.js` en compte 43 pour les parcours : dossier chauffeur et ses refus motivés, candidatures partenaires, portail et reversement des parcs, cloisonnement des services, webhooks sortants ; `e2e-niger.js` en compte 50 pour les réglages réels du Niger : pas de moto-taxi ni de moto vers Dosso, aucune espèce, USSD et SMS avec choix du mobile money, colis payé par le destinataire, une demande à la fois, séquestre jusqu'à la remise, rien versé si annulé ou payé trop tard, relance du paiement d'une course refusée ; `e2e-trust.js` en compte 39 pour la version 7, `e2e-logistics.js` 25 pour la version 8, `e2e-cod.js` 18 pour le paiement à la livraison, `e2e-v9.js` 102 pour les services de proximité, `e2e-auto.js` 23 pour les envois automatiques et la surveillance des camions, `e2e-payments.js` 40 pour le paramétrage des paiements : secrets masqués, webhook signé par marque, code marchand de bout en bout, secours, santé, `e2e-audit.js` 29 pour la non-régression de l'audit de sécurité : cloisonnement entre marques, champs protégés, retraits simultanés, codes bloqués après 5 erreurs, historique sans secrets, iPayMoney). La première, `e2e-ride-flow.js`, déroule 22 vérifications de bout en bout sur une vraie base de données :
 - configuration de la marque, connexion OTP passager et chauffeur ;
 - validation du chauffeur, devis ;
 - offre en temps réel, acceptation, refus d'un mauvais code de démarrage ;
