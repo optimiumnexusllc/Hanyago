@@ -174,7 +174,7 @@ const sql = (q) => execSync(`psql "${process.env.DATABASE_URL}" -tA`, { input: q
     waitFor(d1.s, 'ride:offer', () => true, 9000).then(() => 'offer'),
     new Promise((r) => setTimeout(() => r('none'), 9000)),
   ]).catch(() => 'none');
-  const r3 = await call('POST', '/rides', { ...trip, vehicleClassCode: 'moto', paymentMethod: 'cash' }, pax.accessToken);
+  const r3 = await call('POST', '/rides', { ...trip, vehicleClassCode: 'eco', paymentMethod: 'cash' }, pax.accessToken);
   const got = await Promise.race([waitFor(d1.s, 'ride:offer', (o) => o.rideId === r3.id, 6000).then(() => 'offer'), new Promise((r) => setTimeout(() => r('none'), 6000))]).catch(() => 'none');
   ok(got === 'none' && noOffer === 'none', 'filtre destination : aucune course dans la mauvaise direction proposée');
   await call('POST', `/rides/${r3.id}/cancel`, {}, pax.accessToken);
@@ -182,7 +182,7 @@ const sql = (q) => execSync(`psql "${process.env.DATABASE_URL}" -tA`, { input: q
 
   // ---------- arrêt anormal (RideCheck)
   const offer4 = waitFor(d1.s, 'ride:offer');
-  const r4 = await call('POST', '/rides', { ...trip, vehicleClassCode: 'moto', paymentMethod: 'cash' }, pax.accessToken);
+  const r4 = await call('POST', '/rides', { ...trip, vehicleClassCode: 'eco', paymentMethod: 'cash' }, pax.accessToken);
   await offer4;
   await call('POST', `/rides/${r4.id}/accept`, null, d1.accessToken);
   await call('POST', `/rides/${r4.id}/arrived`, null, d1.accessToken);

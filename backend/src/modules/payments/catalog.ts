@@ -48,11 +48,17 @@ export const COUNTRY_METHODS: Record<string, { method: string; label: string }[]
     { method: 'card', label: 'Carte bancaire' },
     { method: 'cash', label: 'Espèces' },
   ],
+  // Niger : tous les portefeuilles agréés par la BCEAO (liste au 28 février 2026). Zamani Cash a
+  // succédé à Orange Money au Niger. Espèces en dernier : désactivées par défaut pour Hanyago.
   NE: [
     { method: 'airtel_money', label: 'Airtel Money' },
     { method: 'moov_money', label: 'Moov Money (Flooz)' },
     { method: 'zamani_cash', label: 'Zamani Cash' },
+    { method: 'mynita', label: 'MyNita' },
+    { method: 'amanata', label: 'Amanata' },
     { method: 'wave', label: 'Wave' },
+    { method: 'coris_money', label: 'Coris Money' },
+    { method: 'alizza', label: 'Al Izza' },
     { method: 'card', label: 'Carte bancaire' },
     { method: 'cash', label: 'Espèces' },
   ],
@@ -66,6 +72,10 @@ export const METHOD_LABELS: Record<string, string> = {
   sama_money: 'Sama Money',
   airtel_money: 'Airtel Money',
   zamani_cash: 'Zamani Cash',
+  mynita: 'MyNita',
+  amanata: 'Amanata',
+  coris_money: 'Coris Money',
+  alizza: 'Al Izza',
   mtn_momo: 'MTN MoMo',
   mpesa: 'M-Pesa',
   card: 'Carte bancaire',
@@ -150,7 +160,7 @@ export const PROVIDERS: ProviderDef[] = [
     kind: 'aggregator',
     coverage: {
       ML: ['orange_money', 'moov_money', 'card'],
-      NE: ['airtel_money', 'card'],
+      NE: ['airtel_money', 'moov_money', 'mynita', 'amanata', 'zamani_cash'],
       CI: ['orange_money', 'mtn_momo', 'moov_money', 'wave', 'card'],
       SN: ['orange_money', 'wave', 'card'],
     },
@@ -161,7 +171,7 @@ export const PROVIDERS: ProviderDef[] = [
     ],
     capabilities: { collect: true, payout: false, statusCheck: true, webhook: true },
     docsUrl: 'https://docs.moneroo.io',
-    notes: 'Orange Money et Moov Money au Mali, Airtel Money au Niger, carte bancaire dans les deux pays. Le client est dirigé vers le bon opérateur sans choisir à nouveau.',
+    notes: 'Mali : Orange Money, Moov Money et carte. Niger : Airtel Money, Moov Money, MyNita, Amanata et Zamani Cash (Zamani via la passerelle iPay, à activer dans votre compte Moneroo). Le client est dirigé vers le bon opérateur sans choisir à nouveau.',
   },
   {
     id: 'fedapay',
@@ -213,7 +223,7 @@ export const PROVIDERS: ProviderDef[] = [
     kind: 'manual',
     coverage: {
       ML: ['orange_money', 'moov_money', 'wave', 'sama_money'],
-      NE: ['airtel_money', 'moov_money', 'zamani_cash', 'wave'],
+      NE: ['airtel_money', 'moov_money', 'zamani_cash', 'mynita', 'amanata', 'wave', 'coris_money', 'alizza'],
     },
     fields: [
       { key: 'orange_money', label: 'Numéro ou code marchand Orange Money' },
@@ -222,6 +232,10 @@ export const PROVIDERS: ProviderDef[] = [
       { key: 'sama_money', label: 'Numéro marchand Sama Money' },
       { key: 'airtel_money', label: 'Numéro marchand Airtel Money' },
       { key: 'zamani_cash', label: 'Numéro marchand Zamani Cash' },
+      { key: 'mynita', label: 'Numéro marchand MyNita' },
+      { key: 'amanata', label: 'Numéro marchand Amanata' },
+      { key: 'coris_money', label: 'Numéro marchand Coris Money' },
+      { key: 'alizza', label: 'Numéro marchand Al Izza Business Pay' },
       { key: 'instructions', label: 'Consignes au client', placeholder: 'Ex. : composez *555#, choisissez « Paiement marchand »…', help: 'Affichées sur la page de paiement, sous le numéro marchand.' },
     ],
     capabilities: { collect: true, payout: false, statusCheck: false, webhook: false },

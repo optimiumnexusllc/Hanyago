@@ -85,6 +85,27 @@ export class PaymentsService {
     return (this.cfg.get<string[]>('payments.envTenants') ?? []).includes(tenant.slug);
   }
 
+  /** Espèces acceptées par la marque (désactivées par défaut au Niger : tout passe par le mobile money) */
+  static cashAllowed(tenant: Tenant) {
+    return tenant.paymentProviders.some((p) => p.method === PaymentMethod.CASH && p.enabled);
+  }
+
+  /** Moyens mobiles activés, dans l'ordre choisi par la marque */
+  static mobileMethods(tenant: Tenant): PaymentMethod[] {
+    return tenant.paymentProviders
+      .filter((p) => p.enabled && p.method !== PaymentMethod.CASH && p.method !== PaymentMethod.CARD)
+      .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+      .map((p) => p.method);
+  }
+
+  /** Moyen par défaut quand le client n'en choisit pas : espèces si acceptées, sinon le premier mobile money */
+  static defaultMethod(tenant: Tenant): PaymentMethod {
+    if (PaymentsService.cashAllowed(tenant)) return PaymentMethod.CASH;
+    const first = PaymentsService.mobileMethods(tenant)[0];
+    if (!first) throw new BadRequestException('Aucun moyen de paiement n’est activé');
+    return first;
+  }
+
   methodConfig(tenant: Tenant, method: string) {
     return tenant.paymentProviders.find((x) => x.method === method && x.enabled);
   }
@@ -159,6 +180,24 @@ export class PaymentsService {
     });
   }
 
+  /** Demande de paiement de course en attente abandonnée (le passager change de portefeuille) */
+  async cancelPendingRidePayment(rideId: string) {
+    if (await this.payments.exists({ where: { rideId, purpose: 'ride', status: PaymentStatus.PROCESSING } })) {
+      throw new BadRequestException('Un paiement est en cours de vérification pour cette course : attendez sa confirmation');
+    }
+    await this.payments.update({ rideId, purpose: 'ride', status: PaymentStatus.PENDING }, { status: PaymentStatus.CANCELLED, failureReason: 'Autre moyen choisi' });
+  }
+
+  /**
+   * Portefeuilles mobiles réellement utilisables : activés ET reliés à un fournisseur (connexion de la
+   * marque, configuration du serveur ou mode test). Ce sont ceux proposés à l'USSD et sur la page du colis.
+   */
+  async usableMobileMethods(tenant: Tenant): Promise<PaymentMethod[]> {
+    const methods = PaymentsService.mobileMethods(tenant);
+    const ok = await Promise.all(methods.map((m) => this.candidates(tenant, m).then(() => true, () => false)));
+    return methods.filter((_, i) => ok[i]);
+  }
+
   /** Pourboire payé en ligne : reversé à 100 % au chauffeur */
   async initiateTip(ride: Ride, amount: number, method: PaymentMethod) {
     const tenant = await this.tenants.byId(ride.tenantId);
@@ -196,11 +235,21 @@ export class PaymentsService {
     PaymentsService.handlers.set(purpose, [...(PaymentsService.handlers.get(purpose) ?? []), fn]);
   }
 
-  async initiateFor(tenant: Tenant, p: { purpose: string; method: PaymentMethod; amount: number; userId: string; refId: string; description: string }) {
+  /**
+   * Paiement en ligne pour un usage quelconque. `payer` désigne la personne qui paie quand ce n'est
+   * pas le titulaire du compte (ex. le destinataire d'un colis à payer à la livraison) : c'est son
+   * numéro qui reçoit la demande de l'opérateur.
+   */
+  async initiateFor(
+    tenant: Tenant,
+    p: { purpose: string; method: PaymentMethod; amount: number; userId: string; refId: string; description: string; rideId?: string; payer?: { phone: string; firstName?: string } },
+  ) {
     if (p.amount <= 0) throw new BadRequestException('Montant invalide');
     if (p.method === PaymentMethod.CASH) throw new BadRequestException('Choisissez un moyen de paiement mobile');
+    const { payer, ...rest } = p;
+    if (payer) return this.initiate(tenant, { ...rest, customer: { phone: payer.phone, firstName: payer.firstName } });
     const user = await this.users.findOneByOrFail({ id: p.userId });
-    return this.initiate(tenant, { ...p, customer: { phone: user.phone, firstName: user.firstName, lastName: user.lastName } });
+    return this.initiate(tenant, { ...rest, customer: { phone: user.phone, firstName: user.firstName, lastName: user.lastName } });
   }
 
   private async initiate(
@@ -434,13 +483,17 @@ export class PaymentsService {
 
   /** Le passager n'a pas pu payer en ligne : le chauffeur encaisse en espèces */
   async switchRideToCash(ride: Ride) {
+    const owner = await this.tenants.byId(ride.tenantId);
+    if (!PaymentsService.cashAllowed(owner)) {
+      throw new BadRequestException({ message: 'Les espèces ne sont pas acceptées : le passager paie par mobile money', code: 'CASH_DISABLED' });
+    }
     // un paiement en ligne déjà en cours de vérification (code marchand déclaré, opérateur qui
     // confirme) pourrait aboutir après coup : le client paierait deux fois
     if (await this.payments.exists({ where: { rideId: ride.id, purpose: 'ride', status: PaymentStatus.PROCESSING } })) {
       throw new BadRequestException('Un paiement en ligne est en cours de vérification pour cette course : attendez sa confirmation');
     }
     await this.payments.update(
-      { rideId: ride.id, status: PaymentStatus.PENDING },
+      { rideId: ride.id, purpose: 'ride', status: PaymentStatus.PENDING },
       { status: PaymentStatus.CANCELLED, failureReason: 'Basculé en espèces' },
     );
     await this.rides.update({ id: ride.id }, { paymentMethod: PaymentMethod.CASH, paymentStatus: PaymentStatus.SUCCEEDED });

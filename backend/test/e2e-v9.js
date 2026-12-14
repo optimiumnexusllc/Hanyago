@@ -56,7 +56,7 @@ const lastSms = (re) => {
   r = await ussd('1*1*2', ussdPhone);
   ok(r.startsWith('CON') && r.includes('→') && r.includes('km'), 'USSD : récapitulatif du trajet avec distance');
   r = await ussd('1*1*2*1', ussdPhone);
-  ok(r.startsWith('END') && /\d{4}/.test(r), 'USSD : moto commandée sans Internet, code de démarrage affiché');
+  ok(r.startsWith('END') && /\d{4}/.test(r), 'USSD : taxi commandé sans Internet, code de démarrage affiché');
   r = await ussd('3', ussdPhone);
   ok(r.startsWith('END'), 'USSD : suivi de la course');
   r = await ussd('4', ussdPhone);
@@ -67,17 +67,19 @@ const lastSms = (re) => {
   ok(r.startsWith('CON') && r.includes('2.'), 'USSD : choix de la langue');
   await ussd('5*2', ussdPhone);
   r = await ussd('', ussdPhone);
-  ok(r.startsWith('CON') && !r.includes('Commander une moto'), 'USSD : menu affiché dans la langue locale choisie');
+  ok(r.startsWith('CON') && !r.includes('Commander un taxi'), 'USSD : menu affiché dans la langue locale choisie');
   await ussd('5*1', ussdPhone);
 
   const landmarks = await call('GET', '/landmarks', null, (await login(local(P[1] + '0'), 'passenger')).accessToken);
   const [L0, L1, L2, L3] = landmarks;
   const smsIn = (text, from) => call('POST', `/sms/inbound/${TENANT}`, { from, text });
   r = await smsIn(`MOTO ${L1.name} > ${L2.name}`, local(P[0] + '2'));
-  ok(r.ok && r.rideId, 'SMS : « MOTO départ > arrivée » crée la course');
+  ok(r.ok && r.motoParcelsOnly && !r.rideId, 'SMS : « MOTO … » refusé poliment (la moto livre les colis), TAXI ou COLIS proposés');
+  r = await smsIn(`TAXI ${L1.name} > ${L2.name}`, local(P[0] + '2'));
+  ok(r.ok && r.rideId, 'SMS : « TAXI départ > arrivée » crée la course');
   r = await smsIn('ANNULER', local(P[0] + '2'));
   ok(r.ok, 'SMS : ANNULER');
-  r = await smsIn('MOTO Atlantide > Nulle part', local(P[0] + '2'));
+  r = await smsIn('TAXI Atlantide > Nulle part', local(P[0] + '2'));
   ok(!r.ok && r.unknown, 'SMS : lieu inconnu signalé avec des exemples');
 
   // ================================================================ chauffeurs
@@ -89,8 +91,8 @@ const lastSms = (re) => {
     await call('POST', '/driver/online', { lat, lng }, d.accessToken);
     return { ...d, s };
   };
-  const A = await mkDriver(P[0] + '3', ['moto'], L0.lat + 0.001, L0.lng);
-  const B = await mkDriver(P[0] + '4', ['moto'], L0.lat - 0.02, L0.lng - 0.02);
+  const A = await mkDriver(P[0] + '3', ['moto', 'eco'], L0.lat + 0.001, L0.lng);
+  const B = await mkDriver(P[0] + '4', ['moto', 'eco'], L0.lat - 0.02, L0.lng - 0.02);
   await call('POST', '/driver/offline', {}, B.accessToken).catch(() => undefined);
 
   // repositionne un chauffeur (un déplacement instantané serait écarté par l'anti-fraude GPS)
@@ -226,9 +228,9 @@ const lastSms = (re) => {
   ok(e && code(e) === 'OFFER_SERVICE', 'offre appliquée au seul service prévu');
 
   // ================================================================ convoi
-  const convoy = await call('POST', '/convoys', { title: 'Mariage de Fanta', eventType: 'mariage', vehicleClassCode: 'moto', vehicles: 3, scheduledAt: new Date(Date.now() + 5 * 3600_000).toISOString(), pickupLat: L0.lat, pickupLng: L0.lng, dropoffLat: L2.lat, dropoffLng: L2.lng }, shop.accessToken);
+  const convoy = await call('POST', '/convoys', { title: 'Mariage de Fanta', eventType: 'mariage', vehicleClassCode: 'eco', vehicles: 3, scheduledAt: new Date(Date.now() + 5 * 3600_000).toISOString(), pickupLat: L0.lat, pickupLng: L0.lng, dropoffLat: L2.lat, dropoffLng: L2.lng }, shop.accessToken);
   ok(convoy.rides.length === 3 && convoy.discountBps === 500, 'convoi de 3 véhicules réservé avec 5 % de remise de groupe');
-  e = await fails(() => call('POST', '/convoys', { title: 'Trop tôt', eventType: 'autre', vehicleClassCode: 'moto', vehicles: 2, scheduledAt: new Date(Date.now() + 3600_000).toISOString(), pickupLat: L0.lat, pickupLng: L0.lng, dropoffLat: L2.lat, dropoffLng: L2.lng }, shop.accessToken));
+  e = await fails(() => call('POST', '/convoys', { title: 'Trop tôt', eventType: 'autre', vehicleClassCode: 'eco', vehicles: 2, scheduledAt: new Date(Date.now() + 3600_000).toISOString(), pickupLat: L0.lat, pickupLng: L0.lng, dropoffLat: L2.lat, dropoffLng: L2.lng }, shop.accessToken));
   ok(e && code(e) === 'CONVOY_TOO_SOON', 'convoi réservé au moins 2 heures à l’avance');
   await call('POST', `/convoys/${convoy.id}/cancel`, null, shop.accessToken);
   const cv = await call('GET', `/convoys/${convoy.id}`, null, shop.accessToken);

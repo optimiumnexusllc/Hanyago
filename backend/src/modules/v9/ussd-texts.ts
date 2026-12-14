@@ -25,13 +25,14 @@ interface Texts {
   noPlaces: string;
   badPhone: string;
   langSaved: string;
+  payWith: string;
   status: Record<string, string>;
 }
 
 export const USSD_TEXT: Record<UssdLang, Texts> = {
   fr: {
     name: 'Français',
-    menu: '1. Commander une moto\n2. Envoyer un colis\n3. Suivre ma course\n4. Annuler ma course\n5. Langue',
+    menu: '1. Commander un taxi\n2. Envoyer un colis\n3. Suivre ma course\n4. Annuler ma course\n5. Langue',
     from: 'Départ :',
     to: 'Arrivée :',
     more: 'Suivant',
@@ -49,11 +50,12 @@ export const USSD_TEXT: Record<UssdLang, Texts> = {
     noPlaces: 'Aucun quartier configuré.',
     badPhone: 'Numéro invalide.',
     langSaved: 'Langue enregistrée.',
+    payWith: 'Payer avec :',
     status: { scheduled: 'Course réservée', searching: 'Recherche d’un chauffeur', accepted: 'Chauffeur en route', arrived: 'Chauffeur arrivé', in_progress: 'Course en cours' },
   },
   bm: {
     name: 'Bamanankan',
-    menu: '1. Moto ɲini\n2. Bagaji ci\n3. N ka taama lajɛ\n4. N ka taama dabila\n5. Kan',
+    menu: '1. Takisi ɲini\n2. Bagaji ci\n3. N ka taama lajɛ\n4. N ka taama dabila\n5. Kan',
     from: 'I bɛ bɔ min ?',
     to: 'I bɛ taa min ?',
     more: 'Wɛrɛw',
@@ -71,11 +73,12 @@ export const USSD_TEXT: Record<UssdLang, Texts> = {
     noPlaces: 'Yɔrɔw ma labɛn fɔlɔ.',
     badPhone: 'Nimɔrɔ tɛ bɛn.',
     langSaved: 'Kan sugandira.',
+    payWith: 'I bɛ sara ni :',
     status: { scheduled: 'Taama labɛnna', searching: 'Mobilibolila bɛ ɲinina', accepted: 'Mobilibolila bɛ na', arrived: 'Mobilibolila sera', in_progress: 'Taama bɛ taa' },
   },
   ha: {
     name: 'Hausa',
-    menu: '1. Nemi babur\n2. Aika kaya\n3. Duba tafiyata\n4. Soke tafiyata\n5. Harshe',
+    menu: '1. Nemi tasi\n2. Aika kaya\n3. Duba tafiyata\n4. Soke tafiyata\n5. Harshe',
     from: 'Daga ina ?',
     to: 'Zuwa ina ?',
     more: 'Wasu',
@@ -93,11 +96,12 @@ export const USSD_TEXT: Record<UssdLang, Texts> = {
     noPlaces: 'Babu unguwanni tukuna.',
     badPhone: 'Lamba ba daidai ba.',
     langSaved: 'An ajiye harshe.',
+    payWith: 'Biya da :',
     status: { scheduled: 'An tsara tafiya', searching: 'Ana neman direba', accepted: 'Direba yana zuwa', arrived: 'Direba ya iso', in_progress: 'Ana tafiya' },
   },
   dje: {
     name: 'Zarma',
-    menu: '1. Moto ceeci\n2. Jinay sanba\n3. Ay dirawo guna\n4. Ay dirawo naŋ\n5. Šenni',
+    menu: '1. Taksi ceeci\n2. Jinay sanba\n3. Ay dirawo guna\n4. Ay dirawo naŋ\n5. Šenni',
     from: 'Man no ni ga hun ?',
     to: 'Man no ni ga koy ?',
     more: 'Afooyaŋ',
@@ -115,6 +119,7 @@ export const USSD_TEXT: Record<UssdLang, Texts> = {
     noPlaces: 'Kwaara kul mana hanse jina.',
     badPhone: 'Nimero si boori.',
     langSaved: 'Šenno jisandi.',
+    payWith: 'Bana nda :',
     status: { scheduled: 'Dira hanse', searching: 'I goono ga šofer ceeci', accepted: 'Šofer goono ga kaa', arrived: 'Šofer to', in_progress: 'Dira goono ga te' },
   },
 };

@@ -3,7 +3,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { AuthUser, CurrentUser, Public, Roles } from '../../common/auth';
 import { UserRole } from '../../database/entities';
-import { BidDto, CompleteDto, CreateRideDto, MessageDto, ProofDto, QuoteDto, RaiseDto, RateDto, ReasonDto, SosDto, StartDto, TipDto } from './rides.dto';
+import { BidDto, CompleteDto, CreateRideDto, MessageDto, ProofDto, QuoteDto, RaiseDto, RateDto, ReasonDto, SosDto, StartDto, TipDto, RetryPaymentDto } from './rides.dto';
 import { RidesService } from './rides.service';
 
 @ApiTags('rides')
@@ -52,6 +52,10 @@ export class RidesController {
   }
   @Post(':id/raise') raise(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: RaiseDto) {
     return this.rides.raiseOffer(u, id, dto.offeredFare);
+  }
+  /** Paiement de la course échoué ou refusé : nouvelle demande, éventuellement avec un autre portefeuille */
+  @Post(':id/pay') pay(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: RetryPaymentDto) {
+    return this.rides.retryPayment(u, id, dto.method);
   }
   @Post(':id/tip') tip(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: TipDto) {
     return this.rides.tip(u, id, dto.amount, dto.method);

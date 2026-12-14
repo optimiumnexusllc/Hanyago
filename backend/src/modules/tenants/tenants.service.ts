@@ -43,7 +43,8 @@ export class TenantsService {
    */
   async publicConfig(slug: string) {
     const t = await this.bySlug(slug);
-    const cities = await this.cities.find({ where: { tenantId: t.id, active: true }, order: { name: 'ASC' } });
+    // la ville principale (la plus grande zone) d'abord, puis les localités voisines
+    const cities = await this.cities.find({ where: { tenantId: t.id, active: true }, order: { radiusKm: 'DESC', name: 'ASC' } });
     const classes = await this.classes.find({
       where: { tenantId: t.id, active: true },
       order: { sortOrder: 'ASC' },

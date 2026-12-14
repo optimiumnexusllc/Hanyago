@@ -10,7 +10,8 @@ import { InitiateResult, PaymentContext, PaymentProvider, probe, StatusResult } 
  */
 const METHOD_CODES: Record<string, Record<string, string>> = {
   ML: { orange_money: 'orange_ml', moov_money: 'moov_ml', card: 'card_xof' },
-  NE: { airtel_money: 'airtel_ne', card: 'card_xof' },
+  // codes relevés sur GET /utils/payment/methods (décembre 2026) ; Zamani Cash passe par la passerelle iPay
+  NE: { airtel_money: 'airtel_ne', moov_money: 'moov_ne', mynita: 'my_nita_ne', amanata: 'amanata_ne', zamani_cash: 'zamani_cash_ne' },
   CI: { orange_money: 'orange_ci', mtn_momo: 'mtn_ci', moov_money: 'moov_ci', wave: 'wave_ci', card: 'card_xof' },
   SN: { orange_money: 'orange_sn', wave: 'wave_sn', card: 'card_xof' },
 };

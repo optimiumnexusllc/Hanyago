@@ -22,6 +22,15 @@ reset() {
   psql "$DATABASE_URL" -qc 'update drivers set online = false' >/dev/null 2>&1 || true
   # suites historiques : selfie et vérification du permis désactivés (testés par e2e-trust)
   psql "$DATABASE_URL" -qc "update tenants set features = features || '{\"driverSelfie\":false,\"licenseCheck\":false,\"riderSelfie\":false}'::jsonb" >/dev/null 2>&1 || true
+  # suites historiques écrites avec des courses payées en espèces : espèces réactivées
+  # (les réglages réels du Niger, sans espèces, sont testés par e2e-niger avec niger_defaults)
+  cash_on
+}
+cash_on() {
+  psql "$DATABASE_URL" -qc "update tenants set \"paymentProviders\" = (select jsonb_agg(case when e->>'method' = 'cash' then e || '{\"enabled\":true}'::jsonb else e end) from jsonb_array_elements(\"paymentProviders\") e)" >/dev/null 2>&1 || true
+}
+niger_defaults() {
+  psql "$DATABASE_URL" -qc "update tenants set \"paymentProviders\" = (select jsonb_agg(case when e->>'method' = 'cash' then e || '{\"enabled\":false}'::jsonb else e end) from jsonb_array_elements(\"paymentProviders\") e) where \"countryCode\" = 'NE'" >/dev/null 2>&1 || true
 }
 export FILES_ENCRYPTION_KEY=$(openssl rand -hex 32)
 export AUTO_PAYOUT_MAX=30000 AUTO_PAYOUT_DAILY_MAX=50000 FREIGHT_SILENCE_DRIVER_MIN=0.02 FREIGHT_SILENCE_SHIPPER_MIN=0.04
@@ -38,3 +47,4 @@ reset && bash scripts/restart-api.sh && node test/e2e-v9.js
 reset && bash scripts/restart-api.sh && node test/e2e-auto.js
 reset && bash scripts/restart-api.sh && node test/e2e-payments.js
 reset && bash scripts/restart-api.sh && node test/e2e-audit.js
+reset && niger_defaults && bash scripts/restart-api.sh && node test/e2e-niger.js

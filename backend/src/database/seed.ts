@@ -45,15 +45,20 @@ async function main() {
       logoUrl: `${process.env.PUBLIC_URL ?? 'http://localhost:3000'}/icon-512.png`,
       legalName: 'Hanyago SARL',
     },
-    // Niger : Airtel Money en direct, Moov Money (Flooz) et Zamani Cash via iPayMoney (agrégateur nigérien),
-    // code marchand en secours. Réglable dans « Moyens de paiement » du back-office.
+    // Niger, 100 % mobile : tous les portefeuilles agréés BCEAO. Airtel Money en direct, Moov Money et
+    // Zamani Cash (ex-Orange Money) via iPayMoney, MyNita et Amanata via Moneroo, code marchand en secours.
+    // Espèces désactivées : réactivables dans « Moyens de paiement » du back-office.
     paymentProviders: [
       { method: PaymentMethod.AIRTEL_MONEY, provider: 'airtel_money', fallbackProvider: 'moneroo', enabled: true, label: 'Airtel Money', sortOrder: 0 },
       { method: PaymentMethod.MOOV_MONEY, provider: 'ipaymoney', fallbackProvider: 'merchant_code', enabled: true, label: 'Moov Money (Flooz)', sortOrder: 1 },
       { method: PaymentMethod.ZAMANI_CASH, provider: 'ipaymoney', fallbackProvider: 'merchant_code', enabled: true, label: 'Zamani Cash', sortOrder: 2 },
-      { method: PaymentMethod.WAVE, provider: 'wave', enabled: false, label: 'Wave', sortOrder: 3 },
-      { method: PaymentMethod.CARD, provider: 'ipaymoney', enabled: false, label: 'Carte bancaire', sortOrder: 4 },
-      { method: PaymentMethod.CASH, provider: 'cash', enabled: true, label: 'Espèces', sortOrder: 5 },
+      { method: PaymentMethod.MYNITA, provider: 'moneroo', fallbackProvider: 'merchant_code', enabled: true, label: 'MyNita', sortOrder: 3 },
+      { method: PaymentMethod.AMANATA, provider: 'moneroo', fallbackProvider: 'merchant_code', enabled: true, label: 'Amanata', sortOrder: 4 },
+      { method: PaymentMethod.WAVE, provider: 'wave', fallbackProvider: 'merchant_code', enabled: true, label: 'Wave', sortOrder: 5 },
+      { method: PaymentMethod.CORIS_MONEY, provider: 'merchant_code', enabled: false, label: 'Coris Money', sortOrder: 6 },
+      { method: PaymentMethod.ALIZZA, provider: 'merchant_code', enabled: false, label: 'Al Izza', sortOrder: 7 },
+      { method: PaymentMethod.CARD, provider: 'ipaymoney', enabled: false, label: 'Carte bancaire', sortOrder: 8 },
+      { method: PaymentMethod.CASH, provider: 'cash', enabled: false, label: 'Espèces', sortOrder: 9 },
     ],
   });
 
@@ -87,11 +92,13 @@ async function main() {
   await city(ci.id, 'Abidjan', 5.3600, -4.0083, 35);
 
   const grid: (Partial<VehicleClass> & { code: string; baseFare: number })[] = [
-    { code: 'moto', name: 'Moto', description: 'Moto-taxi, rapide dans les embouteillages', seats: 1, baseFare: 200, perKm: 100, perMinute: 10, minimumFare: 500, cancellationFee: 200, sortOrder: 1 },
+    // Niamey : moto-taxi (kabou-kabou) et passagers en tricycle interdits. La moto livre des colis.
+    { code: 'moto', name: 'Moto', description: 'Livraison de colis à moto', seats: 1, baseFare: 200, perKm: 100, perMinute: 10, minimumFare: 500, cancellationFee: 200, sortOrder: 1,
+      services: ['delivery'] },
     { code: 'eco', name: 'Éco', description: 'Voiture économique', seats: 4, baseFare: 500, perKm: 250, perMinute: 20, minimumFare: 1000, cancellationFee: 500, sortOrder: 2 },
     { code: 'confort', name: 'Confort', description: 'Voiture climatisée récente', seats: 4, baseFare: 1000, perKm: 350, perMinute: 30, minimumFare: 2000, cancellationFee: 1000, sortOrder: 3 },
     { code: 'tricycle', name: 'Tricycle', description: 'Petits transports de marchandises', seats: 1, baseFare: 500, perKm: 200, perMinute: 10, minimumFare: 1000, cancellationFee: 300, sortOrder: 4,
-      services: ['ride', 'delivery', 'moving'], capacityKg: 500, volumeM3: 3, maxHelpers: 1, helperFee: 2000, floorFee: 500 },
+      services: ['delivery', 'moving'], capacityKg: 500, volumeM3: 3, maxHelpers: 1, helperFee: 2000, floorFee: 500 },
     // ---- utilitaires : livraison volumineuse, déménagement, fret (axes Niamey–Maradi–Zinder, corridor Cotonou/Lomé)
     { code: 'fourgon', name: 'Camionnette', description: 'Fourgon 12 m³ : petit déménagement, électroménager, livraisons', seats: 2, baseFare: 5000, perKm: 400, perMinute: 25, minimumFare: 10000, cancellationFee: 2500, sortOrder: 10,
       services: ['delivery', 'moving'], capacityKg: 1200, volumeM3: 12, maxHelpers: 2, helperFee: 3000, floorFee: 1000, insuranceRateBps: 100 },
@@ -105,6 +112,23 @@ async function main() {
   for (const g of grid) {
     if (!(await classes.findOneBy({ cityId: niamey.id, code: g.code }))) {
       await classes.save(classes.create({ ...g, tenantId: niger.id, cityId: niamey.id, bookingFee: 0, roundTo: g.baseFare >= 5000 ? 500 : 50 }));
+    }
+  }
+  // localités autour de Niamey, desservies par voiture et utilitaires. Coordonnées approchées :
+  // à vérifier dans « Villes & tarifs ». Région de Dosso : circulation des motos interdite (mai 2025).
+  const zones: [string, number, number, number, boolean][] = [
+    ['Kollo', 13.3083, 2.3389, 10, true],
+    ['Kouré', 13.3167, 2.5833, 10, true],
+    ['Karma', 13.6500, 1.8333, 10, true],
+    ['Balleyara', 13.7833, 2.9500, 12, true],
+    ['Dosso', 13.0490, 3.1940, 15, false],
+  ];
+  for (const [name, lat, lng, radius, motoAllowed] of zones) {
+    const zone = await city(niger.id, name, lat, lng, radius);
+    for (const g of grid.filter((x) => motoAllowed || x.code !== 'moto')) {
+      if (!(await classes.findOneBy({ cityId: zone.id, code: g.code }))) {
+        await classes.save(classes.create({ ...g, tenantId: niger.id, cityId: zone.id, bookingFee: 0, roundTo: g.baseFare >= 5000 ? 500 : 50 }));
+      }
     }
   }
   const surges = ds.getRepository(SurgeRule);

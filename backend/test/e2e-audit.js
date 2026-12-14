@@ -66,7 +66,7 @@ const waitFor = (s, ev, ms = 20000) => new Promise((res, rej) => { const t = set
 
   // ---------- chauffeur, retraits
   const d = await login(local(P[0] + '1'), 'driver');
-  await call('PATCH', '/driver/me', { firstName: 'Audit', vehicleClassCodes: ['moto'], vehicleMake: 'Haojue', vehicleModel: 'HJ', vehiclePlate: `AD-${sfx}`, licenseNumber: `AD-${sfx}`, licenseCategory: 'A,B', payoutPhone: local(P[0] + '1'), payoutMethod: ml.paymentProviders.find((p) => p.enabled && p.method !== 'cash').method }, d.accessToken);
+  await call('PATCH', '/driver/me', { firstName: 'Audit', vehicleClassCodes: ['moto', 'eco'], vehicleMake: 'Haojue', vehicleModel: 'HJ', vehiclePlate: `AD-${sfx}`, licenseNumber: `AD-${sfx}`, licenseCategory: 'A,B', payoutPhone: local(P[0] + '1'), payoutMethod: ml.paymentProviders.find((p) => p.enabled && p.method !== 'cash').method }, d.accessToken);
   e = await fails(() => call('POST', `/admin/drivers/${d.driver.id}/wallet`, { amount: 60000, type: 'topup', note: 'test' }, otherAdmin));
   ok(e && e.status === 403, 'portefeuille d’un chauffeur d’une autre marque : refusé');
   e = await fails(() => call('POST', `/admin/drivers/${d.driver.id}/wallet`, { amount: 60000, type: 'topup', note: 'test' }, mlAdmin));
@@ -94,7 +94,7 @@ const waitFor = (s, ev, ms = 20000) => new Promise((res, rej) => { const t = set
   await call('POST', '/driver/online', { lat: L0.lat + 0.0005, lng: L0.lng }, d.accessToken);
   const pax = await login(local(P[1] + '1'), 'passenger');
   const offer = waitFor(ds, 'ride:offer');
-  const ride = await call('POST', '/rides', { pickupLat: L0.lat, pickupLng: L0.lng, dropoffLat: L1.lat, dropoffLng: L1.lng, vehicleClassCode: 'moto', paymentMethod: 'cash' }, pax.accessToken);
+  const ride = await call('POST', '/rides', { pickupLat: L0.lat, pickupLng: L0.lng, dropoffLat: L1.lat, dropoffLng: L1.lng, vehicleClassCode: 'eco', paymentMethod: 'cash' }, pax.accessToken);
   await offer;
   await call('POST', `/rides/${ride.id}/accept`, null, d.accessToken);
   await call('POST', `/rides/${ride.id}/arrived`, null, d.accessToken);
