@@ -176,6 +176,8 @@ const lastSms = (re) => {
   const fr = await fareReq;
   await fetch(`${API}/api/v1/payments/mock/${fr.reference}/confirm`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ success: false }) });
   await sleep(300);
+  const late = await (await fetch(`${API}/api/v1/payments/mock/${fr.reference}/confirm`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).json();
+  ok(late.status === 'failed', 'demande refusée par l’opérateur : un succès tardif simulé ne la réactive pas');
   e = await fails(() => call('POST', `/rides/${ride.id}/collect-cash`, null, d.accessToken));
   ok(e && code(e) === 'CASH_DISABLED', 'paiement refusé : pas de repli en espèces au Niger');
   const retry = await call('POST', `/rides/${ride.id}/pay`, { method: 'amanata' }, shop.accessToken);

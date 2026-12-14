@@ -75,10 +75,38 @@ export class MerchantService {
       seller: seller?.firstName ?? null,
       paid: !!ride.codCollectedAt,
       open: ACTIVE_RIDE_STATUSES.includes(ride.status),
+      cash: PaymentsService.cashAllowed(tenant),
       // dernière demande : la page réactive le bouton si elle a échoué ou a été refusée
       lastStatus: (await this.ds.getRepository(Payment).findOne({ where: { rideId: ride.id, purpose: 'cod' }, order: { createdAt: 'DESC' }, select: ['id', 'status'] }))?.status ?? null,
       methods,
     };
+  }
+
+  /**
+   * À la remise d'un colis contre paiement, une demande mobile money du destinataire peut être en cours.
+   * Revérifiée d'abord auprès de l'opérateur (webhook perdu). Encore en cours : le livreur attend,
+   * sauf s'il confirme avoir reçu les espèces (marque qui les accepte) ; la demande est alors annulée
+   * chez nous et, si le destinataire la valide quand même, l'équipe est alertée pour le rembourser.
+   * Renvoie la date d'encaissement en ligne si le colis s'avère payé.
+   */
+  async settlePendingCod(ride: Ride, cashReceived: boolean): Promise<Date | null> {
+    const repo = this.ds.getRepository(Payment);
+    const open = await repo.find({ where: { rideId: ride.id, purpose: 'cod', status: In([PaymentStatus.PENDING, PaymentStatus.PROCESSING]) } });
+    await Promise.all(open.map((p) => this.payments.refresh(p.reference).catch(() => p)));
+    const fresh = await this.ds.getRepository(Ride).findOne({ where: { id: ride.id }, select: ['id', 'codCollectedAt'] });
+    if (fresh?.codCollectedAt) return fresh.codCollectedAt;
+    const still = await repo.find({ where: { rideId: ride.id, purpose: 'cod', status: In([PaymentStatus.PENDING, PaymentStatus.PROCESSING]) } });
+    if (!still.length) return null;
+    if (still.some((p) => p.status === PaymentStatus.PROCESSING)) {
+      throw new BadRequestException({ message: 'Le paiement mobile du destinataire est en vérification : patientez avant de remettre le colis', code: 'COD_PENDING' });
+    }
+    const tenant = await this.tenants.byId(ride.tenantId);
+    if (!PaymentsService.cashAllowed(tenant)) return null; // remise bloquée plus loin tant que ce n'est pas payé
+    if (!cashReceived) {
+      throw new BadRequestException({ message: 'Le destinataire est en train de payer par mobile money : patientez, ou confirmez qu’il vous a payé en espèces', code: 'COD_PENDING' });
+    }
+    await repo.update({ rideId: ride.id, purpose: 'cod', status: PaymentStatus.PENDING }, { status: PaymentStatus.CANCELLED, failureReason: 'Encaissé en espèces' });
+    return null;
   }
 
   /** Le livreur renvoie le lien de paiement au destinataire (au plus une fois par minute) */

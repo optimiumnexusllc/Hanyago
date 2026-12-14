@@ -262,9 +262,15 @@ export class AccessService {
       }
       // moyen de paiement facultatif en dernier mot (« … AIRTEL ») ; sinon le premier activé
       const methodWord = normalize(restWords[restWords.length - 1] ?? '');
-      const picked = AccessService.methodFromWord(tenant, methodWord);
+      const all = await this.landmarks(tenant.id);
+      // « … > Agence Airtel » : le mot appartient au nom du lieu, ce n'est pas un moyen de paiement
+      const lastPlace = restWords.join(' ').split(/\s*(?:->|>)\s*/).pop() ?? '';
+      const owner = this.match(all, lastPlace);
+      const placeOwnsWord = !!owner && normalize(owner.name).split(/\s+/).includes(methodWord);
+      const picked = placeOwnsWord ? undefined : AccessService.methodFromWord(tenant, methodWord);
       if (picked === null) {
-        await reply(`moyen de paiement non proposé. Possibles : ${PaymentsService.mobileMethods(tenant).map((m) => METHOD_LABELS[m] ?? m).join(', ')}.`);
+        const possible = [...PaymentsService.mobileMethods(tenant).map((m) => METHOD_LABELS[m] ?? m), ...(PaymentsService.cashAllowed(tenant) ? ['Espèces'] : [])];
+        await reply(`moyen de paiement non proposé. Possibles : ${possible.join(', ')}.`);
         return { ok: false, method: methodWord };
       }
       const method = picked;
@@ -285,7 +291,6 @@ export class AccessService {
         recipient = normalizePhone(m[1].replace(/\s/g, ''), tenant.phonePrefix);
         toTxt = toTxtRaw.slice(0, m.index).trim();
       }
-      const all = await this.landmarks(tenant.id);
       const a = this.match(all, fromTxt);
       const b = this.match(all, toTxt);
       if (!a || !b) {

@@ -98,7 +98,7 @@ export class RidesController {
     return this.rides.start(u, id, dto.pin);
   }
   @Roles(UserRole.DRIVER) @Post(':id/complete') complete(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: CompleteDto) {
-    return this.rides.complete(u, id, dto.deliveryCode);
+    return this.rides.complete(u, id, dto.deliveryCode, dto.codCash);
   }
   @Roles(UserRole.DRIVER) @Post(':id/collect-cash') collectCash(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
     return this.rides.collectCash(u, id);

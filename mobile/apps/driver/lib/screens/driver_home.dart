@@ -342,6 +342,7 @@ class _DriverHomeState extends State<DriverHome> {
       }
       return;
     }
+    var cashConfirmed = false;
     if (cod != null && _cashOk && r.raw['codCollectedAt'] == null) {
       final got = await showDialog<bool>(
         context: context,
@@ -353,6 +354,7 @@ class _DriverHomeState extends State<DriverHome> {
         ),
       );
       if (got != true || !mounted) return;
+      cashConfirmed = true;
     }
     if (r.serviceType != 'ride') {
       final ctl = TextEditingController();
@@ -366,7 +368,7 @@ class _DriverHomeState extends State<DriverHome> {
       );
       if (code == null) return;
     }
-    await _act(() => Api.I.post('/rides/${_ride!.id}/complete', {if (code != null) 'deliveryCode': code}));
+    await _act(() => Api.I.post('/rides/${_ride!.id}/complete', {if (code != null) 'deliveryCode': code, if (cashConfirmed) 'codCash': true}));
   }
 
   Future<void> _setDestination(LatLng p) async {

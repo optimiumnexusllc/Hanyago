@@ -77,7 +77,7 @@ export class CodPageController {
     const api = `/api/v1/public/cod/${encodeURIComponent(rideId)}`;
     const q = `?r=${encodeURIComponent(key)}`;
     return CodPageController.shell('Payer mon colis', `<div class="card">${head}
-<p class="muted">Payez par mobile money : le livreur vous remet le colis dès que le paiement est confirmé. Vous ne donnez pas d’argent au livreur.</p></div>
+<p class="muted">${i.cash ? 'Payez ici par mobile money, ou en espèces au livreur à la remise.' : 'Payez par mobile money : le livreur vous remet le colis dès que le paiement est confirmé. Vous ne donnez pas d’argent au livreur.'}</p></div>
 <form class="card" id="f"><div class="muted">Payer avec</div>${options}
 <button style="background:${color}">Payer ${escapeHtml(money(i.amount, i.currency))}</button><div id="out" class="muted"></div></form>
 <script>

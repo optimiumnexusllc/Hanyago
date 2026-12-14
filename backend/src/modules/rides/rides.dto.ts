@@ -85,6 +85,8 @@ export class StartDto {
 export class CompleteDto {
   /** Code de livraison donné par le destinataire (colis) */
   @IsOptional() @IsString() deliveryCode?: string;
+  /** Le livreur confirme avoir reçu les espèces du colis alors qu'une demande mobile money était en cours */
+  @IsOptional() @IsBoolean() codCash?: boolean;
 }
 
 export class ProofDto {
