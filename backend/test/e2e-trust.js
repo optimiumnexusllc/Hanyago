@@ -3,6 +3,7 @@
  * demande non servie, conformité, export des données personnelles.
  * Lancé par scripts/test-all.sh (NO_SHOW_WAIT_MINUTES court, appels simulés).
  */
+const { execSync } = require('child_process');
 const API = process.env.API_URL || 'http://localhost:3000';
 const TENANT = 'hanyago-ne';
 let n = 0;
@@ -134,7 +135,10 @@ const trip = { pickupLat: 13.5116, pickupLng: 2.1254, dropoffLat: 13.4824, dropo
   ok(e && code(e) === 'SELFIE_REQUIRED', 'Nouveau selfie exigé');
 
   // ---------- 8) permis expiré
-  await call('POST', `/admin/drivers/${d.driver.id}/license`, { result: 'verified', reference: `DNTTMF-${sfx}-2`, licenseExpiry: '2020-01-01' }, admin.accessToken);
+  e = await fails(() => call('POST', `/admin/drivers/${d.driver.id}/license`, { result: 'verified', reference: `DNTTMF-${sfx}-2`, licenseExpiry: '2020-01-01' }, admin.accessToken));
+  ok(e && code(e) === 'LICENSE_EXPIRED', 'Permis déjà expiré : il ne peut pas être déclaré vérifié');
+  // un permis vérifié qui expire ensuite : on avance sa date de fin directement en base
+  execSync(`psql "${process.env.DATABASE_URL}" -qc "update drivers set \\"licenseExpiry\\" = '2020-01-01' where id = '${d.driver.id}'"`);
   await selfie(d.accessToken);
   e = await fails(() => call('POST', '/driver/online', { lat: 13.5124, lng: 2.1263 }, d.accessToken));
   ok(e && code(e) === 'LICENSE_EXPIRED', 'Permis expiré : passage en ligne refusé');

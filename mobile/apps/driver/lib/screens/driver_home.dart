@@ -8,6 +8,7 @@ import 'package:hanyago_core/hanyago_core.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import 'growth_screen.dart';
+import 'onboarding_screen.dart';
 import 'more_screen.dart';
 import '../freight_tracker.dart';
 import 'wallet_screen.dart';
@@ -395,6 +396,7 @@ class _DriverHomeState extends State<DriverHome> {
         actions: [
           IconButton(icon: const Icon(Icons.account_balance_wallet), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => WalletScreen(config: c)))),
           PopupMenuButton<String>(onSelected: (v) {
+            if (v == 'dossier') Navigator.push(context, MaterialPageRoute(builder: (_) => OnboardingScreen(config: c, driver: widget.driver, onChanged: widget.onProfileChanged)));
             if (v == 'growth') Navigator.push(context, MaterialPageRoute(builder: (_) => GrowthScreen(config: c)));
             if (v == 'more') Navigator.push(context, MaterialPageRoute(builder: (_) => MoreScreen(config: c)));
             if (v == 'dest') {
@@ -409,7 +411,7 @@ class _DriverHomeState extends State<DriverHome> {
             if (v == 'support') openWhatsapp(c.supportWhatsapp ?? c.supportPhone);
             if (v == 'logout') { Realtime.I.disconnect(); Api.I.logout(); }
             if (v == 'account') Navigator.push(context, MaterialPageRoute(builder: (_) => Scaffold(appBar: AppBar(title: const Text('Mon compte')), body: ListView(children: const [AccountActions(driver: true)]))));
-          }, itemBuilder: (_) => [const PopupMenuItem(value: 'more', child: Text('Plus de services')), const PopupMenuItem(value: 'growth', child: Text('Forfaits & objectifs')), PopupMenuItem(value: 'dest', child: Text(_destination == null ? 'Ma destination' : 'Retirer ma destination')), PopupMenuItem(value: 'support', child: Text(tr('support'))), const PopupMenuItem(value: 'account', child: Text('Mon compte')), PopupMenuItem(value: 'logout', child: Text(tr('logout')))]),
+          }, itemBuilder: (_) => [const PopupMenuItem(value: 'dossier', child: Text('Mon dossier (permis, assurance, pièces)')), const PopupMenuItem(value: 'more', child: Text('Plus de services')), const PopupMenuItem(value: 'growth', child: Text('Forfaits & objectifs')), PopupMenuItem(value: 'dest', child: Text(_destination == null ? 'Ma destination' : 'Retirer ma destination')), PopupMenuItem(value: 'support', child: Text(tr('support'))), const PopupMenuItem(value: 'account', child: Text('Mon compte')), PopupMenuItem(value: 'logout', child: Text(tr('logout')))]),
         ],
       ),
       body: Stack(children: [

@@ -8,6 +8,7 @@ import { Driver, Ride, RideStatus, Tenant, User } from '../../database/entities'
 import { DriverLocationsService } from '../geo/driver-locations.service';
 import { InjectRedis } from '../geo/redis.provider';
 import { NotificationsService } from '../notifications/notifications.service';
+import { PartnersService } from '../partners/partners.service';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
 
 /**
@@ -35,7 +36,17 @@ export class DispatchService implements OnModuleDestroy {
     private readonly rt: RealtimeGateway,
     private readonly cfg: ConfigService,
     private readonly notifications: NotificationsService,
+    private readonly partners: PartnersService,
   ) {}
+
+  /** Webhook du partenaire après une acceptation (l'acceptation ne passe pas par RidesService.transition) */
+  private async notifyPartner(rideId: string): Promise<void> {
+    try {
+      this.partners.rideChanged(await this.rides.findOneByOrFail({ id: rideId }));
+    } catch (e) {
+      this.log.warn(`Webhook acceptation ${rideId} : ${(e as Error).message}`);
+    }
+  }
 
   /** Fin de vie d'une course expirée ici (sans chauffeur) : branchée par RidesService (colis, avances, relais) */
   onTerminal?: (ride: Ride) => Promise<void>;
@@ -249,6 +260,7 @@ export class DispatchService implements OnModuleDestroy {
     await this.redis.set(`drvride:${driverId}`, rideId, 'EX', 6 * 3600);
     await this.drivers.increment({ id: driverId }, 'offersAccepted', 1);
     await this.closeBroadcast(ride, driverId);
+    await this.notifyPartner(rideId);
     return true;
   }
 
@@ -279,6 +291,7 @@ export class DispatchService implements OnModuleDestroy {
     }
     await this.redis.set(`drvride:${driverId}`, rideId, 'EX', 6 * 3600);
     await this.drivers.increment({ id: driverId }, 'offersAccepted', 1);
+    await this.notifyPartner(rideId);
     return true;
   }
 
@@ -321,6 +334,7 @@ export class DispatchService implements OnModuleDestroy {
       this.rt.toUser(ride.passengerId, 'ride:update', { rideId: ride.id, status: RideStatus.NO_DRIVER });
       this.rt.toAdmins(ride.tenantId, 'ride:update', { rideId: ride.id, status: RideStatus.NO_DRIVER });
       await this.onTerminal?.({ ...ride, status: RideStatus.NO_DRIVER } as Ride).catch(() => undefined);
+      this.partners.rideChanged({ ...ride, status: RideStatus.NO_DRIVER });
     }
   }
 }
