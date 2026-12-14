@@ -61,6 +61,11 @@ export enum PaymentMethod {
   AIRTEL_MONEY = 'airtel_money',
   ZAMANI_CASH = 'zamani_cash',
   SAMA_MONEY = 'sama_money',
+  // Niger : portefeuilles des sociétés de transfert et des banques (agréés BCEAO)
+  MYNITA = 'mynita',
+  AMANATA = 'amanata',
+  CORIS_MONEY = 'coris_money',
+  ALIZZA = 'alizza',
   MPESA = 'mpesa',
   CARD = 'card',
   WALLET = 'wallet',

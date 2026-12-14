@@ -136,7 +136,7 @@ const NAMES = {
   // deux autres colis contre remboursement
   for (const [amount, to, who] of [[45000, L[4], N.people[2]], [38000, L[5], N.people[3]]]) {
     await moveTo(moto, L[0].lat, L[0].lng);
-    const r = await call('POST', '/rides', { pickupLat: L[0].lat, pickupLng: L[0].lng, dropoffLat: to.lat, dropoffLng: to.lng, pickupAddress: N.shop[2], dropoffAddress: to.name, serviceType: 'delivery', vehicleClassCode: 'moto', paymentMethod: 'cash', codAmount: amount, recipientName: `${who[0]} ${who[1]}`, recipientPhone: phone(1), packageDescription: 'Commande boutique', dropoffLandmark: N.landmarkNotes[2] }, shop.accessToken);
+    const r = await call('POST', '/rides', { pickupLat: L[0].lat, pickupLng: L[0].lng, dropoffLat: to.lat, dropoffLng: to.lng, pickupAddress: N.shop[2], dropoffAddress: to.name, serviceType: 'delivery', vehicleClassCode: 'moto', paymentMethod: mm, codAmount: amount, recipientName: `${who[0]} ${who[1]}`, recipientPhone: phone(1), packageDescription: 'Commande boutique', dropoffLandmark: N.landmarkNotes[2] }, shop.accessToken);
     await runRide(r, shop.accessToken, moto, to);
   }
   // reversements : automatique, en cours, au-delà du plafond, refusé par l'opérateur
@@ -152,9 +152,9 @@ const NAMES = {
   await runRide(co.ride, client.accessToken, moto, L[6]);
   const relay = (await call('GET', `/relay-points?lat=${L[3].lat}&lng=${L[3].lng}`, null, shop.accessToken))[0];
   await moveTo(moto, L[0].lat, L[0].lng);
-  const rr = await call('POST', '/rides', { pickupLat: L[0].lat, pickupLng: L[0].lng, dropoffLat: 0, dropoffLng: 0, pickupAddress: N.shop[2], serviceType: 'delivery', vehicleClassCode: 'moto', paymentMethod: 'cash', recipientName: `${N.people[5][0]} ${N.people[5][1]}`, recipientPhone: phone(1), packageDescription: 'Pagne wax', relayPointId: relay.id }, shop.accessToken);
+  const rr = await call('POST', '/rides', { pickupLat: L[0].lat, pickupLng: L[0].lng, dropoffLat: 0, dropoffLng: 0, pickupAddress: N.shop[2], serviceType: 'delivery', vehicleClassCode: 'moto', paymentMethod: mm, recipientName: `${N.people[5][0]} ${N.people[5][1]}`, recipientPhone: phone(1), packageDescription: 'Pagne wax', relayPointId: relay.id }, shop.accessToken);
   await runRide(rr, shop.accessToken, moto, relay);
-  await soft(call('POST', '/rides', { pickupLat: L[0].lat, pickupLng: L[0].lng, dropoffLat: L[7].lat, dropoffLng: L[7].lng, dropoffAddress: L[7].name, serviceType: 'delivery', vehicleClassCode: 'moto', paymentMethod: 'cash', recipientName: `${N.people[1][0]} ${N.people[1][1]}`, recipientPhone: phone(1), offerCode: 'tabaski', units: 2, cargo: { description: 'Deux moutons' }, scheduledAt: tomorrowAt(8) }, client.accessToken));
+  await soft(call('POST', '/rides', { pickupLat: L[0].lat, pickupLng: L[0].lng, dropoffLat: L[7].lat, dropoffLng: L[7].lng, dropoffAddress: L[7].name, serviceType: 'delivery', vehicleClassCode: 'moto', paymentMethod: mm, recipientName: `${N.people[1][0]} ${N.people[1][1]}`, recipientPhone: phone(1), offerCode: 'tabaski', units: 2, cargo: { description: 'Deux moutons' }, scheduledAt: tomorrowAt(8) }, client.accessToken));
   await soft(call('POST', '/convoys', { title: `Mariage de ${N.people[0][0]} et ${N.drivers[2][0]}`, eventType: 'mariage', vehicleClassCode: 'moto', vehicles: 4, scheduledAt: tomorrowAt(15), pickupLat: L[1].lat, pickupLng: L[1].lng, dropoffLat: L[2].lat, dropoffLng: L[2].lng, pickupAddress: L[1].name, dropoffAddress: L[2].name }, client.accessToken));
   console.log('  gaz livré, colis en point relais, Tabaski, convoi');
 
@@ -179,7 +179,7 @@ const NAMES = {
   await call('POST', `/admin/v9/departures?tenantId=${tenant.id}`, { lineId: inter[1].id, departsAt: tomorrowAt(6, 30), seats: 55, vehiclePlate: 'CAR-0420' }, admin);
   for (let i = 0; i < 4; i++) {
     const p = await login('passenger', N.people[i + 1][0], N.people[i + 1][1]);
-    const b = await call('POST', '/seats', { departureId: dep1.id, seats: 1 + (i % 2), paymentMethod: i % 2 ? mm : 'cash' }, p.accessToken);
+    const b = await call('POST', '/seats', { departureId: dep1.id, seats: 1 + (i % 2), paymentMethod: mm }, p.accessToken);
     if (b.payment) await confirmPay(b.payment);
   }
   await soft(call('POST', '/driver/departures', { lineId: urban.id, seats: 14, inMinutes: 10 }, moto3.accessToken));

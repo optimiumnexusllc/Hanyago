@@ -392,7 +392,10 @@ export class RidesService {
       await sms(ride.riderPhone, `${app} : ${passenger?.firstName || 'Un proche'} vous a commandé une course. Chauffeur ${driver?.user?.firstName ?? ''}, ${veh}. Code de démarrage : ${ride.startPin}. Suivi : ${track}`);
     }
     if (ride.serviceType !== 'ride' && ride.recipientPhone && !(await this.ext.notifyRelay(ride, app))) {
-      const cod = ride.codAmount ? ` Montant à régler au livreur : ${ride.codAmount} ${ride.currency}.` : '';
+      const cod = !ride.codAmount || ride.codCollectedAt ? ''
+        : PaymentsService.cashAllowed(tenant)
+          ? ` Montant à régler : ${ride.codAmount} ${ride.currency}, au livreur ou par mobile money : ${this.merchant.codPayLink(ride.id)}.`
+          : ` Payez ${ride.codAmount} ${ride.currency} par mobile money avant la remise : ${this.merchant.codPayLink(ride.id)}.`;
       await sms(ride.recipientPhone, `${app} : un colis arrive pour vous (${ride.packageDescription ?? 'colis'}).${cod} Donnez le code ${ride.deliveryCode} au livreur à la remise. Suivi : ${track}?r=${recipientKey(ride.id)}`);
     }
   }
@@ -402,8 +405,10 @@ export class RidesService {
    * n'accepte plus de colis à encaisser (borne la perte si un livreur disparaît avec l'argent).
    */
   private async assertCodExposure(rideId: string, driverId: string) {
-    const ride = await this.rides.findOne({ where: { id: rideId }, select: ['id', 'codAmount'] });
+    const ride = await this.rides.findOne({ where: { id: rideId }, select: ['id', 'codAmount', 'tenantId'] });
     if (!ride?.codAmount) return;
+    // sans espèces, le livreur ne porte jamais l'argent du colis : rien à borner
+    if (!PaymentsService.cashAllowed(await this.tenants.byId(ride.tenantId))) return;
     const driver = await this.drivers.findOneByOrFail({ id: driverId });
     const max = this.cfg.get<number>('payments.codDriverMaxExposure') ?? 300000;
     if (driver.walletBalance - ride.codAmount < -max) {
@@ -465,6 +470,14 @@ export class RidesService {
       throw new BadRequestException({ message: 'Photographiez le chargement livré avant de terminer', code: 'PROOF_REQUIRED', stage: 'dropoff' });
     }
     if (ride.serviceType !== 'ride') await this.checkCode(ride, 'delivery', deliveryCode, ride.deliveryCode, 'Code de livraison incorrect : demandez-le au destinataire');
+    // sans espèces, le colis contre paiement n'est remis qu'une fois payé par mobile money
+    if (ride.codAmount && !ride.codCollectedAt && !PaymentsService.cashAllowed(await this.tenants.byId(ride.tenantId))) {
+      // le livreur ne peut pas sortir seul d'une livraison impayée : l'équipe est prévenue (une fois par 10 min)
+      if (await this.redis.set(`codunpaid:${ride.id}`, '1', 'EX', 600, 'NX')) {
+        this.rt.toAdmins(ride.tenantId, 'ride:flagged', { rideId: ride.id, flags: ['cod_unpaid'] });
+      }
+      throw new BadRequestException({ message: 'Le destinataire n’a pas encore payé : renvoyez-lui le lien de paiement', code: 'COD_UNPAID' });
+    }
     const tracked = Number(await this.redis.get(`ridedist:${ride.id}`)) || 0;
     const durationS = Math.round((Date.now() - (ride.startedAt?.getTime() ?? Date.now())) / 1000);
     const pos = await this.locations.position(ride.driverId!);
@@ -548,6 +561,31 @@ export class RidesService {
       await this.notifications.push(du?.pushToken, 'Solde insuffisant', 'Rechargez votre portefeuille pour recevoir de nouvelles courses', { type: 'wallet_low' });
     }
     return this.view(rideId, user);
+  }
+
+  /**
+   * Course terminée dont le paiement mobile a échoué (refus, opérateur injoignable) : le passager relance,
+   * avec le même portefeuille ou un autre. Sans espèces, c'est la seule issue : le chauffeur doit être payé.
+   */
+  async retryPayment(user: AuthUser, rideId: string, method?: PaymentMethod) {
+    const ride = await this.load(rideId);
+    if (ride.passengerId !== user.sub) throw new ForbiddenException();
+    if (ride.status !== RideStatus.COMPLETED || ride.paymentStatus === PaymentStatus.SUCCEEDED || ride.paymentMethod === PaymentMethod.CASH) {
+      throw new BadRequestException({ message: 'Rien à payer pour cette course', code: 'NOTHING_TO_PAY' });
+    }
+    const tenant = await this.tenants.byId(ride.tenantId);
+    if (method && method !== ride.paymentMethod) {
+      if (method === PaymentMethod.CASH) throw new BadRequestException('Choisissez un moyen de paiement mobile');
+      this.payments.assertMethodAllowed(tenant, method);
+      // l'ancienne demande en attente est abandonnée : on ne paie qu'avec le nouveau portefeuille
+      await this.payments.cancelPendingRidePayment(ride.id);
+      await this.rides.update({ id: ride.id }, { paymentMethod: method });
+      ride.paymentMethod = method;
+    }
+    const p = await this.payments.initiateRidePayment(ride);
+    const out = { rideId: ride.id, amount: p.amount, currency: p.currency, checkoutUrl: p.checkoutUrl ?? null, reference: p.reference, status: p.status };
+    this.rt.toUser(ride.passengerId, 'payment:required', out);
+    return out;
   }
 
   // ------------------------------------------------------------ pourboire

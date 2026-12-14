@@ -56,7 +56,8 @@ const waitFor = (socket, event, pred = () => true, ms = 20000) =>
 
   const trip = { pickupLat: 13.5116, pickupLng: 2.1254, dropoffLat: 13.4824, dropoffLng: 2.1433 };
   const q = await call('POST', '/rides/quote', trip, pax.accessToken);
-  assert(q.quotes.length >= 3, `devis : ${q.quotes.map((x) => `${x.name} ${x.fare} ${x.currency}`).join(' · ')}`);
+  // au Niger la moto ne transporte que des colis : deux catégories voiture pour une course
+  assert(q.quotes.length >= 2 && !q.quotes.some((x) => x.vehicleClassCode === 'moto'), `devis sans moto-taxi : ${q.quotes.map((x) => `${x.name} ${x.fare} ${x.currency}`).join(' · ')}`);
 
   async function fullRide(paymentMethod) {
     const offerP = waitFor(dSock, 'ride:offer');

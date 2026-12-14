@@ -12,6 +12,8 @@ import { haversineMeters } from '../../common/geo';
 import { normalizePhone } from '../../common/util';
 import { ACTIVE_RIDE_STATUSES, City, Landmark, PaymentMethod, RelayPoint, Ride, RideStatus, Tenant, User, UserRole } from '../../database/entities';
 import { FilesService } from '../files/files.service';
+import { METHOD_LABELS } from '../payments/catalog';
+import { PaymentsService } from '../payments/payments.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { recipientKey } from './ride-extensions.service';
 import { RidesService } from '../rides/rides.service';
@@ -24,7 +26,9 @@ const PAGE = 8;
 /**
  * Accès pour tous :
  * - USSD (format Africa's Talking, repris par la plupart des passerelles) et SMS entrants :
- *   commander une moto, un taxi ou un colis depuis n'importe quel téléphone, sans Internet ;
+ *   commander un taxi ou envoyer un colis depuis n'importe quel téléphone, sans Internet (au Niger,
+ *   la moto ne transporte que des colis) ; paiement en espèces si la marque les accepte, sinon
+ *   par le mobile money choisi dans le menu ;
  * - repères de quartier, adresse mémorisée par le destinataire, message vocal pour le livreur ;
  * - points relais de quartier.
  */
@@ -38,6 +42,7 @@ export class AccessService {
     private readonly ext: RideExtensionsService,
     private readonly notifications: NotificationsService,
     private readonly files: FilesService,
+    private readonly payments: PaymentsService,
   ) {}
 
   /** Passerelle protégée par un secret partagé (USSD_WEBHOOK_SECRET) */
@@ -84,19 +89,19 @@ export class AccessService {
     ) ?? null;
   }
 
-  private async book(tenant: Tenant, user: User, from: Landmark, to: Landmark, kind: 'moto' | 'taxi' | 'colis', recipient?: string, source = 'ussd') {
+  private async book(tenant: Tenant, user: User, from: Landmark, to: Landmark, kind: 'taxi' | 'colis', recipient?: string, source = 'ussd', method?: PaymentMethod) {
     const auth: AuthUser = { sub: user.id, role: UserRole.PASSENGER, tenantId: tenant.id };
     const service = kind === 'colis' ? 'delivery' : 'ride';
     const trip = { pickupLat: from.lat, pickupLng: from.lng, dropoffLat: to.lat, dropoffLng: to.lng, serviceType: service };
     const q = await this.rides.quote(auth, trip as any);
     const sorted = [...q.quotes].sort((a, b) => a.fare - b.fare);
-    // moto = la moins chère ; taxi = la moins chère des catégories voiture (4 places et plus)
+    // colis = le moins cher (la moto) ; taxi = la moins chère des catégories voiture (4 places et plus)
     const pick = kind === 'taxi' ? sorted.find((x) => (x.seats ?? 0) >= 3) ?? sorted[0] : sorted[0];
     if (!pick) throw new BadRequestException('Aucun véhicule disponible');
     return this.rides.create(auth, {
       ...trip,
       vehicleClassCode: pick.vehicleClassCode,
-      paymentMethod: PaymentMethod.CASH,
+      paymentMethod: method ?? PaymentsService.defaultMethod(tenant),
       pickupAddress: from.name,
       dropoffAddress: to.name,
       ...(service === 'delivery' && { recipientName: 'Destinataire', recipientPhone: recipient, packageDescription: 'Colis' }),
@@ -146,7 +151,7 @@ export class AccessService {
         return `END ${T().status[ride.status] ?? ride.status}${ride.status !== RideStatus.SEARCHING ? `\n${T().pin}: ${ride.startPin}` : ''}`;
       }
       if (!['1', '2'].includes(choice)) return `END ${T().invalid}`;
-      const kind: 'moto' | 'colis' = choice === '1' ? 'moto' : 'colis';
+      const kind: 'taxi' | 'colis' = choice === '1' ? 'taxi' : 'colis';
       const city = await this.mainCity(tenant.id);
       const list = city ? await this.landmarks(tenant.id, city.id) : [];
       if (!list.length) return `END ${T().noPlaces}`;
@@ -181,10 +186,19 @@ export class AccessService {
         }
         after = after.slice(1);
       }
+      // sans espèces : le client choisit son mobile money (la demande de paiement arrive sur son téléphone)
+      let method: PaymentMethod | undefined;
+      if (!PaymentsService.cashAllowed(tenant)) {
+        const methods = await this.payments.usableMobileMethods(tenant);
+        if (!after.length) return `CON ${T().payWith}\n${methods.map((m, i) => `${i + 1}. ${METHOD_LABELS[m] ?? m}`).join('\n')}`;
+        method = methods[Number(after[0]) - 1];
+        if (!method) return `END ${T().invalid}`;
+        after = after.slice(1);
+      }
       const km = (haversineMeters(a.lm.lat, a.lm.lng, b.lm.lat, b.lm.lng) / 1000).toFixed(1);
       if (!after.length) return `CON ${a.lm.name} → ${b.lm.name} (~${km} km)\n1. ${T().confirm}\n2. ${T().abort}`;
       if (after[0] !== '1') return `END ${T().aborted}`;
-      const ride = await this.book(tenant, user, a.lm, b.lm, kind, recipient, 'ussd');
+      const ride = await this.book(tenant, user, a.lm, b.lm, kind, recipient, 'ussd', method);
       return `END ${T().booked} ${ride.estimatedFare} ${tenant.currency}.\n${T().pin}: ${ride.startPin}. ${T().sms}`;
     } catch (e: any) {
       this.log.warn(`USSD ${tenant.slug}: ${e?.message}`);
@@ -208,7 +222,7 @@ export class AccessService {
   // ------------------------------------------------------------------- SMS
   /**
    * SMS entrant. Commandes :
-   *   MOTO Plateau > Harobanda     TAXI … > …     COLIS … > … 76123456
+   *   TAXI Plateau > Harobanda     COLIS … > … 90123456     (+ AIRTEL, MOOV, ZAMANI, NITA, AMANA, WAVE… à la fin)
    *   STATUT      ANNULER      AIDE
    */
   async smsIn(slug: string, body: { from?: string; text?: string }) {
@@ -238,11 +252,23 @@ export class AccessService {
         await reply(r ? 'course annulée.' : 'aucune course en cours.');
         return { ok: true };
       }
-      if (!['moto', 'taxi', 'colis'].includes(cmd)) {
-        await reply(`envoyez « MOTO départ > arrivée », « TAXI départ > arrivée » ou « COLIS départ > arrivée numéro ». Ex. MOTO Plateau > Harobanda. STATUT pour suivre, ANNULER pour annuler.`);
+      if (cmd === 'moto') {
+        await reply('la moto livre uniquement les colis. Envoyez « COLIS départ > arrivée numéro » ou « TAXI départ > arrivée ».');
+        return { ok: true, help: true, motoParcelsOnly: true };
+      }
+      if (!['taxi', 'colis'].includes(cmd)) {
+        await reply(`envoyez « TAXI départ > arrivée » ou « COLIS départ > arrivée numéro ». Ex. TAXI Plateau > Harobanda AIRTEL. STATUT pour suivre, ANNULER pour annuler.`);
         return { ok: true, help: true };
       }
-      const rest = restWords.join(' ');
+      // moyen de paiement facultatif en dernier mot (« … AIRTEL ») ; sinon le premier activé
+      const methodWord = normalize(restWords[restWords.length - 1] ?? '');
+      const picked = AccessService.methodFromWord(tenant, methodWord);
+      if (picked === null) {
+        await reply(`moyen de paiement non proposé. Possibles : ${PaymentsService.mobileMethods(tenant).map((m) => METHOD_LABELS[m] ?? m).join(', ')}.`);
+        return { ok: false, method: methodWord };
+      }
+      const method = picked;
+      const rest = (method ? restWords.slice(0, -1) : restWords).join(' ');
       const [fromTxt, toTxtRaw] = rest.split(/\s*(?:->|>)\s*|\s+(?:à|a)\s+/i).map((x) => x.trim());
       if (!fromTxt || !toTxtRaw) {
         await reply('indiquez le départ et l’arrivée séparés par « > ».');
@@ -267,14 +293,32 @@ export class AccessService {
         await reply(`lieu inconnu : ${!a ? fromTxt : toTxt}. Exemples : ${sample}.`);
         return { ok: false, unknown: !a ? fromTxt : toTxt };
       }
-      const ride = await this.book(tenant, user, a, b, cmd as any, recipient, 'sms');
-      await reply(`${cmd === 'colis' ? 'livraison' : 'course'} ${a.name} → ${b.name} demandée, environ ${ride.estimatedFare} ${tenant.currency}. Code de démarrage : ${ride.startPin}. Vous recevrez un SMS dès qu’un chauffeur accepte.`);
+      const ride = await this.book(tenant, user, a, b, cmd as 'taxi' | 'colis', recipient, 'sms', method);
+      await reply(`${cmd === 'colis' ? 'livraison' : 'course'} ${a.name} → ${b.name} demandée, environ ${ride.estimatedFare} ${tenant.currency}. Code de démarrage : ${ride.startPin}.${ride.paymentMethod !== PaymentMethod.CASH ? ` Paiement : ${METHOD_LABELS[ride.paymentMethod as PaymentMethod] ?? ride.paymentMethod}.` : ''} Vous recevrez un SMS dès qu’un chauffeur accepte.`);
       return { ok: true, rideId: ride.id };
     } catch (e: any) {
       this.log.warn(`SMS entrant : ${e?.message}`);
       await reply(AccessService.publicMessage(e, 'erreur, réessayez plus tard.'));
       return { ok: false };
     }
+  }
+
+  /** « airtel », « nita », « amana »… → moyen activé correspondant (ou rien) */
+  static methodFromWord(tenant: Tenant, word: string): PaymentMethod | null | undefined {
+    // undefined : ce n'est pas un moyen de paiement ; null : moyen connu mais non proposé par la marque
+    if (!word) return undefined;
+    const aliases: Record<string, PaymentMethod> = {
+      airtel: PaymentMethod.AIRTEL_MONEY, moov: PaymentMethod.MOOV_MONEY, flooz: PaymentMethod.MOOV_MONEY,
+      zamani: PaymentMethod.ZAMANI_CASH,
+      // Orange Money au Mali ; au Niger, Orange Money est devenu Zamani Cash
+      orange: PaymentsService.mobileMethods(tenant).includes(PaymentMethod.ORANGE_MONEY) ? PaymentMethod.ORANGE_MONEY : PaymentMethod.ZAMANI_CASH, nita: PaymentMethod.MYNITA, mynita: PaymentMethod.MYNITA,
+      amana: PaymentMethod.AMANATA, amanata: PaymentMethod.AMANATA, wave: PaymentMethod.WAVE, coris: PaymentMethod.CORIS_MONEY,
+      alizza: PaymentMethod.ALIZZA, izza: PaymentMethod.ALIZZA, especes: PaymentMethod.CASH, cash: PaymentMethod.CASH,
+    };
+    const m = aliases[word];
+    if (!m) return undefined;
+    const allowed = m === PaymentMethod.CASH ? PaymentsService.cashAllowed(tenant) : PaymentsService.mobileMethods(tenant).includes(m);
+    return allowed ? m : null;
   }
 
   // ------------------------------------------------ adresses et repères

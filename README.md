@@ -40,15 +40,17 @@ Plateforme de mobilité et de livraison pour Niamey et l'Afrique de l'Ouest : co
 
 ## ✨ En bref
 
-- 💳 **Mobile money en ligne** : Airtel Money en direct, Moov Money (Flooz), Zamani Cash et carte bancaire via iPayMoney, Moneroo ou FedaPay, Wave dès son ouverture. Fournisseur de **secours automatique**, identifiants **chiffrés**, tout se règle dans le back-office ([détails](#paiement-mobile-money-en-ligne)).
-- 🏍️ **Tous les véhicules** : motos-taxis (kabou-kabou), tricycles, voitures éco et confort, camionnettes, camions de déménagement, porteurs 10 t, semi-remorques 30 t.
+- 💳 **100 % mobile money** : **tous les portefeuilles du Niger** : Airtel Money, Moov Money (Flooz), Zamani Cash (ex-Orange Money), **MyNita**, **Amanata**, Wave, Coris Money, Al Izza. Aucune course en espèces par défaut. Airtel en direct, les autres via iPayMoney ou Moneroo, ou par code marchand ; fournisseur de **secours automatique**, identifiants **chiffrés**, tout se règle dans le back-office ([détails](#paiement-mobile-money-en-ligne)).
+- 📦 **Colis payé par le destinataire** : le destinataire reçoit un lien par SMS et paie par mobile money avant la remise. Le livreur ne transporte jamais d'argent ; l'argent reste en séquestre et le commerçant est crédité à la remise du colis ([détails](#paiement-à-la-livraison-contre-remboursement)).
+- 🏍️ **Tous les véhicules, dans le respect de la loi** : la **moto livre uniquement des colis**, jamais de passager (les kabou-kabou sont interdits à Niamey), et n'est jamais envoyée vers Dosso, où les motos sont interdites. Le reste : tricycles (colis et déménagement), voitures éco et confort, camionnettes, camions de déménagement, porteurs 10 t et semi-remorques 30 t.
+- 🗺️ **Au-delà de Niamey** : Kollo, Kouré, Karma, Balleyara et Dosso, avec leurs propres tarifs.
 - 📦 **Quatre services** : courses, **livraison de colis**, **déménagement** (déménageurs, étages, assurance) et **fret** (poids, volume, réservation jusqu'à 30 jours, axes Niamey–Maradi–Zinder et corridors vers les ports), avec photo du chargement et code de livraison.
 - 🤝 **Prix fixe ou négocié** : le passager propose son prix, les chauffeurs font une offre.
 - 🛡️ **Confiance** : appels masqués, selfie du chauffeur avant service, permis vérifiés, bouton SOS, suivi partagé.
 - 🔒 **Sécurité auditée** : cloisonnement strict entre marques, double authentification imposée au back-office, journal d'audit, webhooks de paiement vérifiés au montant près, jetons chiffrés dans les apps ([détails](#historique-des-versions)).
 - ⚖️ **Équité** : forfaits sans commission, « passager absent » sans pénalité, contestations traitées par l'équipe.
 - 🏷️ **Marque blanche** : plusieurs pays et plusieurs marques sur un seul serveur, réglés depuis le back-office.
-- 📟 **Sans smartphone ni Internet** : commande par **USSD** et par **SMS** (« MOTO Plateau > Harobanda »), menus en français, haoussa et zarma.
+- 📟 **Sans smartphone ni Internet** : commande par **USSD** et par **SMS** (« TAXI Plateau > Harobanda NITA », « COLIS … > … 90123456 »), avec **choix du mobile money**, menus en français, haoussa et zarma. Code de connexion par SMS, ou par **WhatsApp** quand l'app le demande.
 - 🛍️ **Commerce WhatsApp** : un lien de vente à partager, le client commande sans application et paie à la livraison ; avance de trésorerie au commerçant.
 - 🚌 **Cars et places** : billets Niamey–Zinder, Maradi, Tahoua, Dosso ; places de **taxi collectif** ; **colis par car** avec retrait en gare.
 - 🚛 **Bourse de fret** : corridors Cotonou–Niamey, Lomé–Niamey, Niamey–Agadez ; **retour à vide** ; suivi des camions même **sans réseau**.
@@ -189,12 +191,12 @@ hanyago/
 
 | | |
 |---|---|
-| **Passager** | Connexion par SMS (OTP), choix du départ et de la destination sur la carte, devis par catégorie (moto, éco, confort, tricycle), code promo, paiement en espèces ou mobile money, suivi du chauffeur en direct, code de démarrage à 4 chiffres, partage du trajet, bouton SOS, notation, historique |
+| **Passager** | Connexion par SMS (OTP), choix du départ et de la destination sur la carte, devis par catégorie (éco et confort pour une course ; moto et tricycle pour un colis), code promo, paiement par mobile money (espèces seulement si la marque les accepte), suivi du chauffeur en direct, code de démarrage à 4 chiffres, partage du trajet, bouton SOS, notation, historique |
 | **Chauffeur** | Inscription avec photos des documents, validation par l'équipe, passage en ligne ou hors ligne, offres de course avec compte à rebours, navigation, encaissement, portefeuille (commissions, recharge, retrait mobile money), revenus |
 | **Attribution** | Offre au chauffeur libre le plus proche (index géographique Redis), expiration après 15 s puis passage au suivant, élargissement du rayon, verrou anti double attribution |
 | **Tarifs** | Par ville et par catégorie (prise en charge, km, minute, minimum, frais), majorations par jour et par heure, arrondi, prix final recalculé sur le trajet réel et plafonné à +25 % du devis |
 | **Argent** | Commission configurable par marque. Course en espèces : la commission est débitée du chauffeur. Course payée en ligne : la part du chauffeur lui est créditée. Part reversée aux parcs (flottes). Solde minimum avant blocage |
-| **Paiements** | Au Niger : espèces, Airtel Money, Moov Money (Flooz), Zamani Cash, Wave, carte. Autres pays : Orange Money, Moov Money, Wave, Sama Money, MTN MoMo. En direct : Airtel Money, Wave Checkout, Orange Money Web Pay. Agrégateurs : iPayMoney, Moneroo, FedaPay, CinetPay, PayDunya. Sans API : code marchand validé par l'équipe. Secours automatique, montants min./max., identifiants chiffrés par marque, webhooks signés puis revérifiés, protégés contre les doublons. **Envois automatiques** (reversements, retraits, récompenses) avec plafonds et rapprochement |
+| **Paiements** | Au Niger : Airtel Money, Moov Money (Flooz), Zamani Cash, MyNita, Amanata, Wave, Coris Money, Al Izza, carte ; espèces désactivées par défaut. Autres pays : Orange Money, Moov Money, Wave, Sama Money, MTN MoMo. En direct : Airtel Money, Wave Checkout, Orange Money Web Pay. Agrégateurs : iPayMoney, Moneroo, FedaPay, CinetPay, PayDunya. Sans API : code marchand validé par l'équipe. Secours automatique, montants min./max., identifiants chiffrés par marque, webhooks signés puis revérifiés, protégés contre les doublons. **Envois automatiques** (reversements, retraits, récompenses) avec plafonds et rapprochement |
 | **Moyens de paiement** (back-office) | Moyens proposés et leur ordre, fournisseur principal et de secours, connexions en mode test ou production avec bouton « Tester », URL de notification à copier, santé des encaissements, paiements par code marchand à vérifier |
 | **Services de proximité** | USSD et SMS, liens de vente WhatsApp, gaz et eau, points relais, transport scolaire, offres de saison, convois, cars et taxis collectifs, colis par car, bourse de fret avec suivi hors réseau, tontine, location-vente, partage des bénéfices (voir la [version 9](#version-9--services-de-proximité)) |
 | **White label** | Chaque marque a son pays, sa devise, son indicatif, son fuseau, ses langues, ses couleurs, son logo, ses moyens de paiement, sa commission et son support. Les apps lisent leur configuration au démarrage |
@@ -233,6 +235,24 @@ Ces ajouts répondent aux points où les grandes plateformes sont le plus critiq
 
 C'est le premier besoin des boutiques en ligne et des vendeurs sur WhatsApp et Facebook à Niamey : le client paie le colis à la livraison.
 
+**Au Niger, le destinataire paie lui-même par mobile money** (les espèces sont désactivées) :
+
+```
+Boutique ── commande le colis + « 25 000 à encaisser » ──▶ Hanyago ── SMS au destinataire : lien de paiement signé
+Destinataire ── ouvre le lien (page légère, 3G), choisit MyNita, Airtel, Amanata… ──▶ valide sur son téléphone
+Hanyago ── paiement confirmé ──▶ argent en séquestre ; livreur prévenu « colis payé »
+Livreur ── saisit le code du destinataire ──▶ remise (refusée tant que le colis n'est pas payé) ; solde commerçant +24 750 (frais 1 %, min. 100)
+```
+
+| | |
+|---|---|
+| **Sans argent liquide** | Le livreur ne porte jamais l'argent du colis : pas de risque de vol ni de livreur qui disparaît avec la recette, pas de monnaie à rendre |
+| **Lien signé** | Seul le destinataire reçoit le lien ; une fausse clé est refusée. La demande de paiement part vers SON numéro. Une demande à la fois (pas de double paiement), 5 par heure et par colis au plus ; un refus réactive le bouton |
+| **Le livreur relance** | Bouton « Renvoyer le lien de paiement » (une fois par minute, 5 fois par colis, pendant la livraison) ; un colis impayé à la remise est signalé à l'équipe |
+| **Argent protégé** | Séquestre jusqu'à la remise : un commerçant ne peut pas retirer puis annuler. Crédit versé une seule fois. Livraison annulée après paiement, ou paiement arrivé après l'annulation : rien n'est versé, le remboursement du destinataire est signalé à l'équipe |
+
+Pour une marque qui accepte les espèces (TaaGo au Mali, par exemple), le livreur peut aussi encaisser en main propre :
+
 ```
 Boutique ── commande le colis + « 25 000 à encaisser » ──▶ Hanyago ── SMS au destinataire (montant + code)
 Livreur ── encaisse 25 000 en espèces, saisit le code ──▶ portefeuille livreur −25 000 (argent détenu pour la boutique)
@@ -248,7 +268,7 @@ Envoi ── automatique vers le mobile money du commerçant (l'équipe ne trait
 | **Back-office** | Page *Reversements commerçants* : les envois partent seuls ; l'équipe ne voit que les exceptions (refus de l'opérateur, plafond) et relance l'envoi, paie à la main avec la référence, ou refuse (montant restitué) |
 | **Réglages** | Option activable par marque ; frais (%) et minimum par colis réglés par le super-admin |
 
-> L'argent encaissé est retenu sur le portefeuille du livreur : il le reverse en rechargeant son portefeuille par mobile money, comme pour les commissions des courses en espèces. Un livreur dont le solde passe sous le seuil autorisé ne reçoit plus de courses avant d'avoir reversé.
+> Paiement en espèces (marque qui les accepte) : l'argent encaissé est retenu sur le portefeuille du livreur : il le reverse en rechargeant son portefeuille par mobile money, comme pour les commissions des courses en espèces. Un livreur dont le solde passe sous le seuil autorisé ne reçoit plus de courses avant d'avoir reversé.
 
 ## Paiement mobile money en ligne
 
@@ -260,11 +280,15 @@ Le client paie dans l'application, sur la page de suivi ou depuis un lien WhatsA
 |---|---|---|---|
 | Airtel Money | Airtel Money Open API (validation sur le téléphone, envois automatiques) | iPayMoney, Moneroo, FedaPay | code marchand |
 | Moov Money (Flooz) | | iPayMoney | code marchand |
-| Zamani Cash | | iPayMoney | code marchand |
+| Zamani Cash (ex-Orange Money) | | iPayMoney, Moneroo | code marchand |
+| MyNita | | Moneroo | code marchand |
+| Amanata | | Moneroo | code marchand |
 | Wave | Wave Checkout (dès l'ouverture de votre compte marchand au Niger) | | code marchand |
+| Coris Money | | | code marchand |
+| Al Izza Business Pay | | | code marchand |
 | Carte bancaire | | iPayMoney, Moneroo, FedaPay | |
 
-iPayMoney est l'agrégateur nigérien agréé comme établissement de paiement : il couvre les trois opérateurs. Au Mali, [TaaGo](https://github.com/optimiumnexusllc/TaaGo) propose Orange Money, Moov Money, Wave, Sama Money et la carte. Le même code sert les deux pays : la liste des fournisseurs s'adapte au pays de la marque.
+Ce sont les huit émetteurs de monnaie électronique du Niger (liste BCEAO de février 2026). iPayMoney est l'agrégateur nigérien agréé comme établissement de paiement ; Moneroo couvre aussi MyNita et Amanata. Les espèces sont désactivées par défaut : l'équipe peut les réactiver dans le back-office. Au Mali, [TaaGo](https://github.com/optimiumnexusllc/TaaGo) propose Orange Money, Moov Money, Wave, Sama Money et la carte. Le même code sert les deux pays : la liste des fournisseurs s'adapte au pays de la marque.
 
 | | Comment ça marche |
 |---|---|
@@ -288,8 +312,8 @@ Les grandes plateformes s'arrêtent au smartphone et à la ville. La version 9 v
 
 | | |
 |---|---|
-| **USSD** | Menu `CON` / `END` au format Africa's Talking (repris par la plupart des passerelles) : moto, colis, suivi, annulation, choix de la langue. Les quartiers sont proposés par pages de 8. Le prix estimé et le code de démarrage s'affichent, puis tout arrive par SMS |
-| **SMS** | `MOTO Plateau > Harobanda`, `TAXI … > …`, `COLIS … > … 90123456`, `STATUT`, `ANNULER`. Recherche tolérante (accents, synonymes : « kasuwa », « autogare ») |
+| **USSD** | Menu `CON` / `END` au format Africa's Talking (repris par la plupart des passerelles) : taxi, colis, suivi, annulation, choix de la langue ; « Payer avec » liste les portefeuilles mobiles activés. Les quartiers sont proposés par pages de 8. Le prix estimé et le code de démarrage s'affichent, puis tout arrive par SMS |
+| **SMS** | `TAXI Plateau > Harobanda`, `COLIS … > … 90123456`, avec le portefeuille en dernier mot si on veut (`… NITA`, `… AIRTEL`, `… AMANA`), `STATUT`, `ANNULER`. `MOTO …` répond que la moto livre les colis et propose TAXI ou COLIS. Recherche tolérante (accents, synonymes : « kasuwa », « autogare ») |
 | **Repères** | Le livreur reçoit le repère écrit (« derrière la mosquée, portail vert ») et un message vocal chiffré |
 | **Adresse mémorisée** | Le destinataire peut, **s'il le veut**, mémoriser son lieu depuis sa page de suivi. Un expéditeur qui lui a déjà livré un colis peut ensuite y envoyer le livreur **sans jamais voir les coordonnées**. Un inconnu qui connaît seulement le numéro ne voit rien. L'adresse s'efface en un geste |
 | **Points relais** | Boutiques de quartier qui reçoivent les colis. Le destinataire retire le sien avec un code reçu par SMS, et la boutique est rémunérée à chaque remise |
@@ -340,6 +364,7 @@ Les grandes plateformes s'arrêtent au smartphone et à la ville. La version 9 v
 
 - **Lignes** : Niamey–Zinder, Niamey–Maradi, Niamey–Tahoua, Niamey–Dosso, et les taxis collectifs Grand marché–Aéroport et Harobanda–Petit marché.
 - **Corridors** : Cotonou–Niamey (Malanville / Gaya), Lomé–Niamey (Cinkassé, Kantchari), Niamey–Agadez et Niamey–Zinder, avec leurs zones sans réseau connues (Tahoua–Agadez, Kantchari–Niamey…), où le suivi différé prend le relais.
+- **Zones** : Niamey, puis Kollo, Kouré, Karma, Balleyara et Dosso (sans moto à Dosso).
 - **Divers** : 14 quartiers et repères de Niamey ; **Airtel Money en direct** (API Open Airtel Africa) ; Moov Money et Zamani Cash via l'agrégateur ; récompenses Airtel et Moov ; menus USSD en haoussa et en zarma.
 
 ### Mise en service
@@ -384,6 +409,21 @@ Plus rien n'attend l'équipe dans le cas normal : l'argent et les récompenses p
 ## Historique des versions
 
 <details open>
+<summary><b>Niger : motos pour les colis, 100 % mobile money (décembre 2026)</b></summary>
+
+| Domaine | Changement |
+|---|---|
+| Motos | La moto ne propose plus de course de passager : colis uniquement (USSD, SMS, application, convois). Pas de moto vers une ville où elle est interdite (Dosso) |
+| Paiements | MyNita et Amanata ajoutés et activés ; Coris Money et Al Izza prêts (code marchand, activés une fois les numéros saisis) ; espèces désactivées par défaut au Niger ; « Payer en espèces » refusé au livreur quand la marque ne les accepte pas |
+| Colis | Paiement par le destinataire, par lien signé ; séquestre jusqu'à la remise ; remise bloquée tant que le colis n'est pas payé ; renvoi du lien par le livreur |
+| Courses | Paiement refusé : le passager relance avec le même portefeuille ou un autre (`POST /rides/:id/pay`) ; plus de repli en espèces au Niger |
+| Sans smartphone | USSD « Commander un taxi » et « Payer avec » ; SMS avec le portefeuille en dernier mot |
+| Connexion | Code par WhatsApp (API WhatsApp Cloud) quand l'app le demande, repli automatique par SMS ; SMS par défaut |
+| Zones | Kollo, Kouré, Karma, Balleyara, Dosso |
+
+</details>
+
+<details>
 <summary><b>Quatrième audit : sécurité, argent et apps mobiles (décembre 2026)</b></summary>
 
 Revue complète (sécurité, logique, architecture, interfaces, preuves de test, conformité), puis corrections dans les deux plateformes.
@@ -581,11 +621,13 @@ La plupart relèvent d'un expert dont l'appel à candidatures et le cahier des c
 - [ ] **Données personnelles** : déclaration auprès de la HAPDP (Haute Autorité de Protection des Données à caractère Personnel du Niger, loi n° 2022-59). Politique de confidentialité et CGU à publier (URL à saisir dans Marques).
 - [ ] **Marque** : recherche d'antériorité et dépôt à l'OAPI, nom de domaine.
 - [ ] **Paiements** : compte marchand Airtel Money (Open API) et un agrégateur couvrant le Niger (iPayMoney pour Moov Money et Zamani Cash ; Moneroo ou FedaPay en secours pour Airtel Money et la carte). Clés à saisir dans **Back-office > Moyens de paiement > Connexions**, en mode test d'abord. **Vérifiez chaque intégration en bac à sable** : les champs d'API suivent la documentation publique des fournisseurs et peuvent varier selon votre contrat. Numéros marchands Zamani Cash et Flooz pour le paiement par code marchand.
+- [ ] **Paiements, suite** : codes marchands Coris Money et Al Izza, compte Moneroo pour MyNita et Amanata. Les coordonnées des nouvelles zones (Kollo, Kouré, Karma, Balleyara, Dosso) sont approximatives : vérifiez-les dans **Back-office > Villes**. À Dosso, faites confirmer si les tricycles sont concernés par l'interdiction des motos.
+- [ ] **WhatsApp** (facultatif) : compte WhatsApp Business (API Cloud de Meta) et modèle « authentication » approuvé, puis `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `WHATSAPP_TEMPLATE`.
 - [ ] **SMS** : compte SMS chez un opérateur nigérien ou un agrégateur (Africa's Talking, Twilio) avec un nom d'expéditeur validé.
 - [ ] **Notifications push** : projet Firebase et clé de compte de service à déposer en secret Docker (voir `SECURITY.md`).
 - [ ] **Serveur** : un VPS de 4 Go de RAM suffit au départ. Les sauvegardes de la base et des fichiers téléversés sont automatiques ; il reste à brancher un stockage distant chiffré (`backup-offsite.sh`) et à tester une restauration.
 - [ ] **Stores** : compte Google Play (Android en priorité au Niger), compte Apple Developer, captures et fiches.
-- [ ] **Tarifs** : les tarifs de départ (moto à partir de 500 FCFA, éco à 1 000, confort à 2 000) sont indicatifs. Calibrez-les sur le marché de Niameo.
+- [ ] **Tarifs** : les tarifs de départ (colis à moto à partir de 500 FCFA, éco à 1 000, confort à 2 000) sont indicatifs. Calibrez-les sur le marché de Niamey.
 - [ ] **Traductions en haoussa et en zarma** : faites traduire `mobile/i18n/haoussa-a-traduire.csv` et `zarma-a-traduire.csv` (59 phrases chacun), puis relire par un second locuteur natif.
 - [ ] **Téléphonie** : numéro voix au Niger chez Africa's Talking ou Twilio pour les appels masqués (vérifiez la couverture des opérateurs nigériens et le prix par minute).
 - [ ] **Vérification des permis** : procédure à convenir avec la direction des transports terrestres (courrier, registre, convention d'accès).
@@ -599,7 +641,7 @@ La plupart relèvent d'un expert dont l'appel à candidatures et le cahier des c
 
 ## Tests réalisés
 
-`npm run test:e2e` lance 18 tests unitaires (signatures de webhook, montants, envois ambigus, domaines autorisés, masquage du journal) puis douze suites (378 vérifications ; `e2e-trust.js` en compte 38 pour la version 7, `e2e-logistics.js` 25 pour la version 8, `e2e-cod.js` 18 pour le paiement à la livraison, `e2e-v9.js` 101 pour les services de proximité, `e2e-auto.js` 23 pour les envois automatiques et la surveillance des camions, `e2e-payments.js` 40 pour le paramétrage des paiements : secrets masqués, webhook signé par marque, code marchand de bout en bout, secours, santé, `e2e-audit.js` 29 pour la non-régression de l'audit de sécurité : cloisonnement entre marques, champs protégés, retraits simultanés, codes bloqués après 5 erreurs, historique sans secrets, iPayMoney). La première, `e2e-ride-flow.js`, déroule 22 vérifications de bout en bout sur une vraie base de données :
+`npm run test:e2e` lance 23 tests unitaires (signatures de webhook, montants, envois ambigus, domaines autorisés, masquage du journal, code de connexion WhatsApp) puis treize suites (428 vérifications ; `e2e-niger.js` en compte 49 pour les réglages réels du Niger : pas de moto-taxi ni de moto vers Dosso, aucune espèce, USSD et SMS avec choix du mobile money, colis payé par le destinataire, une demande à la fois, séquestre jusqu'à la remise, rien versé si annulé ou payé trop tard, relance du paiement d'une course refusée ; `e2e-trust.js` en compte 38 pour la version 7, `e2e-logistics.js` 25 pour la version 8, `e2e-cod.js` 18 pour le paiement à la livraison, `e2e-v9.js` 102 pour les services de proximité, `e2e-auto.js` 23 pour les envois automatiques et la surveillance des camions, `e2e-payments.js` 40 pour le paramétrage des paiements : secrets masqués, webhook signé par marque, code marchand de bout en bout, secours, santé, `e2e-audit.js` 29 pour la non-régression de l'audit de sécurité : cloisonnement entre marques, champs protégés, retraits simultanés, codes bloqués après 5 erreurs, historique sans secrets, iPayMoney). La première, `e2e-ride-flow.js`, déroule 22 vérifications de bout en bout sur une vraie base de données :
 - configuration de la marque, connexion OTP passager et chauffeur ;
 - validation du chauffeur, devis ;
 - offre en temps réel, acceptation, refus d'un mauvais code de démarrage ;

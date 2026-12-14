@@ -105,6 +105,10 @@ export class RaiseDto {
   @IsInt() @Min(1) offeredFare!: number;
 }
 
+export class RetryPaymentDto {
+  @IsOptional() @IsEnum(PaymentMethod) method?: PaymentMethod;
+}
+
 export class TipDto {
   @IsInt() @Min(1) amount!: number;
   @IsEnum(PaymentMethod) method!: PaymentMethod;

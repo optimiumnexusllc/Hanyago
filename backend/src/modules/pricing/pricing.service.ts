@@ -141,7 +141,13 @@ export class PricingService {
     // chaque arrêt compte 3 minutes d'attente
     route.durationS += (p.stops?.length ?? 0) * 180;
     const all = await this.classes.find({ where: { tenantId: tenant.id, cityId: city.id, active: true }, order: { sortOrder: 'ASC' } });
-    const classes = all.filter((vc) => (vc.services ?? ['ride', 'delivery']).includes(service));
+    // arrivée dans une autre zone desservie : une catégorie absente là-bas n'y va pas (ex. aucune
+    // moto dans la région de Dosso, où leur circulation est interdite)
+    const dest = await this.cityFor(tenant.id, p.dropoffLat, p.dropoffLng).catch(() => null);
+    const destCodes = dest && dest.id !== city.id
+      ? new Set((await this.classes.find({ where: { tenantId: tenant.id, cityId: dest.id, active: true }, select: ['code'] })).map((c) => c.code))
+      : null;
+    const classes = all.filter((vc) => (vc.services ?? ['ride', 'delivery']).includes(service) && (!destCodes || destCodes.has(vc.code)));
     if (!classes.length) throw new NotFoundException('Ce service n’est pas disponible dans cette ville');
     const quotes: Quote[] = [];
     const unavailable: { vehicleClassCode: string; name: string; reason: string }[] = [];

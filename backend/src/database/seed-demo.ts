@@ -91,11 +91,11 @@ async function main() {
       batch.push(rides.create({
         tenantId: tenant.id, cityId: city, passengerId: passenger.id, driverId: d.id, vehicleClassCode: moto ? 'moto' : 'eco',
         status: done ? RideStatus.COMPLETED : pick([RideStatus.CANCELLED_BY_PASSENGER, RideStatus.NO_DRIVER]),
-        serviceType: Math.random() < 0.12 ? 'delivery' : 'ride', pricingMode: Math.random() < 0.3 ? 'offer' : 'fixed',
+        serviceType: moto || Math.random() < 0.12 ? 'delivery' : 'ride', pricingMode: Math.random() < 0.3 ? 'offer' : 'fixed',
         pickupLat: plat, pickupLng: plng, pickupAddress: pa, dropoffLat: dlat, dropoffLng: dlng, dropoffAddress: da,
         estimatedDistanceM: Math.round(rnd(1500, 9000)), estimatedDurationS: Math.round(rnd(400, 1800)), estimatedFare: fare,
         finalFare: done ? fare : null as any, commission: done ? Math.round(fare * 0.15) : null as any, driverEarning: done ? Math.round(fare * 0.85) : null as any,
-        currency: 'XOF', paymentMethod: pick([PaymentMethod.CASH, PaymentMethod.CASH, PaymentMethod.AIRTEL_MONEY, PaymentMethod.ZAMANI_CASH, PaymentMethod.MOOV_MONEY]),
+        currency: 'XOF', paymentMethod: pick([PaymentMethod.AIRTEL_MONEY, PaymentMethod.AIRTEL_MONEY, PaymentMethod.ZAMANI_CASH, PaymentMethod.MOOV_MONEY, PaymentMethod.MYNITA, PaymentMethod.AMANATA, PaymentMethod.WAVE]),
         paymentStatus: done ? PaymentStatus.SUCCEEDED : PaymentStatus.CANCELLED, startPin: '0000', shareToken: `demo-${day}-${k}-${Math.random().toString(36).slice(2, 10)}`,
         createdAt: at, completedAt: done ? new Date(at.getTime() + 20 * 60_000) : null as any, passengerRating: done ? pick([4, 5, 5, 5]) : null as any,
       }));
