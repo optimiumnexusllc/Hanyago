@@ -4,7 +4,7 @@
  */
 const { io } = require('socket.io-client');
 const API = process.env.API_URL || 'http://localhost:3000';
-const TENANT = process.env.TENANT || 'hanyago-ne';
+const TENANT = process.env.TENANT || 'sonda-ne';
 const assert = (c, m) => { if (!c) { console.error('✗ ' + m); process.exit(1); } console.log('✓ ' + m); };
 
 async function call(method, path, body, token) {
@@ -40,7 +40,7 @@ const waitFor = (socket, event, pred = () => true, ms = 20000) =>
   const drv = await login(`76${suffix}`, 'driver');
   assert(pax.accessToken && drv.driver?.id, 'connexion OTP passager + chauffeur');
 
-  const admin = await call('POST', '/auth/admin/login', { email: 'admin@hanyago.local', password: 'ChangezMoi2026!' });
+  const admin = await call('POST', '/auth/admin/login', { email: 'admin@sonda.local', password: 'ChangezMoi2026!' });
   await call('PATCH', '/driver/me', {
     firstName: 'Moussa', vehicleClassCodes: ['eco', 'moto'], vehicleMake: 'Toyota', vehicleModel: 'Corolla',
     vehicleColor: 'Grise', vehiclePlate: `AB-${suffix}-NE`, payoutPhone: `+22796${suffix}`, payoutMethod: 'airtel_money',

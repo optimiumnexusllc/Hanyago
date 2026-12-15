@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hanyago_core/hanyago_core.dart';
+import 'package:sonda_core/sonda_core.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});

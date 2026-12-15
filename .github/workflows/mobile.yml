@@ -4,7 +4,7 @@
 # Prérequis (une fois, voir mobile/README.md et DEPLOIEMENT.md) :
 #   - projets natifs préparés automatiquement (mobile/scripts/prepare-native.sh)
 #   - secrets du dépôt : ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS,
-#     ANDROID_KEY_PASSWORD ; variables API_URL_MOBILE (ex. https://api.hanyago.ne), TENANT_SLUG (hanyago-ne)
+#     ANDROID_KEY_PASSWORD ; variables API_URL_MOBILE (ex. https://api.sonda.ne), TENANT_SLUG (sonda-ne)
 name: Apps mobiles
 
 on:
@@ -31,7 +31,7 @@ jobs:
       - uses: actions/checkout@v7
       - name: Projet Android (permissions, minSdk, signature)
         working-directory: .
-        env: { TENANT_SLUG: "${{ vars.TENANT_SLUG || 'hanyago-ne' }}" }
+        env: { TENANT_SLUG: "${{ vars.TENANT_SLUG || 'sonda-ne' }}" }
         run: bash mobile/scripts/prepare-native.sh ${{ matrix.app }}
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: "17" }
@@ -63,7 +63,7 @@ jobs:
       - name: Construction (AAB pour Google Play, APK pour essais)
         run: |
           args=(--release --build-name "${{ steps.v.outputs.name }}" --build-number "${{ steps.v.outputs.code }}"
-                --dart-define=API_URL="${{ vars.API_URL_MOBILE }}" --dart-define=TENANT_SLUG="${{ vars.TENANT_SLUG || 'hanyago-ne' }}")
+                --dart-define=API_URL="${{ vars.API_URL_MOBILE }}" --dart-define=TENANT_SLUG="${{ vars.TENANT_SLUG || 'sonda-ne' }}")
           flutter build appbundle "${args[@]}"
           flutter build apk "${args[@]}"
       - name: Nettoyage de la clé
@@ -71,7 +71,7 @@ jobs:
         run: rm -f android/app/upload.jks android/key.properties
       - uses: actions/upload-artifact@v7
         with:
-          name: hanyago-${{ matrix.app }}-${{ steps.v.outputs.name }}
+          name: sonda-${{ matrix.app }}-${{ steps.v.outputs.name }}
           path: |
             mobile/apps/${{ matrix.app }}/build/app/outputs/bundle/release/*.aab
             mobile/apps/${{ matrix.app }}/build/app/outputs/flutter-apk/*.apk

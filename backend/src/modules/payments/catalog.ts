@@ -49,7 +49,7 @@ export const COUNTRY_METHODS: Record<string, { method: string; label: string }[]
     { method: 'cash', label: 'Espèces' },
   ],
   // Niger : tous les portefeuilles agréés par la BCEAO (liste au 28 février 2026). Zamani Cash a
-  // succédé à Orange Money au Niger. Espèces en dernier : désactivées par défaut pour Hanyago.
+  // succédé à Orange Money au Niger. Espèces en dernier : désactivées par défaut pour Sonda.
   NE: [
     { method: 'airtel_money', label: 'Airtel Money' },
     { method: 'moov_money', label: 'Moov Money (Flooz)' },
@@ -195,7 +195,7 @@ export const PROVIDERS: ProviderDef[] = [
       { key: 'masterKey', label: 'Clé principale (master key)', secret: true, required: true },
       { key: 'privateKey', label: 'Clé privée', secret: true, required: true },
       { key: 'token', label: 'Jeton (token)', secret: true, required: true },
-      { key: 'storeName', label: 'Nom affiché sur la page de paiement', placeholder: 'Hanyago' },
+      { key: 'storeName', label: 'Nom affiché sur la page de paiement', placeholder: 'Sonda' },
       BASE_URL,
     ],
     capabilities: { collect: true, payout: false, statusCheck: true, webhook: true },

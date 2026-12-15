@@ -3,6 +3,12 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { City, DEFAULT_FEATURES, Tenant, VehicleClass } from '../../database/entities';
 
+/**
+ * Anciens identifiants de marque encore envoyés par des apps installées avant un changement de nom
+ * (HanyaGo est devenu Sonda) : ils mènent à la marque actuelle au lieu d'échouer.
+ */
+const FORMER_SLUGS: Readonly<Record<string, string>> = { 'hanyago-ne': 'sonda-ne' };
+
 @Injectable()
 export class TenantsService {
   private cache = new Map<string, { tenant: Tenant; at: number }>();
@@ -16,7 +22,9 @@ export class TenantsService {
   async bySlug(slug: string): Promise<Tenant> {
     const hit = this.cache.get(slug);
     if (hit && Date.now() - hit.at < 30_000) return hit.tenant;
-    const tenant = await this.tenants.findOne({ where: { slug, active: true } });
+    const tenant =
+      (await this.tenants.findOne({ where: { slug, active: true } })) ??
+      (Object.prototype.hasOwnProperty.call(FORMER_SLUGS, slug) ? await this.tenants.findOne({ where: { slug: FORMER_SLUGS[slug], active: true } }) : null);
     if (!tenant) throw new NotFoundException(`Marque inconnue : ${slug}`);
     this.cache.set(slug, { tenant, at: Date.now() });
     return tenant;

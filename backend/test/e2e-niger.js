@@ -10,8 +10,8 @@
 const fs = require('fs');
 const { io } = require('socket.io-client');
 const API = process.env.API_URL || 'http://localhost:3000';
-const TENANT = process.env.SMOKE_TENANT || 'hanyago-ne';
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@hanyago.local';
+const TENANT = process.env.SMOKE_TENANT || 'sonda-ne';
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@sonda.local';
 let n = 0;
 const ok = (c, m) => { if (!c) { console.error('✗ ' + m); process.exit(1); } n++; console.log('✓ ' + m); };
 const H = (t) => ({ 'X-Tenant': TENANT, ...(t && { Authorization: `Bearer ${t}` }) });
@@ -37,6 +37,11 @@ const lastSms = (re) => {
   const local = (head) => `${head}${sfx}`;
   const admin = (await call('POST', '/auth/admin/login', { email: ADMIN_EMAIL, password: 'ChangezMoi2026!' })).accessToken;
   const tenant = (await call('GET', '/admin/tenants', null, admin)).find((t) => t.slug === TENANT);
+  if (TENANT === 'sonda-ne') {
+    // apps installées sous l'ancien nom (HanyaGo) : l'ancien identifiant mène toujours à la marque Sonda
+    const former = await call('GET', '/public/tenants/hanyago-ne/config');
+    ok(former.name === tenant.name && former.branding?.appName === 'Sonda', 'ancien identifiant « hanyago-ne » : même marque, nommée Sonda');
+  }
   const on = tenant.paymentProviders.filter((p) => p.enabled).map((p) => p.method);
 
   // ================================================================ paiements

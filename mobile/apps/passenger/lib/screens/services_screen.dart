@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:hanyago_core/hanyago_core.dart';
+import 'package:sonda_core/sonda_core.dart';
 
 import 'ride_screen.dart';
 

@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/images/banniere.png" alt="Hanyago : plateforme VTC" width="100%"/>
+  <img src="docs/images/banniere.png" alt="Sonda : plateforme VTC" width="100%"/>
 </p>
 
-<h1 align="center">Hanyago</h1>
+<h1 align="center">Sonda</h1>
 
 <p align="center"><b>La route, simplement. Partout au Niger.</b><br/>
 Plateforme de mobilité et de livraison pour Niamey et l'Afrique de l'Ouest : courses, colis, cars, fret, commerce WhatsApp et commande sans Internet. API, back-office, app passager, app chauffeur.</p>
@@ -172,10 +172,10 @@ flowchart LR
 ```
 
 ```
-hanyago/
+sonda/
 ├── backend/   API NestJS + PostgreSQL + Redis + temps réel Socket.IO
 ├── admin/     Back-office React (tableau de bord, carte en direct, chauffeurs, tarifs, marques…)
-├── mobile/    Apps Flutter : packages/hanyago_core (partagé), apps/passenger, apps/driver
+├── mobile/    Apps Flutter : packages/sonda_core (partagé), apps/passenger, apps/driver
 ├── brand/     Logos, icônes, favicons, images de partage
 ├── docs/      Captures d'écran (régénérées sur les données de démonstration)
 ├── deploy/    Production : install.sh (tout-en-un), compose, Caddy, scripts (déploiement, retour arrière, sauvegardes)
@@ -183,7 +183,7 @@ hanyago/
 ├── Makefile   Raccourcis (make aide)
 ```
 
-> 🛣️ **Le nom** : *hanya* signifie « la route, le chemin » en haoussa ; HANYAGO = 35/8 en numérologie pythagoricienne. Voir [NOM-ET-NUMEROLOGIE.md](NOM-ET-NUMEROLOGIE.md).
+> 🛣️ **Le nom** : Sonda (anciennement HanyaGo), un S tracé comme une route qui serpente vers le soleil ; SONDA = 17/8 en numérologie pythagoricienne, comme TaaGo. Voir [NOM-ET-NUMEROLOGIE.md](NOM-ET-NUMEROLOGIE.md).
 >
 > 🌍 **Marque sœur** : [TaaGo](https://github.com/optimiumnexusllc/TaaGo), la même plateforme au Mali.
 
@@ -238,9 +238,9 @@ C'est le premier besoin des boutiques en ligne et des vendeurs sur WhatsApp et F
 **Au Niger, le destinataire paie lui-même par mobile money** (les espèces sont désactivées) :
 
 ```
-Boutique ── commande le colis + « 25 000 à encaisser » ──▶ Hanyago ── SMS au destinataire : lien de paiement signé
+Boutique ── commande le colis + « 25 000 à encaisser » ──▶ Sonda ── SMS au destinataire : lien de paiement signé
 Destinataire ── ouvre le lien (page légère, 3G), choisit MyNita, Airtel, Amanata… ──▶ valide sur son téléphone
-Hanyago ── paiement confirmé ──▶ argent en séquestre ; livreur prévenu « colis payé »
+Sonda ── paiement confirmé ──▶ argent en séquestre ; livreur prévenu « colis payé »
 Livreur ── saisit le code du destinataire ──▶ remise (refusée tant que le colis n'est pas payé) ; solde commerçant +24 750 (frais 1 %, min. 100)
 ```
 
@@ -254,7 +254,7 @@ Livreur ── saisit le code du destinataire ──▶ remise (refusée tant qu
 Pour une marque qui accepte les espèces (TaaGo au Mali, par exemple), le livreur peut aussi encaisser en main propre :
 
 ```
-Boutique ── commande le colis + « 25 000 à encaisser » ──▶ Hanyago ── SMS au destinataire (montant + code)
+Boutique ── commande le colis + « 25 000 à encaisser » ──▶ Sonda ── SMS au destinataire (montant + code)
 Livreur ── encaisse 25 000 en espèces, saisit le code ──▶ portefeuille livreur −25 000 (argent détenu pour la boutique)
 Boutique ── solde commerçant +24 750 (frais 1 %, min. 100) ──▶ demande de reversement Airtel Money / Moov Money / Zamani Cash
 Envoi ── automatique vers le mobile money du commerçant (l'équipe ne traite que les exceptions)
@@ -274,7 +274,7 @@ Envoi ── automatique vers le mobile money du commerçant (l'équipe ne trait
 
 Le client paie dans l'application, sur la page de suivi ou depuis un lien WhatsApp avec le moyen qu'il utilise déjà. Tout se règle dans **Back-office > Moyens de paiement**, marque par marque, sans toucher au serveur.
 
-**Au Niger (Hanyago)**
+**Au Niger (Sonda)**
 
 | Moyen | En direct chez l'opérateur | Par un agrégateur | Sans API |
 |---|---|---|---|
@@ -360,7 +360,7 @@ Les grandes plateformes s'arrêtent au smartphone et à la ville. La version 9 v
 | **Partage des bénéfices** | Aperçu calculé par score (courses × qualité), puis distribution définitive sur les portefeuilles |
 | **Récompenses clients** | Des points pour chaque course, échangés contre du crédit téléphonique ou de l'internet. En cas de refus, les points sont restitués |
 
-### Au Niger (Hanyago)
+### Au Niger (Sonda)
 
 - **Lignes** : Niamey–Zinder, Niamey–Maradi, Niamey–Tahoua, Niamey–Dosso, et les taxis collectifs Grand marché–Aéroport et Harobanda–Petit marché.
 - **Corridors** : Cotonou–Niamey (Malanville / Gaya), Lomé–Niamey (Cinkassé, Kantchari), Niamey–Agadez et Niamey–Zinder, avec leurs zones sans réseau connues (Tahoua–Agadez, Kantchari–Niamey…), où le suivi différé prend le relais.
@@ -439,7 +439,7 @@ Côté passager et côté chauffeur :
 
 ## Inscriptions, partenaires et webhooks
 
-Les parcours complets (chauffeur, livreur, camionneur, partenaires, clients, console) sont décrits pas à pas dans le document « Workflows TaaGo et HanyaGo ».
+Les parcours complets (chauffeur, livreur, camionneur, partenaires, clients, console) sont décrits pas à pas dans le document « Workflows TaaGo et Sonda ».
 
 - **Dossier du chauffeur, du livreur ou du camionneur** : l'app affiche « Mon dossier », une liste de contrôle (`GET /driver/me/checklist`) qui dit ce qui manque et qui doit agir. La console montre l'avancement dans la file de validation. Avec `strictOnboarding` (actif par défaut), la validation est refusée tant qu'une pièce manque. Refus et suspension exigent un motif, envoyé par notification et SMS, comme toute pièce refusée.
 - **Permis** : une classe lourde ajoutée après la validation est contrôlée contre la catégorie du permis ; un permis refusé met le chauffeur hors ligne ; un permis expiré ne peut pas être déclaré vérifié.
@@ -597,7 +597,7 @@ Prérequis : Node 22, PostgreSQL 16, Redis 7, Flutter 3.22 ou plus.
 cd backend
 cp .env.example .env       # pour le local : NODE_ENV=development, OTP_DEV_FIXED_CODE=123456, PAYMENTS_MOCK=true, SMS_PROVIDER=console, ROUTING_PROVIDER=haversine
 npm install && npm run build
-npm run seed               # crée le schéma, la marque Hanyago Niger (Niamey) et le superadmin
+npm run seed               # crée le schéma, la marque Sonda Niger (Niamey) et le superadmin
 npm start                  # API sur :3000, documentation interactive sur /docs
 
 # 2. Test du parcours complet (dans un autre terminal)
@@ -609,20 +609,20 @@ cd ../admin && npm install && npm run dev    # http://localhost:5173
 # 4. Apps mobiles : voir mobile/README.md
 ```
 
-Compte de développement : `admin@hanyago.local` / `ChangezMoi2026!` (à remplacer via `SEED_SUPERADMIN_*`).
+Compte de développement : `admin@sonda.local` / `ChangezMoi2026!` (à remplacer via `SEED_SUPERADMIN_*`).
 
 ## Ajouter une marque ou un pays (white label)
 
-1. **Back-office → Marques → + Nouvelle marque** : identifiant (ex. `hanyago-sn`), pays, devise, indicatif, couleurs.
+1. **Back-office → Marques → + Nouvelle marque** : identifiant (ex. `sonda-sn`), pays, devise, indicatif, couleurs.
 2. Ajoutez **villes et tarifs**, puis activez les **moyens de paiement** du pays (ex. Sénégal : Wave, Orange Money).
-3. Compilez les apps avec `--dart-define=TENANT_SLUG=hanyago-sn` et le nom et l'icône de la marque (voir `mobile/README.md`).
+3. Compilez les apps avec `--dart-define=TENANT_SLUG=sonda-sn` et le nom et l'icône de la marque (voir `mobile/README.md`).
 4. Créez un compte **admin** pour l'équipe locale : elle ne verra que sa marque.
 
 ## Mise en production
 
 ### ⚡ Installation tout-en-un
 
-Un serveur Ubuntu neuf → Hanyago en ligne, en **une commande** (sécurisation du serveur, HTTPS, base de données, sauvegardes, données initiales, super-administrateur, préparation du déploiement continu) :
+Un serveur Ubuntu neuf → Sonda en ligne, en **une commande** (sécurisation du serveur, HTTPS, base de données, sauvegardes, données initiales, super-administrateur, préparation du déploiement continu) :
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/optimiumnexusllc/Hanyago/main/deploy/install.sh -o install.sh
@@ -713,7 +713,7 @@ Le dossier [`.claude/skills/`](.claude/skills) contient huit guides de travail. 
 
 | Skill | Domaine |
 |---|---|
-| `conventions-plateforme` | organisation, publication, portage entre TaaGo et Hanyago |
+| `conventions-plateforme` | organisation, publication, portage entre TaaGo et Sonda |
 | `paiements-mobile-money` | fournisseurs, webhooks, envois d'argent |
 | `cloisonnement-multimarque` | marques, rôles, endpoints du back-office |
 | `integrite-argent` | soldes, cagnottes, avances, concurrence |
@@ -726,4 +726,4 @@ Les vérifications qui demandent une personne qualifiée (test d'intrusion, juri
 
 ---
 
-<p align="center"><sub>Code original · Hanyago · Afrique de l'Ouest</sub></p>
+<p align="center"><sub>Code original · Sonda · Afrique de l'Ouest</sub></p>

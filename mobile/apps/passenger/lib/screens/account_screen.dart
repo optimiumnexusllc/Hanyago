@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hanyago_core/hanyago_core.dart';
+import 'package:sonda_core/sonda_core.dart';
 import 'driver_join_screen.dart';
 import 'history_screen.dart';
 import 'merchant_screen.dart';

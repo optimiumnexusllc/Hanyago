@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Prépare un serveur Ubuntu 22.04 / 24.04 neuf pour Hanyago. À lancer UNE fois, en root :
+# Prépare un serveur Ubuntu 22.04 / 24.04 neuf pour Sonda. À lancer UNE fois, en root :
 #   curl -fsSL https://raw.githubusercontent.com/optimiumnexusllc/Hanyago/main/deploy/scripts/bootstrap-server.sh -o bootstrap.sh
 #   less bootstrap.sh                      # relisez avant d'exécuter
 #   sudo DEPLOY_PUBKEY="ssh-ed25519 AAAA… github-actions" \
-#        API_DOMAIN=api.hanyago.ne ADMIN_DOMAIN=admin.hanyago.ne ACME_EMAIL=tech@hanyago.ne \
+#        API_DOMAIN=api.sonda.ne ADMIN_DOMAIN=admin.sonda.ne ACME_EMAIL=tech@sonda.ne \
 #        bash bootstrap.sh
 # Idempotent : peut être relancé sans dommage (ne régénère jamais un secret existant).
 set -Eeuo pipefail
 
-APP_DIR=${APP_DIR:-/opt/hanyago}
+APP_DIR=${APP_DIR:-/opt/sonda}
 DEPLOY_USER=${DEPLOY_USER:-deploy}
 SWAP_GB=${SWAP_GB:-2}
 TZ_NAME=${TZ_NAME:-Africa/Niamey}
@@ -56,7 +56,7 @@ fi
 step "SSH : connexion par clé uniquement"
 # on ne coupe les mots de passe que si une clé permet déjà d'entrer (évite de s'enfermer dehors)
 if [[ -s /root/.ssh/authorized_keys || -s /home/$DEPLOY_USER/.ssh/authorized_keys ]]; then
-  cat > /etc/ssh/sshd_config.d/60-hanyago.conf <<'CONF'
+  cat > /etc/ssh/sshd_config.d/60-sonda.conf <<'CONF'
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 PermitRootLogin prohibit-password
@@ -81,7 +81,7 @@ step "Mémoire d'échange (${SWAP_GB} Go)"
 if ! swapon --show | grep -q .; then
   fallocate -l "${SWAP_GB}G" /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
   grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
-  sysctl -w vm.swappiness=10 >/dev/null; echo 'vm.swappiness=10' > /etc/sysctl.d/60-hanyago.conf
+  sysctl -w vm.swappiness=10 >/dev/null; echo 'vm.swappiness=10' > /etc/sysctl.d/60-sonda.conf
 fi
 
 step "Dossier de l'application $APP_DIR"
@@ -90,9 +90,9 @@ install -d -m 700 -o "$DEPLOY_USER" -g "$DEPLOY_USER" "$APP_DIR/secrets"
 if [[ ! -f $APP_DIR/.env ]]; then
   cat > "$APP_DIR/.env" <<ENV
 IMAGE_PREFIX=ghcr.io/optimiumnexusllc
-HANYAGO_VERSION=main
-API_DOMAIN=${API_DOMAIN:-api.hanyago.ne}
-ADMIN_DOMAIN=${ADMIN_DOMAIN:-admin.hanyago.ne}
+SONDA_VERSION=main
+API_DOMAIN=${API_DOMAIN:-api.sonda.ne}
+ADMIN_DOMAIN=${ADMIN_DOMAIN:-admin.sonda.ne}
 ACME_EMAIL=${ACME_EMAIL:-}
 POSTGRES_PASSWORD=$(openssl rand -hex 24)
 OFFSITE_REMOTE=
@@ -120,8 +120,8 @@ fi
 chown -R "$DEPLOY_USER:$DEPLOY_USER" "$APP_DIR"
 
 step "Copie hors serveur des sauvegardes (chaque nuit à 3 h 30)"
-echo "30 3 * * * $DEPLOY_USER $APP_DIR/scripts/backup-offsite.sh >> $APP_DIR/backup-offsite.log 2>&1" > /etc/cron.d/hanyago-backup
-chmod 644 /etc/cron.d/hanyago-backup
+echo "30 3 * * * $DEPLOY_USER $APP_DIR/scripts/backup-offsite.sh >> $APP_DIR/backup-offsite.log 2>&1" > /etc/cron.d/sonda-backup
+chmod 644 /etc/cron.d/sonda-backup
 
 cat <<FIN
 
@@ -133,5 +133,5 @@ Il reste à faire, une seule fois :
   3. Faire pointer les DNS de ${API_DOMAIN:-api…} et ${ADMIN_DOMAIN:-admin…} vers ce serveur
   4. Lancer le workflow « Déploiement » sur GitHub (ou pousser sur main)
   5. Créer le superadmin : cd $APP_DIR && docker compose exec api node dist/database/seed.js
-  6. Facultatif : rclone config (remote « offsite »), puis OFFSITE_REMOTE=offsite:hanyago-backups dans $APP_DIR/.env
+  6. Facultatif : rclone config (remote « offsite »), puis OFFSITE_REMOTE=offsite:sonda-backups dans $APP_DIR/.env
 FIN

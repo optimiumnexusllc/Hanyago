@@ -5,7 +5,7 @@
 const { io } = require('socket.io-client');
 const { execSync } = require('child_process');
 const API = process.env.API_URL || 'http://localhost:3000';
-const TENANT = 'hanyago-ne';
+const TENANT = 'sonda-ne';
 let n = 0;
 const ok = (c, m) => { if (!c) { console.error('✗ ' + m); process.exit(1); } n++; console.log('✓ ' + m); };
 
@@ -35,7 +35,7 @@ const sql = (q) => execSync(`psql "${process.env.DATABASE_URL}" -tA`, { input: q
 
 (async () => {
   const sfx = String(Date.now()).slice(-6);
-  const admin = await call('POST', '/auth/admin/login', { email: 'admin@hanyago.local', password: 'ChangezMoi2026!' });
+  const admin = await call('POST', '/auth/admin/login', { email: 'admin@sonda.local', password: 'ChangezMoi2026!' });
 
   // ---------- parrainage : un passager parrain invite un filleul
   const parrain = await login(`71${sfx}`, 'passenger');

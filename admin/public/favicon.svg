@@ -6,11 +6,9 @@
       <stop offset="0" stop-color="#FF8A1F"/><stop offset="0.55" stop-color="#FFC247"/><stop offset="1" stop-color="#22C55E"/></linearGradient>
   </defs>
   <rect width="512" height="512" rx="116" fill="url(#bg)"/><rect width="512" height="512" rx="116" fill="url(#glow)"/>
-  <!-- H : deux routes reliées par une piste qui serpente (« hanya » = la route, en haoussa) -->
-  <path d="M170 150 V372" fill="none" stroke="url(#route)" stroke-width="46" stroke-linecap="round"/>
-  <path d="M342 150 V372" fill="none" stroke="url(#route)" stroke-width="46" stroke-linecap="round"/>
-  <path d="M170 292 C 214 236, 252 318, 296 262 S 336 238, 342 250" fill="none" stroke="url(#route)" stroke-width="40" stroke-linecap="round"/>
-  <!-- soleil du Sahel qui se lève entre les deux routes -->
-  <circle cx="256" cy="168" r="44" fill="none" stroke="#FFD166" stroke-opacity=".35" stroke-width="10"/>
-  <circle cx="256" cy="168" r="27" fill="#FFD166"/>
+  <!-- S : une route qui serpente vers le soleil -->
+  <path d="M338 186 C 330 146, 268 132, 228 140 C 176 150, 160 200, 196 228 C 226 252, 296 248, 322 278 C 356 318, 326 372, 262 376 C 222 379, 186 364, 172 336" fill="none" stroke="url(#route)" stroke-width="46" stroke-linecap="round"/>
+  <!-- soleil du Sahel au bout de la route -->
+  <circle cx="356" cy="132" r="34" fill="none" stroke="#FFD166" stroke-opacity=".35" stroke-width="9"/>
+  <circle cx="356" cy="132" r="20" fill="#FFD166"/>
 </svg>

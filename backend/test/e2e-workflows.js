@@ -9,8 +9,8 @@
  */
 const fs = require('fs');
 const API = process.env.API_URL || 'http://localhost:3000';
-const TENANT = process.env.SMOKE_TENANT || 'hanyago-ne';
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@hanyago.local';
+const TENANT = process.env.SMOKE_TENANT || 'sonda-ne';
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@sonda.local';
 let n = 0;
 const ok = (c, m) => { if (!c) { console.error('✗ ' + m); process.exit(1); } n++; console.log('✓ ' + m); };
 const H = (t) => ({ 'X-Tenant': TENANT, ...(t && { Authorization: `Bearer ${t}` }) });
@@ -114,7 +114,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(fleetDone.resourceType === 'fleet', 'validation : le parc est créé (part 10 %)');
 
   // ================================================================ gestionnaire de parc
-  const email = `parc.${sfx}@hanyago.test`;
+  const email = `parc.${sfx}@sonda.test`;
   await call('POST', '/admin/staff', { email, password: 'ParcSahel2026!', role: 'fleet_manager', tenantId: t.id }, admin);
   await call('PATCH', `/admin/fleets/${fleetDone.resourceId}`, { managerEmail: email }, admin);
   e = await fails(() => call('PATCH', `/admin/fleets/${fleetDone.resourceId}`, { managerEmail: 'inconnu@nulle.part' }, admin));
@@ -153,10 +153,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     e = await fails(() => call('PUT', '/me/webhook', { url, events: ['ride.completed'] }, shop.accessToken));
     ok(e && code(e) === 'WEBHOOK_URL', `webhook refusé (${why})`);
   }
-  const wh = await call('PUT', '/me/webhook', { url: 'https://hooks.exemple.invalid/hanyago', events: ['ride.completed', 'cod.paid'] }, shop.accessToken);
+  const wh = await call('PUT', '/me/webhook', { url: 'https://hooks.exemple.invalid/sonda', events: ['ride.completed', 'cod.paid'] }, shop.accessToken);
   ok(/^whsec_[0-9a-f]{48}$/.test(wh.secret), 'webhook enregistré : secret de signature montré une fois');
   const got = await call('GET', '/me/webhook', null, shop.accessToken);
-  ok(got.url === 'https://hooks.exemple.invalid/hanyago' && !('secretSealed' in got) && !('secret' in got), 'le secret n’est plus jamais renvoyé');
+  ok(got.url === 'https://hooks.exemple.invalid/sonda' && !('secretSealed' in got) && !('secret' in got), 'le secret n’est plus jamais renvoyé');
   const test = await call('POST', '/me/webhook/test', null, shop.accessToken);
   ok(test.ok === false && test.detail, `essai vers une adresse injoignable : échec signalé (${test.detail})`);
   e = await fails(() => call('POST', '/me/webhook/test', null, shop.accessToken));

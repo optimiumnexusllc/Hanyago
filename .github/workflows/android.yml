@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       api_url:
-        description: "URL de l'API intégrée aux APK (ex. https://api.hanyago.ne)"
+        description: "URL de l'API intégrée aux APK (ex. https://api.sonda.ne)"
         required: false
 
 permissions:
@@ -34,8 +34,8 @@ jobs:
       matrix:
         app: [passenger, driver]
     env:
-      API_URL: ${{ github.event.inputs.api_url || vars.API_URL_MOBILE || 'https://api.hanyago.ne' }}
-      TENANT_SLUG: ${{ vars.TENANT_SLUG || 'hanyago-ne' }}
+      API_URL: ${{ github.event.inputs.api_url || vars.API_URL_MOBILE || 'https://api.sonda.ne' }}
+      TENANT_SLUG: ${{ vars.TENANT_SLUG || 'sonda-ne' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -53,7 +53,7 @@ jobs:
           ls -la build/app/outputs/flutter-apk/
       - uses: actions/upload-artifact@v7
         with:
-          name: hanyago-${{ matrix.app }}-apk-${{ github.run_number }}
+          name: sonda-${{ matrix.app }}-apk-${{ github.run_number }}
           path: mobile/apps/${{ matrix.app }}/build/app/outputs/flutter-apk/*-release.apk
           retention-days: 21
       - name: Résumé

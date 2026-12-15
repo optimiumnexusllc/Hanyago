@@ -2,11 +2,11 @@
 //   flutter test --update-goldens test_captures
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hanyago_core/hanyago_core.dart';
-import 'package:hanyago_driver/widgets/dashboard.dart';
+import 'package:sonda_core/sonda_core.dart';
+import 'package:sonda_driver/widgets/dashboard.dart';
 import 'fonts.dart';
 
-final _brand = Branding.fromJson({'appName': 'HanyaGo', 'primaryColor': '#F07A12', 'secondaryColor': '#FFC247'});
+final _brand = Branding.fromJson({'appName': 'Sonda', 'primaryColor': '#F07A12', 'secondaryColor': '#FFC247'});
 
 void main() {
   setUpAll(loadCaptureFonts);

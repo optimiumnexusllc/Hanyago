@@ -3,7 +3,7 @@
  */
 const { io } = require('socket.io-client');
 const API = process.env.API_URL || 'http://localhost:3000';
-const TENANT = process.env.SMOKE_TENANT || 'hanyago-ne';
+const TENANT = process.env.SMOKE_TENANT || 'sonda-ne';
 let n = 0;
 const ok = (c, m) => { if (!c) { console.error('✗ ' + m); process.exit(1); } n++; console.log('✓ ' + m); };
 const H = (t) => ({ 'X-Tenant': TENANT, ...(t && { Authorization: `Bearer ${t}` }) });
@@ -25,7 +25,7 @@ const waitFor = (s, ev, pred = () => true, ms = 30000) => new Promise((res, rej)
 
 (async () => {
   const sfx = String(Date.now()).slice(-6);
-  const admin = await call('POST', '/auth/admin/login', { email: process.env.ADMIN_EMAIL || 'admin@hanyago.local', password: 'ChangezMoi2026!' });
+  const admin = await call('POST', '/auth/admin/login', { email: process.env.ADMIN_EMAIL || 'admin@sonda.local', password: 'ChangezMoi2026!' });
   const tenant = (await call('GET', '/admin/tenants', null, admin.accessToken)).find((t) => t.slug === TENANT);
   const cfg = await call('GET', `/public/tenants/${TENANT}/config`);
   const city = cfg.cities[0].center;

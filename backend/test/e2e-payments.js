@@ -7,8 +7,8 @@
  */
 const crypto = require('crypto');
 const API = process.env.API_URL || 'http://localhost:3000';
-const TENANT = process.env.SMOKE_TENANT || 'hanyago-ne';
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@hanyago.local';
+const TENANT = process.env.SMOKE_TENANT || 'sonda-ne';
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@sonda.local';
 let n = 0;
 const ok = (c, m) => { if (!c) { console.error('✗ ' + m); process.exit(1); } n++; console.log('✓ ' + m); };
 const H = (t) => ({ 'X-Tenant': TENANT, ...(t && { Authorization: `Bearer ${t}` }) });

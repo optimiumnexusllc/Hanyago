@@ -1,7 +1,7 @@
 {
-  "name": "hanyago-backend",
+  "name": "sonda-backend",
   "version": "1.0.0",
-  "description": "API de la plateforme VTC Hanyago (multi-marque / white label)",
+  "description": "API de la plateforme VTC Sonda (multi-marque / white label)",
   "scripts": {
     "build": "nest build",
     "start": "node dist/main.js",

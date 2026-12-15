@@ -1,4 +1,4 @@
-# Déploiement automatisé de Hanyago
+# Déploiement automatisé de Sonda
 
 ## ⚡ Installation tout-en-un (serveur neuf → plateforme en ligne)
 
@@ -20,23 +20,23 @@ En une dizaine de minutes, le script fait tout, dans l'ordre :
 | 4 | Secrets | Mot de passe de la base, clé de chiffrement des pièces, clé JWT et mot de passe admin générés ; valeurs de production sûres (aucun paiement ni appel simulé) |
 | 5 | Images | Accès à `ghcr.io` : paquets publics, ou jeton `GHCR_TOKEN` |
 | 6 | Déploiement | `deploy.sh` : sauvegarde, démarrage, attente de l'état sain, contrôles |
-| 7 | Données | Marque Hanyago Niger, ville de Niamey, catégories, forfaits, super-administrateur |
-| 8 | Déploiement continu | Clé SSH dédiée à GitHub Actions, et valeurs des secrets à copier dans `/root/hanyago-secrets-github.txt` |
+| 7 | Données | Marque Sonda Niger, ville de Niamey, catégories, forfaits, super-administrateur |
+| 8 | Déploiement continu | Clé SSH dédiée à GitHub Actions, et valeurs des secrets à copier dans `/root/sonda-secrets-github.txt` |
 
 À la fin, il affiche l'adresse du back-office, l'identifiant et le mot de passe du super-administrateur (**une seule fois**), puis la liste de ce qui reste à faire : DNS, SMS, paiements.
 
 **Sans aucune question** (pour automatiser l'installation) :
 
 ```bash
-sudo API_DOMAIN=api.hanyago.ne ADMIN_DOMAIN=admin.hanyago.ne ACME_EMAIL=tech@hanyago.ne \
-     ADMIN_EMAIL=admin@hanyago.ne GHCR_TOKEN=ghp_xxx bash install.sh --yes --version v1.0.0 --firebase ./firebase.json
+sudo API_DOMAIN=api.sonda.ne ADMIN_DOMAIN=admin.sonda.ne ACME_EMAIL=tech@sonda.ne \
+     ADMIN_EMAIL=admin@sonda.ne GHCR_TOKEN=ghp_xxx bash install.sh --yes --version v1.0.0 --firebase ./firebase.json
 ```
 
 **Relancer le script** met à jour la configuration et la version, sans toucher aux données ni aux secrets.
 
 **HTTPS.** Le certificat s'obtient tout seul dès que les DNS pointent vers le serveur. L'installation réussit même si ce n'est pas encore le cas : les contrôles interrogent directement les conteneurs.
 
-**Images privées ou publiques.** Après la première exécution du workflow « Déploiement », les images `hanyago-api` et `hanyago-admin` apparaissent dans **Packages**. Rendez-les publiques (*Package settings → Change visibility*), ou fournissez à l'installateur un jeton GitHub avec le droit `read:packages`.
+**Images privées ou publiques.** Après la première exécution du workflow « Déploiement », les images `sonda-api` et `sonda-admin` apparaissent dans **Packages**. Rendez-les publiques (*Package settings → Change visibility*), ou fournissez à l'installateur un jeton GitHub avec le droit `read:packages`.
 
 Une fois l'installation faite, les mises à jour suivantes passent par la chaîne GitHub décrite ci-dessous.
 
@@ -89,7 +89,7 @@ Prévoyez deux VPS Ubuntu 22.04 ou 24.04 : préproduction (2 Go de RAM suffisent
 
 ```bash
 # clé dédiée au déploiement automatique (sans phrase de passe : elle sera stockée dans GitHub)
-ssh-keygen -t ed25519 -f ~/.ssh/hanyago_deploy -C "github-actions-hanyago" -N ""
+ssh-keygen -t ed25519 -f ~/.ssh/sonda_deploy -C "github-actions-sonda" -N ""
 ```
 
 Puis, sur chaque serveur, en root :
@@ -97,8 +97,8 @@ Puis, sur chaque serveur, en root :
 ```bash
 curl -fsSL https://raw.githubusercontent.com/optimiumnexusllc/Hanyago/main/deploy/scripts/bootstrap-server.sh -o bootstrap.sh
 less bootstrap.sh   # relisez toujours un script avant de l'exécuter en root
-sudo DEPLOY_PUBKEY="$(cat hanyago_deploy.pub)" \
-     API_DOMAIN=api.hanyago.ne ADMIN_DOMAIN=admin.hanyago.ne ACME_EMAIL=tech@hanyago.ne \
+sudo DEPLOY_PUBKEY="$(cat sonda_deploy.pub)" \
+     API_DOMAIN=api.sonda.ne ADMIN_DOMAIN=admin.sonda.ne ACME_EMAIL=tech@sonda.ne \
      bash bootstrap.sh
 ```
 
@@ -108,12 +108,12 @@ Le script :
 - n'autorise plus que les connexions SSH par clé ;
 - configure le pare-feu (SSH, HTTP et HTTPS seulement) et fail2ban ;
 - ajoute de la mémoire d'échange ;
-- prépare `/opt/hanyago` et génère les secrets (mot de passe de la base, clé de chiffrement, clé JWT) ;
+- prépare `/opt/sonda` et génère les secrets (mot de passe de la base, clé de chiffrement, clé JWT) ;
 - planifie la copie des sauvegardes hors du serveur.
 
 Il affiche ensuite les dernières actions manuelles :
 1. déposer la clé Firebase ;
-2. compléter `/opt/hanyago/backend.env` en vous aidant de `backend/.env.example` ;
+2. compléter `/opt/sonda/backend.env` en vous aidant de `backend/.env.example` ;
 3. faire pointer les DNS vers le serveur.
 
 ### 2. GitHub
@@ -124,10 +124,10 @@ Il affiche ensuite les dernières actions manuelles :
 |---|---|
 | Secret `SSH_HOST` | Adresse IP ou nom du serveur |
 | Secret `SSH_USER` | `deploy` |
-| Secret `SSH_PRIVATE_KEY` | Contenu de `~/.ssh/hanyago_deploy` (clé **privée**) |
+| Secret `SSH_PRIVATE_KEY` | Contenu de `~/.ssh/sonda_deploy` (clé **privée**) |
 | Secret `SSH_KNOWN_HOSTS` | Résultat de `ssh-keyscan -t ed25519 IP_DU_SERVEUR`, puis vérifiez l'empreinte |
-| Variable `API_URL` | ex. `https://api.hanyago.ne` |
-| Variable `ADMIN_URL` | ex. `https://admin.hanyago.ne` |
+| Variable `API_URL` | ex. `https://api.sonda.ne` |
+| Variable `ADMIN_URL` | ex. `https://admin.sonda.ne` |
 
 Sur `production`, cochez **Required reviewers** et ajoutez-vous : aucune mise en production sans votre approbation. Limitez aussi les déploiements aux tags `v*` (**Deployment branches and tags**).
 
@@ -141,19 +141,19 @@ Sur `production`, cochez **Required reviewers** et ajoutez-vous : aucune mise en
 
 Tant qu'une cible n'est pas activée, les images sont construites et publiées, sans déploiement.
 
-**Paquets.** Les images sont publiées sur `ghcr.io/optimiumnexusllc/hanyago-api` et `hanyago-admin`. Le serveur s'y connecte avec un jeton **éphémère**, valable le temps du déploiement : aucun mot de passe de registre n'est stocké sur le serveur.
+**Paquets.** Les images sont publiées sur `ghcr.io/optimiumnexusllc/sonda-api` et `sonda-admin`. Le serveur s'y connecte avec un jeton **éphémère**, valable le temps du déploiement : aucun mot de passe de registre n'est stocké sur le serveur.
 
 ### 3. Premier déploiement
 
 ```bash
 gh workflow run deploy.yml -f environment=staging     # ou : Actions → Déploiement → Run workflow
-ssh deploy@SERVEUR 'cd /opt/hanyago && docker compose exec api node dist/database/seed.js'   # crée le superadmin
+ssh deploy@SERVEUR 'cd /opt/sonda && docker compose exec api node dist/database/seed.js'   # crée le superadmin
 ```
 
 ### 4. Mise en service
 
 ```bash
-ssh deploy@SERVEUR '/opt/hanyago/scripts/mise-en-service.sh'      # ou : make mise-en-service
+ssh deploy@SERVEUR '/opt/sonda/scripts/mise-en-service.sh'      # ou : make mise-en-service
 ```
 
 Le bilan ne modifie rien. Il sépare les points **bloquants** des points **conseillés** :
@@ -194,7 +194,7 @@ Le secret (`USSD_WEBHOOK_SECRET`) est généré par l'installateur. Sans lui, la
 - `v1.4.0` : chaque version publiée, en production. Une note de version est générée automatiquement.
 - `mobile-v1.0.0` : les apps Android.
 
-L'historique des déploiements d'un serveur se trouve dans `/opt/hanyago/releases.log`, et le journal détaillé dans `/opt/hanyago/deploy.log`.
+L'historique des déploiements d'un serveur se trouve dans `/opt/sonda/releases.log`, et le journal détaillé dans `/opt/sonda/deploy.log`.
 
 ---
 
@@ -214,7 +214,7 @@ Si une migration doit vraiment être annulée :
 
 ```bash
 ssh deploy@IP
-cd /opt/hanyago && scripts/restore.sh backups/predeploy/hanyago-…-avant-v1.4.0.dump   # demande confirmation
+cd /opt/sonda && scripts/restore.sh backups/predeploy/sonda-…-avant-v1.4.0.dump   # demande confirmation
 ```
 
 **Fichiers téléversés** (pièces d'identité chiffrées, photos, preuves de livraison) : la sauvegarde hors serveur les copie dans `backups/uploads/` avant l'envoi. Pour les restaurer :
@@ -232,6 +232,41 @@ Testez une restauration complète sur la préproduction au moins une fois par tr
 ## Interruption de service
 
 Pendant un déploiement, l'API redémarre en **10 à 20 secondes**, le temps de remplacer le conteneur. Caddy **retient les requêtes** pendant ce temps (jusqu'à 30 s, `lb_try_duration`) au lieu de renvoyer une erreur 502 : pour l'usager, l'appli est juste un peu lente, sans message d'erreur. Les connexions temps réel se rétablissent seules. Pour descendre à zéro, il faudra plusieurs instances de l'API derrière Caddy, ce qui suppose de déplacer les minuteurs d'offres dans une file (voir « Montée en charge » dans le README).
+
+## Passage de HanyaGo à Sonda (serveur déjà installé)
+
+Un serveur neuf s'installe directement sous le nom Sonda. Un serveur installé avant le changement de nom (dossier `/opt/hanyago`, base et utilisateur `hanyago`, volumes `hanyago_*`) se bascule une fois, en root, pendant une courte interruption :
+
+```bash
+# 1. sauvegarde, puis arrêt
+cd /opt/hanyago
+docker compose exec -T postgres pg_dump -U hanyago -d hanyago -Fc > /root/avant-sonda.dump
+docker compose down
+
+# 2. dossier, variables et tâches planifiées
+mv /opt/hanyago /opt/sonda && cd /opt/sonda
+sed -i 's/^HANYAGO_VERSION=/SONDA_VERSION=/' .env
+sed -i 's/hanyago-ne/sonda-ne/g; s/hanyago/sonda/g' backend.env      # PAYMENTS_ENV_TENANTS, etc. : relire le fichier ensuite
+sed 's#/opt/hanyago#/opt/sonda#g' /etc/cron.d/hanyago-backup > /etc/cron.d/sonda-backup && rm /etc/cron.d/hanyago-backup
+
+# 3. volumes : le projet Docker s'appelle désormais « sonda »
+for v in pgdata redisdata uploads caddydata caddyconfig; do
+  docker volume create sonda_$v >/dev/null
+  docker run --rm -v hanyago_$v:/de -v sonda_$v:/vers alpine sh -c 'cp -a /de/. /vers/'
+done
+
+# 4. base et utilisateur renommés (le mot de passe est conservé)
+docker compose up -d postgres && sleep 5
+docker compose exec -T postgres psql -U hanyago -d postgres -c 'CREATE ROLE bascule SUPERUSER LOGIN'
+docker compose exec -T postgres psql -U bascule -d postgres -c 'ALTER DATABASE hanyago RENAME TO sonda' -c 'ALTER ROLE hanyago RENAME TO sonda'
+docker compose exec -T postgres psql -U sonda -d sonda -c 'DROP ROLE bascule'
+```
+
+5. Dans GitHub, mettre à jour les variables du dépôt qui portent l'ancien nom (`TENANT_SLUG` → `sonda-ne`, `API_URL`, `ADMIN_URL` si les domaines changent).
+6. Publier une nouvelle version (`make release VERSION=v…`) : les images s'appellent désormais `sonda-api` et `sonda-admin`. Au démarrage, la migration `RebrandSonda` renomme la marque `hanyago-ne` en `sonda-ne` (nom, nom de l'app, raison sociale), sans toucher à ce que l'exploitant a personnalisé.
+7. Une fois la plateforme vérifiée (`scripts/mise-en-service.sh`), supprimer les anciens volumes : `docker volume rm hanyago_pgdata hanyago_redisdata hanyago_uploads hanyago_caddydata hanyago_caddyconfig`.
+
+Les apps déjà installées sous l'ancien nom continuent de fonctionner : l'API accepte encore l'identifiant `hanyago-ne` et le mène à la marque Sonda. Les nouvelles apps ont de nouveaux identifiants Android (`ne.sonda.*`) : sur Google Play, ce sont de nouvelles fiches.
 
 ## Ce qui a été vérifié, et ce qui reste à valider
 

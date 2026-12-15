@@ -3,13 +3,13 @@
 // Les images (test_captures/captures/*.png) servent au README et à la relecture des interfaces.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hanyago_core/hanyago_core.dart';
-import 'package:hanyago_passenger/screens/account_screen.dart';
-import 'package:hanyago_passenger/screens/driver_join_screen.dart';
-import 'package:hanyago_passenger/widgets/home_widgets.dart';
+import 'package:sonda_core/sonda_core.dart';
+import 'package:sonda_passenger/screens/account_screen.dart';
+import 'package:sonda_passenger/screens/driver_join_screen.dart';
+import 'package:sonda_passenger/widgets/home_widgets.dart';
 import 'fonts.dart';
 
-final _brand = Branding.fromJson({'appName': 'HanyaGo', 'primaryColor': '#F07A12', 'secondaryColor': '#FFC247'});
+final _brand = Branding.fromJson({'appName': 'Sonda', 'primaryColor': '#F07A12', 'secondaryColor': '#FFC247'});
 
 Future<void> _shot(WidgetTester tester, String name, Widget body, {String? title}) async {
   tester.view.physicalSize = const Size(1080, 2340);
