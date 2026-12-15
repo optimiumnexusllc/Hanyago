@@ -3,10 +3,40 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sonda_core/sonda_core.dart';
+import 'package:sonda_driver/screens/more_screen.dart';
 import 'package:sonda_driver/widgets/dashboard.dart';
 import 'fonts.dart';
 
 final _brand = Branding.fromJson({'appName': 'Sonda', 'primaryColor': '#F07A12', 'secondaryColor': '#FFC247'});
+
+// configuration de marque de démonstration (services de proximité activés, comme au Niger)
+final _config = TenantConfig.fromJson({
+  'slug': 'sonda-ne',
+  'name': 'Sonda Niger',
+  'currency': 'XOF',
+  'phonePrefix': '+227',
+  'branding': {'appName': 'Sonda', 'primaryColor': '#F07A12', 'secondaryColor': '#FFC247'},
+  'paymentMethods': [],
+  'cities': [],
+  'features': {
+    'saleLinks': true, 'catalog': true, 'lines': true, 'freightExchange': true, 'school': true,
+    'seasonal': true, 'relayPoints': true, 'rewards': true, 'ussd': true, 'driverFinance': true,
+  },
+});
+
+/// Écran de démarrage, animation terminée (le logotype est une image : chargée avant la capture)
+Future<void> _splash(WidgetTester tester, String name, {bool driver = false}) async {
+  tester.view.physicalSize = const Size(1080, 2340);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: brandTheme(_brand), home: AnimatedSplash(driver: driver)));
+  await tester.runAsync(() async {
+    final ctx = tester.element(find.byType(AnimatedSplash));
+    await precacheImage(const AssetImage('assets/brand/wordmark.png', package: 'sonda_core'), ctx);
+  });
+  await tester.pump(const Duration(seconds: 2));
+  await expectLater(find.byType(MaterialApp), matchesGoldenFile('captures/$name.png'));
+}
 
 void main() {
   setUpAll(loadCaptureFonts);
@@ -33,5 +63,18 @@ void main() {
     ));
     await tester.pump(const Duration(milliseconds: 300));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('captures/chauffeur-bandeau.png'));
+  });
+
+  testWidgets('démarrage chauffeur', (tester) async {
+    await _splash(tester, 'chauffeur-demarrage', driver: true);
+  });
+
+  testWidgets('plus de services chauffeur', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: brandTheme(_brand), home: MoreScreen(config: _config)));
+    await tester.pump(const Duration(milliseconds: 300));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('captures/chauffeur-plus-de-services.png'));
   });
 }

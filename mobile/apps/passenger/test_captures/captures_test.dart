@@ -6,10 +6,40 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sonda_core/sonda_core.dart';
 import 'package:sonda_passenger/screens/account_screen.dart';
 import 'package:sonda_passenger/screens/driver_join_screen.dart';
+import 'package:sonda_passenger/screens/services_screen.dart';
 import 'package:sonda_passenger/widgets/home_widgets.dart';
 import 'fonts.dart';
 
 final _brand = Branding.fromJson({'appName': 'Sonda', 'primaryColor': '#F07A12', 'secondaryColor': '#FFC247'});
+
+// configuration de marque de démonstration (services de proximité activés, comme au Niger)
+final _config = TenantConfig.fromJson({
+  'slug': 'sonda-ne',
+  'name': 'Sonda Niger',
+  'currency': 'XOF',
+  'phonePrefix': '+227',
+  'branding': {'appName': 'Sonda', 'primaryColor': '#F07A12', 'secondaryColor': '#FFC247'},
+  'paymentMethods': [],
+  'cities': [],
+  'features': {
+    'saleLinks': true, 'catalog': true, 'lines': true, 'freightExchange': true, 'school': true,
+    'seasonal': true, 'relayPoints': true, 'rewards': true, 'ussd': true, 'driverFinance': true,
+  },
+});
+
+/// Écran de démarrage, animation terminée (le logotype est une image : chargée avant la capture)
+Future<void> _splash(WidgetTester tester, String name, {bool driver = false}) async {
+  tester.view.physicalSize = const Size(1080, 2340);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: brandTheme(_brand), home: AnimatedSplash(driver: driver)));
+  await tester.runAsync(() async {
+    final ctx = tester.element(find.byType(AnimatedSplash));
+    await precacheImage(const AssetImage('assets/brand/wordmark.png', package: 'sonda_core'), ctx);
+  });
+  await tester.pump(const Duration(seconds: 2));
+  await expectLater(find.byType(MaterialApp), matchesGoldenFile('captures/$name.png'));
+}
 
 Future<void> _shot(WidgetTester tester, String name, Widget body, {String? title}) async {
   tester.view.physicalSize = const Size(1080, 2340);
@@ -84,5 +114,13 @@ void main() {
       DriverJoinView(branding: _brand, phone: '+227 96 12 34 56', onOpenApp: () {}, onSupport: () {}),
       title: 'Travaillez comme chauffeur',
     );
+  });
+
+  testWidgets('démarrage : symbole Sonda et logotype', (tester) async {
+    await _splash(tester, 'client-demarrage');
+  });
+
+  testWidgets('services de proximité', (tester) async {
+    await _shot(tester, 'client-services', ServicesScreen(config: _config));
   });
 }
