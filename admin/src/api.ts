@@ -8,7 +8,7 @@ import { io, Socket } from 'socket.io-client';
 export const API_URL: string = ((window as any).__APP_CONFIG__?.apiUrl || (import.meta as any).env?.VITE_API_URL || '').replace(/\/$/, '');
 
 type Tokens = { accessToken: string; refreshToken: string };
-const KEY = 'hanyago_admin_session';
+const KEY = 'sonda_admin_session';
 
 export function session(): (Tokens & { user: any }) | null {
   try {

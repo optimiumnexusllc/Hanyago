@@ -47,7 +47,7 @@ async function bootstrap() {
   app.enableShutdownHooks();
 
   const doc = new DocumentBuilder()
-    .setTitle('API Hanyago')
+    .setTitle('API Sonda')
     .setDescription('Plateforme VTC multi-marque (white label). En-tête X-Tenant requis pour l’authentification mobile.')
     .setVersion('1.0')
     .addBearerAuth()

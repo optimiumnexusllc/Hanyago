@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 710 200">
+  <svg x="0" y="0" width="200" height="200" viewBox="0 0 512 512">  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1A120A"/><stop offset="1" stop-color="#07090D"/></linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.3" r="0.55"><stop offset="0" stop-color="#FF8A1F" stop-opacity=".28"/><stop offset="1" stop-color="#FF8A1F" stop-opacity="0"/></radialGradient>
+    <linearGradient id="route" gradientUnits="userSpaceOnUse" x1="150" y1="120" x2="362" y2="392">
+      <stop offset="0" stop-color="#FF8A1F"/><stop offset="0.55" stop-color="#FFC247"/><stop offset="1" stop-color="#22C55E"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/><rect width="512" height="512" rx="116" fill="url(#glow)"/>
+  <!-- S : une route qui serpente vers le soleil -->
+  <path d="M338 186 C 330 146, 268 132, 228 140 C 176 150, 160 200, 196 228 C 226 252, 296 248, 322 278 C 356 318, 326 372, 262 376 C 222 379, 186 364, 172 336" fill="none" stroke="url(#route)" stroke-width="46" stroke-linecap="round"/>
+  <!-- soleil du Sahel au bout de la route -->
+  <circle cx="356" cy="132" r="34" fill="none" stroke="#FFD166" stroke-opacity=".35" stroke-width="9"/>
+  <circle cx="356" cy="132" r="20" fill="#FFD166"/>
+</svg>
+  <svg x="230" y="30" width="450" height="150" viewBox="0 0 420 140">  <defs><linearGradient id="w2" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="400" y2="0">
+      <stop offset="0" stop-color="#FF8A1F"/><stop offset="0.6" stop-color="#FFC247"/><stop offset="1" stop-color="#22C55E"/></linearGradient></defs>
+  <g fill="none" stroke="url(#w2)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M60 52 Q50 45 37 45 Q16 45 16 59 Q16 71 37 72 Q60 73 60 86 Q60 100 37 100 Q22 100 13 92"/>
+    <circle cx="109" cy="72" r="27"/>
+    <path d="M164 45 V100 M164 72 Q164 45 191 45 Q218 45 218 72 V100"/>
+    <circle cx="273" cy="72" r="27"/><path d="M300 16 V100"/>
+  </g>
+  <!-- a : la destination -->
+  <circle cx="356" cy="72" r="27" fill="none" stroke="#22C55E" stroke-width="15"/>
+  <path d="M383 45 V100" fill="none" stroke="#22C55E" stroke-width="15" stroke-linecap="round"/>
+  <circle cx="356" cy="72" r="8" fill="#22C55E"/>
+</svg>
+</svg>

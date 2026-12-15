@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:hanyago_core/hanyago_core.dart';
+import 'package:sonda_core/sonda_core.dart';
 
 class HistoryScreen extends StatelessWidget {
   final TenantConfig config;

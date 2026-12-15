@@ -5,7 +5,7 @@ const http = require('http');
 const crypto = require('crypto');
 const { io } = require('socket.io-client');
 const API = process.env.API_URL || 'http://localhost:3000';
-const TENANT = 'hanyago-ne';
+const TENANT = 'sonda-ne';
 let n = 0;
 const ok = (c, m) => { if (!c) { console.error('✗ ' + m); process.exit(1); } n++; console.log('✓ ' + m); };
 const raw = (method, path, body, token, headers = {}) => fetch(`${API}/api/v1${path}`, { method, headers: { 'Content-Type': 'application/json', 'X-Tenant': TENANT, ...(token && { Authorization: `Bearer ${token}` }), ...headers }, body: body ? (typeof body === 'string' ? body : JSON.stringify(body)) : undefined });
@@ -38,7 +38,7 @@ const fake = http.createServer((req, res) => {
 
 (async () => {
   const sfx = String(Date.now()).slice(-6);
-  const admin = await call('POST', '/auth/admin/login', { email: 'admin@hanyago.local', password: 'ChangezMoi2026!' });
+  const admin = await call('POST', '/auth/admin/login', { email: 'admin@sonda.local', password: 'ChangezMoi2026!' });
 
   // ---------- 1) pompage de SMS
   ok((await status('POST', '/auth/otp/request', { phone: '+14155550123' })) === 400, 'numéro américain refusé (pas de SMS vers l’étranger)');
@@ -108,7 +108,7 @@ const fake = http.createServer((req, res) => {
   ok((await call('GET', '/auth/me', null, d.accessToken)).pushToken === null, 'jeton push d’une app désinstallée effacé automatiquement');
 
   // ---------- 8) verrouillage du back-office
-  const email = `support${sfx}@hanyago.local`;
+  const email = `support${sfx}@sonda.local`;
   await call('POST', '/admin/staff', { email, password: 'MotDePasseSolide1', role: 'support', tenantId }, admin.accessToken);
   for (let i = 0; i < 5; i++) await raw('POST', '/auth/admin/login', { email, password: 'mauvais-mdp-' + i });
   const locked = await raw('POST', '/auth/admin/login', { email, password: 'MotDePasseSolide1' });

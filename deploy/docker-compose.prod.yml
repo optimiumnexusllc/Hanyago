@@ -1,7 +1,7 @@
 # Production / préproduction : images construites et testées par GitHub Actions (ghcr.io).
-# Copié sur le serveur dans /opt/hanyago/docker-compose.yml par le workflow de déploiement.
-# Variables lues dans /opt/hanyago/.env : IMAGE_PREFIX, HANYAGO_VERSION, POSTGRES_PASSWORD, API_DOMAIN, ADMIN_DOMAIN.
-name: hanyago
+# Copié sur le serveur dans /opt/sonda/docker-compose.yml par le workflow de déploiement.
+# Variables lues dans /opt/sonda/.env : IMAGE_PREFIX, SONDA_VERSION, POSTGRES_PASSWORD, API_DOMAIN, ADMIN_DOMAIN.
+name: sonda
 
 x-logging: &logging
   driver: json-file
@@ -12,12 +12,12 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: hanyago
+      POSTGRES_USER: sonda
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?définir POSTGRES_PASSWORD dans .env}
-      POSTGRES_DB: hanyago
+      POSTGRES_DB: sonda
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U hanyago -d hanyago"]
+      test: ["CMD-SHELL", "pg_isready -U sonda -d sonda"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -37,14 +37,14 @@ services:
     logging: *logging
 
   api:
-    image: ${IMAGE_PREFIX:?définir IMAGE_PREFIX}/hanyago-api:${HANYAGO_VERSION:?définir HANYAGO_VERSION}
+    image: ${IMAGE_PREFIX:?définir IMAGE_PREFIX}/sonda-api:${SONDA_VERSION:?définir SONDA_VERSION}
     restart: unless-stopped
     init: true
     env_file: ./backend.env
     environment:
       FCM_SERVICE_ACCOUNT_FILE: /run/secrets/firebase_sa
       FILES_ENCRYPTION_KEY_FILE: /run/secrets/files_key
-      DATABASE_URL: postgres://hanyago:${POSTGRES_PASSWORD}@postgres:5432/hanyago
+      DATABASE_URL: postgres://sonda:${POSTGRES_PASSWORD}@postgres:5432/sonda
       REDIS_URL: redis://redis:6379
       PUBLIC_URL: https://${API_DOMAIN}
     secrets: [firebase_sa, files_key]
@@ -57,7 +57,7 @@ services:
     logging: *logging
 
   admin:
-    image: ${IMAGE_PREFIX}/hanyago-admin:${HANYAGO_VERSION}
+    image: ${IMAGE_PREFIX}/sonda-admin:${SONDA_VERSION}
     restart: unless-stopped
     environment:
       API_URL: https://${API_DOMAIN:?définir API_DOMAIN}
@@ -85,8 +85,8 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_HOST: postgres
-      POSTGRES_DB: hanyago
-      POSTGRES_USER: hanyago
+      POSTGRES_DB: sonda
+      POSTGRES_USER: sonda
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       SCHEDULE: "@daily"
       BACKUP_KEEP_DAYS: 7

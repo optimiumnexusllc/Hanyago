@@ -4,12 +4,12 @@
 #   smoke-test.sh --local [version]                 sur le serveur : interroge les conteneurs directement
 #                                                   (ne dépend ni du DNS ni du certificat HTTPS)
 set -Eeuo pipefail
-TENANT=${SMOKE_TENANT:-hanyago-ne}
+TENANT=${SMOKE_TENANT:-sonda-ne}
 fail=0
 check() { local name=$1; shift; if "$@" >/dev/null 2>&1; then echo "✓ $name"; else echo "✗ $name"; fail=1; fi; }
 
 if [[ ${1:-} == --local ]]; then
-  APP_DIR=${APP_DIR:-/opt/hanyago}
+  APP_DIR=${APP_DIR:-/opt/sonda}
   cd "$APP_DIR"
   VERSION=${2:-}
   # shellcheck disable=SC1091

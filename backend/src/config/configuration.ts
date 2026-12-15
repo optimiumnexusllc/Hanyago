@@ -4,7 +4,7 @@ export default () => ({
   publicUrl: process.env.PUBLIC_URL ?? 'http://localhost:3000',
   corsOrigins: (process.env.CORS_ORIGINS ?? '*').split(','),
   database: {
-    url: process.env.DATABASE_URL ?? 'postgres://hanyago:hanyago@localhost:5432/hanyago',
+    url: process.env.DATABASE_URL ?? 'postgres://sonda:sonda@localhost:5432/sonda',
     ssl: process.env.DATABASE_SSL === 'true',
   },
   redisUrl: process.env.REDIS_URL ?? 'redis://localhost:6379',
@@ -22,7 +22,7 @@ export default () => ({
   sms: {
     // en production, aucun fournisseur par défaut : les codes ne doivent pas finir dans les journaux
     provider: process.env.SMS_PROVIDER ?? (process.env.NODE_ENV === 'production' ? 'none' : 'console'), // console | orange | twilio | africastalking
-    sender: process.env.SMS_SENDER ?? 'HANYAGO',
+    sender: process.env.SMS_SENDER ?? 'SONDA',
     orange: {
       clientId: process.env.ORANGE_SMS_CLIENT_ID,
       clientSecret: process.env.ORANGE_SMS_CLIENT_SECRET,
@@ -123,7 +123,7 @@ export default () => ({
      * une autre marque doit connecter ses propres comptes, sinon elle encaisserait — ou ferait des
      * envois — sur le compte marchand de la plateforme. Liste de slugs séparés par des virgules.
      */
-    envTenants: (process.env.PAYMENTS_ENV_TENANTS ?? 'hanyago-ne').split(',').map((s) => s.trim()).filter(Boolean),
+    envTenants: (process.env.PAYMENTS_ENV_TENANTS ?? 'sonda-ne').split(',').map((s) => s.trim()).filter(Boolean),
     /** Permet de tester tout le parcours sans compte marchand */
     mockEnabled: process.env.PAYMENTS_MOCK === 'true',
   },

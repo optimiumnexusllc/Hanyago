@@ -9,8 +9,8 @@
  */
 const { io } = require('socket.io-client');
 const API = process.env.API_URL || 'http://localhost:3000';
-const TENANT = process.env.SMOKE_TENANT || 'hanyago-ne';
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@hanyago.local';
+const TENANT = process.env.SMOKE_TENANT || 'sonda-ne';
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@sonda.local';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'ChangezMoi2026!';
 const H = (t) => ({ 'X-Tenant': TENANT, ...(t && { Authorization: `Bearer ${t}` }) });
 async function call(method, p, body, token) {
@@ -68,8 +68,16 @@ const NAMES = {
   console.log(`Démonstration des services : ${tenant.name}`);
   // création accélérée des chauffeurs de démo (contrôles de permis et selfie remis à la fin)
   const features = tenant.features;
-  await call('PATCH', `/admin/tenants/${tenant.id}`, { features: { ...features, driverSelfie: false, licenseCheck: false } }, admin);
-  const restore = () => call('PATCH', `/admin/tenants/${tenant.id}`, { features }, admin);
+  // espèces activées le temps de la démo (désactivées par défaut au Niger) : colis payés à la livraison remis sans attendre
+  const providers = tenant.paymentProviders;
+  const withCash = providers.map((p) => (p.method === 'cash' ? { ...p, enabled: true } : p));
+  await call('PATCH', `/admin/tenants/${tenant.id}`, { features: { ...features, driverSelfie: false, licenseCheck: false, strictOnboarding: false } }, admin);
+  const setMethods = (methods) => call('PUT', `/admin/payment-settings/methods?tenantId=${tenant.id}`, { methods }, admin);
+  await setMethods(withCash);
+  const restore = async () => {
+    await call('PATCH', `/admin/tenants/${tenant.id}`, { features }, admin);
+    await setMethods(providers);
+  };
   process.on('exit', () => undefined);
 
   // ------------------------------------------------------------ chauffeurs

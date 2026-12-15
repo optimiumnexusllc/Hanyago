@@ -2,7 +2,7 @@
 
 ```
 mobile/
-├── packages/hanyago_core/   API, temps réel, thème de marque, traductions, carte, connexion OTP
+├── packages/sonda_core/   API, temps réel, thème de marque, traductions, carte, connexion OTP
 ├── apps/passenger/        App passager
 └── apps/driver/           App chauffeur
 ```
@@ -13,11 +13,11 @@ mobile/
 
 ```bash
 cd mobile/apps/passenger
-flutter create --org com.hanyago --project-name hanyago_passenger --platforms android,ios .
+flutter create --org ne.sonda --project-name sonda_passenger --platforms android,ios .
 flutter pub get
 
 cd ../driver
-flutter create --org com.hanyago --project-name hanyago_driver --platforms android,ios .
+flutter create --org ne.sonda --project-name sonda_driver --platforms android,ios .
 flutter pub get
 ```
 `flutter create .` conserve le dossier `lib/` existant.
@@ -27,7 +27,7 @@ flutter pub get
 - **Jetons de session** : stockés chiffrés (`flutter_secure_storage` : Keystore Android, Trousseau iOS). Au premier lancement d'une nouvelle version, les jetons des versions précédentes sont déplacés depuis le stockage simple puis effacés.
 - **Manifeste Android** (ajouté par `scripts/prepare-native.sh`) : pas de sauvegarde Android des données de l'app (`allowBackup="false"`) et aucun trafic HTTP en clair (`usesCleartextTraffic="false"`). Pour développer contre une API locale en http (`http://10.0.2.2:3000`), préparez le projet avec `ALLOW_CLEARTEXT=1`.
 - **Publication** : la construction signée refuse de partir sans clé de signature ni adresse d'API en `https://`.
-- **Tests** : `flutter test` dans `packages/hanyago_core` (montants, statuts, configuration de marque, jetons, bouton principal), lancé par la CI à chaque modification.
+- **Tests** : `flutter test` dans `packages/sonda_core` (montants, statuts, configuration de marque, jetons, bouton principal), lancé par la CI à chaque modification.
 
 ## 2. Permissions
 
@@ -63,7 +63,7 @@ Sans Firebase, les apps fonctionnent : tout passe par le temps réel tant que l'
 ## 3. Lancer
 
 ```bash
-flutter run --dart-define=TENANT_SLUG=hanyago-ne --dart-define=API_URL=http://10.0.2.2:3000
+flutter run --dart-define=TENANT_SLUG=sonda-ne --dart-define=API_URL=http://10.0.2.2:3000
 ```
 `10.0.2.2` désigne votre ordinateur depuis l'émulateur Android. Sur un vrai téléphone, utilisez l'IP locale de l'ordinateur. En développement, le code OTP est `123456`.
 
@@ -75,22 +75,22 @@ Quatre éléments doivent être fixés à la compilation : l'**identifiant de ma
 
 ```bash
 flutter build appbundle --release \
-  --dart-define=TENANT_SLUG=hanyago-ne \
-  --dart-define=API_URL=https://api.hanyago.ne
+  --dart-define=TENANT_SLUG=sonda-ne \
+  --dart-define=API_URL=https://api.sonda.ne
 ```
 
 Pour publier plusieurs marques depuis le même code, créez des *flavors* Android dans `android/app/build.gradle` :
 ```gradle
 flavorDimensions "brand"
 productFlavors {
-    hanyago     { dimension "brand"; applicationId "com.hanyago.passenger";   resValue "string", "app_name", "Hanyago" }
+    sonda     { dimension "brand"; applicationId "ne.sonda.passenger";   resValue "string", "app_name", "Sonda" }
     partenaire { dimension "brand"; applicationId "com.partenaire.go";     resValue "string", "app_name", "Partenaire Go" }
 }
 ```
 Ensuite :
 - remplacez `android:label` par `@string/app_name` dans le manifeste ;
 - placez les icônes de chaque marque dans `android/app/src/<flavor>/res/` ;
-- compilez avec `flutter build appbundle --flavor hanyago --dart-define=TENANT_SLUG=hanyago-ne ...`.
+- compilez avec `flutter build appbundle --flavor sonda --dart-define=TENANT_SLUG=sonda-ne ...`.
 
 ## 5. Avant publication
 
@@ -98,4 +98,4 @@ Ensuite :
 - [ ] Icônes et écran de démarrage de la marque (paquets `flutter_launcher_icons` et `flutter_native_splash`)
 - [ ] Recherche d'adresse : aujourd'hui, on choisit le point sur la carte. Pour une saisie texte, branchez un géocodeur (Google Places, Photon ou Nominatim auto-hébergé)
 - [ ] Tuiles de carte : les serveurs publics d'OpenStreetMap ne sont pas faits pour un usage commercial intensif. Passez à un fournisseur de tuiles (MapTiler, Stadia…) ou à vos propres tuiles
-- [ ] Relecture des traductions en bambara (`hanyago_core/lib/src/i18n.dart`)
+- [ ] Relecture des traductions en bambara (`sonda_core/lib/src/i18n.dart`)

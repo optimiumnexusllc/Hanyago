@@ -1,5 +1,5 @@
 /**
- * Données de démarrage : marque HANYAGO Niger (Niamey) + exemple de 2e marque
+ * Données de démarrage : marque SONDA Niger (Niamey) + exemple de 2e marque
  * (Côte d'Ivoire) pour illustrer le white label, et comptes du back-office.
  * Les tarifs sont des VALEURS DE DÉPART à calibrer sur le marché local.
  *
@@ -24,8 +24,8 @@ async function main() {
   }
 
   const niger = await upsertTenant({
-    slug: 'hanyago-ne',
-    name: 'Hanyago Niger',
+    slug: 'sonda-ne',
+    name: 'Sonda Niger',
     countryCode: 'NE',
     currency: 'XOF',
     currencyDecimals: 0,
@@ -38,12 +38,12 @@ async function main() {
     supportPhone: '+22700000000',
     supportWhatsapp: '+22700000000',
     branding: {
-      appName: 'Hanyago',
+      appName: 'Sonda',
       primaryColor: '#F07A12',
       secondaryColor: '#FFC247',
       accentColor: '#FFC53D',
       logoUrl: `${process.env.PUBLIC_URL ?? 'http://localhost:3000'}/icon-512.png`,
-      legalName: 'Hanyago SARL',
+      legalName: 'Sonda SARL',
     },
     // Niger, 100 % mobile : tous les portefeuilles agréés BCEAO. Airtel Money en direct, Moov Money et
     // Zamani Cash (ex-Orange Money) via iPayMoney, MyNita et Amanata via Moneroo, code marchand en secours.
@@ -166,7 +166,7 @@ async function main() {
   }
 
   const prod = process.env.NODE_ENV === 'production';
-  const email = process.env.SEED_SUPERADMIN_EMAIL ?? 'admin@hanyago.local';
+  const email = process.env.SEED_SUPERADMIN_EMAIL ?? 'admin@sonda.local';
   const password = process.env.SEED_SUPERADMIN_PASSWORD ?? (prod ? undefined : 'ChangezMoi2026!');
   if (!password) throw new Error('SEED_SUPERADMIN_PASSWORD requis en production');
   if (!(await users.findOneBy({ email }))) {

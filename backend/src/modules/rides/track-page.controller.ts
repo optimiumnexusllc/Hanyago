@@ -23,7 +23,7 @@ export class TrackPageController {
 const PAGE = `<!doctype html>
 <html lang="fr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Suivi de trajet · Hanyago</title>
+<title>Suivi de trajet · Sonda</title>
 <meta name="theme-color" content="#05070D">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:title" content="Suivez ce trajet en direct"><meta property="og:image" content="/og-image.png">
@@ -60,7 +60,7 @@ h1{font:700 21px/1.2 'Space Grotesk',Inter,sans-serif;margin:0 0 4px;letter-spac
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
 <div id="map"></div>
-<div class="top"><img src="/hanyago-mark.svg" alt=""><img src="/hanyago-wordmark.svg" alt="Hanyago" style="height:22px"><span class="live" id="live">En direct</span></div>
+<div class="top"><img src="/sonda-mark.svg" alt=""><img src="/sonda-wordmark.svg" alt="Sonda" style="height:22px"><span class="live" id="live">En direct</span></div>
 <div class="sheet" id="sheet"><h1>Chargement du trajet…</h1><div class="steps"><i class="now"></i><i></i><i></i><i></i></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>

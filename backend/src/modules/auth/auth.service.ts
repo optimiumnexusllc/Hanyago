@@ -201,7 +201,7 @@ export class AuthService implements OnModuleInit {
     if (user.totpEnabled) throw new BadRequestException('Double authentification déjà active');
     const secret = newTotpSecret();
     await this.users.update({ id: userId }, { totpSecret: sealText(secret) });
-    return { secret, otpauthUri: otpauthUri(secret, user.email ?? user.id, 'Hanyago') };
+    return { secret, otpauthUri: otpauthUri(secret, user.email ?? user.id, 'Sonda') };
   }
 
   async totpEnable(userId: string, code: string) {

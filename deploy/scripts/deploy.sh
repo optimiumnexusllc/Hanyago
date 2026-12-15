@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Déploie une version de Hanyago sur ce serveur, avec retour arrière automatique.
+# Déploie une version de Sonda sur ce serveur, avec retour arrière automatique.
 #   scripts/deploy.sh <version>          ex. scripts/deploy.sh sha-1a2b3c4  ou  v1.4.0
 # Étapes : verrou → téléchargement des images → sauvegarde de la base → bascule →
 #          attente de l'état « sain » → vérification de la version → contrôles.
 # En cas d'échec après la bascule : retour à la version précédente, code de sortie 1.
 set -Eeuo pipefail
 
-APP_DIR=${APP_DIR:-/opt/hanyago}
+APP_DIR=${APP_DIR:-/opt/sonda}
 HEALTH_TIMEOUT=${HEALTH_TIMEOUT:-180}
 KEEP_PREDEPLOY_DUMPS=${KEEP_PREDEPLOY_DUMPS:-10}
 VERSION=${1:?usage : deploy.sh <version>}
@@ -15,9 +15,9 @@ VERSION=${1:?usage : deploy.sh <version>}
 cd "$APP_DIR"
 log() { printf '%s  %s\n' "$(date -u +%FT%TZ)" "$*" | tee -a "$APP_DIR/deploy.log"; }
 compose() { docker compose --env-file .env "$@"; }
-current_version() { sed -n 's/^HANYAGO_VERSION=//p' .env; }
+current_version() { sed -n 's/^SONDA_VERSION=//p' .env; }
 set_version() {
-  if grep -q '^HANYAGO_VERSION=' .env; then sed -i "s/^HANYAGO_VERSION=.*/HANYAGO_VERSION=$1/" .env; else echo "HANYAGO_VERSION=$1" >> .env; fi
+  if grep -q '^SONDA_VERSION=' .env; then sed -i "s/^SONDA_VERSION=.*/SONDA_VERSION=$1/" .env; else echo "SONDA_VERSION=$1" >> .env; fi
 }
 
 # un seul déploiement à la fois
@@ -32,15 +32,15 @@ PREVIOUS=$(current_version)
 REQUESTED=$VERSION
 
 # 1. images d'abord : si le téléchargement échoue, rien n'a changé
-HANYAGO_VERSION=$VERSION compose pull --quiet api admin
+SONDA_VERSION=$VERSION compose pull --quiet api admin
 compose pull --quiet postgres redis caddy backup || true
 
 # une étiquette mobile (main, latest, 1.4) est résolue en version exacte (sha-… ou vX.Y.Z) lue dans
 # l'image : c'est elle qui est enregistrée, vérifiée et utilisée pour un éventuel retour arrière
 PREFIX=$(sed -n 's/^IMAGE_PREFIX=//p' .env)
-RESOLVED=$(docker image inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$PREFIX/hanyago-api:$VERSION" 2>/dev/null | sed -n 's/^APP_VERSION=//p')
+RESOLVED=$(docker image inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$PREFIX/sonda-api:$VERSION" 2>/dev/null | sed -n 's/^APP_VERSION=//p')
 if [[ -n $RESOLVED && $RESOLVED != "$VERSION" && $RESOLVED =~ ^[A-Za-z0-9._-]+$ ]]; then
-  for c in api admin; do docker tag "$PREFIX/hanyago-$c:$VERSION" "$PREFIX/hanyago-$c:$RESOLVED"; done
+  for c in api admin; do docker tag "$PREFIX/sonda-$c:$VERSION" "$PREFIX/sonda-$c:$RESOLVED"; done
   VERSION=$RESOLVED
 fi
 log "Déploiement $VERSION${REQUESTED:+ (demandé : $REQUESTED)} — précédente : ${PREVIOUS:-aucune}"
@@ -48,8 +48,8 @@ log "Déploiement $VERSION${REQUESTED:+ (demandé : $REQUESTED)} — précédent
 # 2. base de données démarrée et sauvegardée AVANT les migrations de la nouvelle version
 compose up -d --wait postgres redis
 mkdir -p backups/predeploy
-DUMP="backups/predeploy/hanyago-$(date -u +%Y%m%dT%H%M%SZ)-avant-$VERSION.dump"
-compose exec -T postgres pg_dump -U hanyago -d hanyago -Fc > "$DUMP"
+DUMP="backups/predeploy/sonda-$(date -u +%Y%m%dT%H%M%SZ)-avant-$VERSION.dump"
+compose exec -T postgres pg_dump -U sonda -d sonda -Fc > "$DUMP"
 [[ -s $DUMP ]] || { log "Sauvegarde vide : arrêt"; rm -f "$DUMP"; exit 5; }
 log "Sauvegarde : $DUMP ($(du -h "$DUMP" | cut -f1))"
 # rotation des sauvegardes de déploiement

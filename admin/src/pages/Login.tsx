@@ -64,8 +64,8 @@ export default function Login() {
         ) : (
         <form className="card" onSubmit={submit} style={{ display: 'grid', gap: 16, animation: 'pop .6s var(--ease) both' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <img src="/hanyago-mark.svg" alt="" style={{ width: 46, filter: 'drop-shadow(0 6px 20px rgba(255,138,31,.45))' }} />
-            <img src="/hanyago-wordmark.svg" alt="Hanyago" style={{ height: 34 }} />
+            <img src="/sonda-mark.svg" alt="" style={{ width: 46, filter: 'drop-shadow(0 6px 20px rgba(255,138,31,.45))' }} />
+            <img src="/sonda-wordmark.svg" alt="Sonda" style={{ height: 34 }} />
           </div>
           <div>
             <h1 style={{ fontSize: 24 }}>Pilotez votre <span>mobilité</span></h1>

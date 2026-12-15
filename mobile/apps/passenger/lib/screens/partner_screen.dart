@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:hanyago_core/hanyago_core.dart';
+import 'package:sonda_core/sonda_core.dart';
 
 /// « Devenir partenaire » : point relais, vendeur, parc, ligne, scolaire, transporteur, commerçant.
 /// La candidature est examinée par l'équipe ; la décision arrive par notification et SMS.
