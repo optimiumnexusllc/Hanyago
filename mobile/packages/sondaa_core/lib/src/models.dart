@@ -20,7 +20,7 @@ class Branding {
   final String? driverAppUrl;
   Branding({required this.appName, required this.primary, required this.secondary, this.logoUrl, this.termsUrl, this.privacyUrl, this.driverAppUrl});
   factory Branding.fromJson(Map<String, dynamic> j) => Branding(
-        appName: j['appName'] ?? 'Sonda',
+        appName: j['appName'] ?? 'Sondaa',
         primary: _hex(j['primaryColor'], const Color(0xFF0E7C66)),
         secondary: _hex(j['secondaryColor'], const Color(0xFFF5B700)),
         logoUrl: j['logoUrl'],

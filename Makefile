@@ -1,4 +1,4 @@
-# Raccourcis Sonda. « make » ou « make aide » pour la liste.
+# Raccourcis Sondaa. « make » ou « make aide » pour la liste.
 SHELL := /bin/bash
 .DEFAULT_GOAL := aide
 SERVER ?= deploy@$(shell sed -n 's/^SSH_HOST=//p' .deploy 2>/dev/null)
@@ -16,7 +16,7 @@ api: ## Lance l'API en développement (Postgres et Redis locaux requis)
 admin: ## Lance le back-office en développement
 	cd admin && npm run dev
 
-tests: ## Lance les tests unitaires et les 578 vérifications de bout en bout
+tests: ## Lance les tests unitaires et les 579 vérifications de bout en bout
 	cd backend && npm run build && npm run test:e2e
 
 verifier: ## Contrôles rapides : types, shellcheck, workflows, compose de production
@@ -29,23 +29,23 @@ verifier: ## Contrôles rapides : types, shellcheck, workflows, compose de produ
 	  && docker compose -f docker-compose.prod.yml --env-file /tmp/prod.env config -q; rm -rf backend.env secrets
 
 images: ## Construit les images Docker en local (version = commit courant)
-	docker build -t sonda-api:local --build-arg APP_VERSION=local backend
-	docker build -t sonda-admin:local --build-arg APP_VERSION=local admin
+	docker build -t sondaa-api:local --build-arg APP_VERSION=local backend
+	docker build -t sondaa-admin:local --build-arg APP_VERSION=local admin
 
 release: ## Crée et pousse un tag de version : make release VERSION=v1.2.0 (déclenche la production)
 	@[[ "$(VERSION)" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$$ ]] || { echo "Usage : make release VERSION=v1.2.0"; exit 1; }
-	git tag -a $(VERSION) -m "Sonda $(VERSION)" && git push origin $(VERSION)
+	git tag -a $(VERSION) -m "Sondaa $(VERSION)" && git push origin $(VERSION)
 
 deployer-staging: ## Déploie le commit courant de main en préproduction (via GitHub)
 	gh workflow run deploy.yml -f environment=staging
 
 retour-arriere: ## Production : revient à la version précédente (SERVER=deploy@ip)
-	ssh $(SERVER) /opt/sonda/scripts/rollback.sh
+	ssh $(SERVER) /opt/sondaa/scripts/rollback.sh
 
 mise-en-service: ## Production : bilan de mise en service (points bloquants et conseillés)
-	ssh $(SERVER) 'sudo -u deploy /opt/sonda/scripts/mise-en-service.sh'
+	ssh $(SERVER) 'sudo -u deploy /opt/sondaa/scripts/mise-en-service.sh'
 
 journal: ## Production : dernières lignes du journal de déploiement et de l'API
-	ssh $(SERVER) 'tail -n 40 /opt/sonda/deploy.log; cd /opt/sonda && docker compose logs --tail 60 api'
+	ssh $(SERVER) 'tail -n 40 /opt/sondaa/deploy.log; cd /opt/sondaa && docker compose logs --tail 60 api'
 
 .PHONY: aide installer api admin tests verifier images release deployer-staging retour-arriere journal mise-en-service

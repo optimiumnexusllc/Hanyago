@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sonda_core/sonda_core.dart';
+import 'package:sondaa_core/sondaa_core.dart';
 
 final branding = Branding.fromJson({'appName': 'Démo', 'primaryColor': '#0E7C66', 'secondaryColor': '#F5B700'});
 

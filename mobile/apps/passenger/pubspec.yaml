@@ -1,4 +1,4 @@
-name: sonda_passenger
+name: sondaa_passenger
 description: Application passager (white label)
 version: 1.0.0+1
 publish_to: none
@@ -7,8 +7,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  sonda_core:
-    path: ../../packages/sonda_core
+  sondaa_core:
+    path: ../../packages/sondaa_core
   flutter_map: ^8.4.0
   latlong2: ^0.10.1
   geolocator: ^14.2.0

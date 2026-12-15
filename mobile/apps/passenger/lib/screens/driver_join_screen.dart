@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sonda_core/sonda_core.dart';
+import 'package:sondaa_core/sondaa_core.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// « Travaillez comme chauffeur » : ce qu'il faut, puis l'app chauffeur (ouverte si elle est

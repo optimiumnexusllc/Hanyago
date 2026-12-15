@@ -99,7 +99,7 @@ function resultPage(ok: boolean) {
 @keyframes pop{from{opacity:0;transform:translateY(20px) scale(.96)}}svg{width:84px;height:84px}
 path{stroke-dasharray:60;stroke-dashoffset:60;animation:d .8s .3s forwards}@keyframes d{to{stroke-dashoffset:0}}
 circle{animation:p 2s infinite}@keyframes p{50%{opacity:.4}}h1{font-size:22px;margin:14px 0 6px}p{color:#8b97ad;margin:0}</style></head>
-<body><div class="c"><img src="/sonda-wordmark.svg" alt="Sonda" style="height:28px"><br><br>
+<body><div class="c"><img src="/sondaa-wordmark.svg" alt="Sondaa" style="height:28px"><br><br>
 <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="none" stroke="${color}" stroke-opacity=".3" stroke-width="4"/>${icon}</svg>
 <h1>${ok ? 'Paiement reçu' : 'Paiement en cours de vérification'}</h1><p>Vous pouvez revenir à l’application.</p></div></body></html>`;
 }

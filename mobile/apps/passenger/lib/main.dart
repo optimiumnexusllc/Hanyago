@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sonda_core/sonda_core.dart';
+import 'package:sondaa_core/sondaa_core.dart';
 import 'screens/home_screen.dart';
 
 Future<void> main() async {

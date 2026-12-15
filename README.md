@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/images/banniere.png" alt="Sonda : la route, simplement. Partout au Niger." width="100%"/>
+  <img src="docs/images/banniere.png" alt="Sondaa : la route, simplement. Partout au Niger." width="100%"/>
 </p>
 
-<h1 align="center">Sonda</h1>
+<h1 align="center">Sondaa</h1>
 
 <p align="center"><b>La route, simplement. Partout au Niger.</b><br/>
 Courses, colis, déménagement, cars, fret, commerce WhatsApp et commande sans Internet, payés par mobile money.<br/>
@@ -14,10 +14,10 @@ Une API, un back-office, une app client et une app chauffeur, en marque blanche 
   <img alt="Flutter" src="https://img.shields.io/badge/Apps-Flutter-02569B?logo=flutter&logoColor=white"/>
   <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white"/>
   <img alt="Redis" src="https://img.shields.io/badge/Redis-temps%20r%C3%A9el-DC382D?logo=redis&logoColor=white"/>
-  <a href="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/ci.yml/badge.svg?event=pull_request"/></a>
-  <a href="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/deploy.yml"><img alt="Déploiement" src="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/deploy.yml/badge.svg"/></a>
-  <a href="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/android.yml"><img alt="Android" src="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/android.yml/badge.svg"/></a>
-  <img alt="Tests" src="https://img.shields.io/badge/tests%20e2e-578%20r%C3%A9ussis-2EA44F"/>
+  <a href="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/ci.yml/badge.svg?event=pull_request"/></a>
+  <a href="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/deploy.yml"><img alt="Déploiement" src="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/deploy.yml/badge.svg"/></a>
+  <a href="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/android.yml"><img alt="Android" src="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/android.yml/badge.svg"/></a>
+  <img alt="Tests" src="https://img.shields.io/badge/tests%20e2e-579%20r%C3%A9ussis-2EA44F"/>
   <img alt="Installation" src="https://img.shields.io/badge/installation-1%20commande-FF8A1F"/>
   <img alt="Pays" src="https://img.shields.io/badge/lancement-Niger-F59E0B"/>
 </p>
@@ -38,9 +38,9 @@ Une API, un back-office, une app client et une app chauffeur, en marque blanche 
 
 ---
 
-## Pourquoi Sonda
+## Pourquoi Sondaa
 
-À Niamey, la plupart des gens paient par mobile money, beaucoup de téléphones n'ont pas Internet, les boutiques vendent sur WhatsApp et la moto transporte des colis, pas des passagers. Sonda part de ces réalités :
+À Niamey, la plupart des gens paient par mobile money, beaucoup de téléphones n'ont pas Internet, les boutiques vendent sur WhatsApp et la moto transporte des colis, pas des passagers. Sondaa part de ces réalités :
 
 - **on commande comme on peut** : app, lien WhatsApp, USSD ou SMS, en français, haoussa ou zarma ;
 - **on paie comme on paie déjà** : les huit portefeuilles mobiles du Niger, sans espèces par défaut, et le destinataire d'un colis paie lui-même avant la remise ;
@@ -161,6 +161,10 @@ Le fond de carte n'apparaît pas dans la capture du suivi (prise sans accès aux
 <td><img src="docs/images/admin-services-recompenses.png" alt="Récompenses"/><br/><sub><b>Récompenses</b> : crédit et internet envoyés automatiquement ; ici, la seule demande refusée par le fournisseur.</sub></td>
 </tr>
 <tr>
+<td><img src="docs/images/admin-prospects.png" alt="Prospects partenaires"/><br/><sub><b>Prospects partenaires</b> : parcs, gares, boutiques et vendeurs de véhicules à démarcher, étape par étape, invitation SMS vers « Devenir partenaire ».</sub></td>
+<td><img src="docs/images/admin-location-vente-offres.png" alt="Offres de location-vente"/><br/><sub><b>Offres de location-vente</b> : demandes des chauffeurs et contrat créé aux montants qu'ils ont vus.</sub></td>
+</tr>
+<tr>
 <td><img src="docs/images/admin-chauffeurs.png" alt="Chauffeurs"/><br/><sub><b>Chauffeurs</b> : dossiers, validation, véhicules, notes, portefeuille.</sub></td>
 <td><img src="docs/images/admin-confiance-conformite.png" alt="Confiance et conformité"/><br/><sub><b>Confiance &amp; conformité</b> : permis vérifiés, selfies, contestations, export pour les autorités (HAPDP).</sub></td>
 </tr>
@@ -180,9 +184,9 @@ Le fond de carte n'apparaît pas dans la capture du suivi (prise sans accès aux
 
 ### 🎨 Identité visuelle
 
-<p align="center"><img src="docs/images/identite-visuelle.png" alt="Identité visuelle de Sonda" width="100%"/></p>
+<p align="center"><img src="docs/images/identite-visuelle.png" alt="Identité visuelle de Sondaa" width="100%"/></p>
 
-**Sonda**, c'est « maintenant » en zarma. Le symbole est un **S tracé comme une route qui serpente** jusqu'au soleil du Sahel ; le « a » final du logotype, en vert, marque la destination. Logos vectoriels, icônes des stores, favicons et image de partage dans [`brand/`](brand/) ; le nom et ses vérifications dans [NOM-ET-NUMEROLOGIE.md](NOM-ET-NUMEROLOGIE.md).
+**Sondaa** vient de *sõnda*, « maintenant » en zarma, avec le *a* final allongé comme à l'oral pour insister. Le symbole est un **S tracé comme une route qui serpente** jusqu'au soleil du Sahel ; le second « a » du logotype, en vert, marque la destination. Logos vectoriels, icônes des stores, favicons et image de partage dans [`brand/`](brand/) ; le nom et ses vérifications dans [NOM-ET-NUMEROLOGIE.md](NOM-ET-NUMEROLOGIE.md).
 
 ## 🧩 Fonctionnalités
 
@@ -227,7 +231,7 @@ Charte **claire** : fonds blancs et gris très clairs, texte foncé, couleurs de
 
 ### Inscriptions, partenaires et webhooks
 
-Les parcours complets (chauffeur, livreur, camionneur, partenaires, clients, console) sont décrits pas à pas dans le document « Workflows TaaGo et Sonda ».
+Les parcours complets (chauffeur, livreur, camionneur, partenaires, clients, console) sont décrits pas à pas dans le document « Workflows TaaGo et Sondaa ».
 
 - **Dossier du chauffeur, du livreur ou du camionneur** : l'app affiche « Mon dossier », une liste de contrôle (`GET /driver/me/checklist`) qui dit ce qui manque et qui doit agir. La console montre l'avancement dans la file de validation. Avec `strictOnboarding` (actif par défaut), la validation est refusée tant qu'une pièce manque. Refus et suspension exigent un motif, envoyé par notification et SMS, comme toute pièce refusée.
 - **Permis** : une classe lourde ajoutée après la validation est contrôlée contre la catégorie du permis ; un permis refusé met le chauffeur hors ligne ; un permis expiré ne peut pas être déclaré vérifié.
@@ -243,7 +247,7 @@ Les parcours complets (chauffeur, livreur, camionneur, partenaires, clients, con
 
 Le client paie dans l'application, sur la page de suivi ou depuis un lien WhatsApp avec le moyen qu'il utilise déjà. Tout se règle dans **Back-office > Moyens de paiement**, marque par marque, sans toucher au serveur.
 
-**Au Niger (Sonda)**
+**Au Niger (Sondaa)**
 
 | Moyen | En direct chez l'opérateur | Par un agrégateur | Sans API |
 |---|---|---|---|
@@ -280,9 +284,9 @@ C'est le premier besoin des boutiques en ligne et des vendeurs sur WhatsApp et F
 **Au Niger, le destinataire paie lui-même par mobile money** (les espèces sont désactivées) :
 
 ```
-Boutique ── commande le colis + « 25 000 à encaisser » ──▶ Sonda ── SMS au destinataire : lien de paiement signé
+Boutique ── commande le colis + « 25 000 à encaisser » ──▶ Sondaa ── SMS au destinataire : lien de paiement signé
 Destinataire ── ouvre le lien (page légère, 3G), choisit MyNita, Airtel, Amanata… ──▶ valide sur son téléphone
-Sonda ── paiement confirmé ──▶ argent en séquestre ; livreur prévenu « colis payé »
+Sondaa ── paiement confirmé ──▶ argent en séquestre ; livreur prévenu « colis payé »
 Livreur ── saisit le code du destinataire ──▶ remise (refusée tant que le colis n'est pas payé) ; solde commerçant +24 750 (frais 1 %, min. 100)
 ```
 
@@ -296,7 +300,7 @@ Livreur ── saisit le code du destinataire ──▶ remise (refusée tant qu
 Pour une marque qui accepte les espèces (TaaGo au Mali, par exemple), le livreur peut aussi encaisser en main propre :
 
 ```
-Boutique ── commande le colis + « 25 000 à encaisser » ──▶ Sonda ── SMS au destinataire (montant + code)
+Boutique ── commande le colis + « 25 000 à encaisser » ──▶ Sondaa ── SMS au destinataire (montant + code)
 Livreur ── encaisse 25 000 en espèces, saisit le code ──▶ portefeuille livreur −25 000 (argent détenu pour la boutique)
 Boutique ── solde commerçant +24 750 (frais 1 %, min. 100) ──▶ demande de reversement Airtel Money / Moov Money / Zamani Cash
 Envoi ── automatique vers le mobile money du commerçant (l'équipe ne traite que les exceptions)
@@ -314,7 +318,7 @@ Envoi ── automatique vers le mobile money du commerçant (l'équipe ne trait
 
 ### Services de proximité
 
-Les grandes plateformes s'arrêtent au smartphone et à la ville. Sonda va là où elles ne vont pas : les téléphones sans Internet, le commerce sur WhatsApp, les cars et les taxis collectifs, les camions sur les corridors, la vie de famille, et les chauffeurs eux-mêmes.
+Les grandes plateformes s'arrêtent au smartphone et à la ville. Sondaa va là où elles ne vont pas : les téléphones sans Internet, le commerce sur WhatsApp, les cars et les taxis collectifs, les camions sur les corridors, la vie de famille, et les chauffeurs eux-mêmes.
 
 #### Pour tous, même sans smartphone
 
@@ -368,7 +372,7 @@ Les grandes plateformes s'arrêtent au smartphone et à la ville. Sonda va là o
 | **Partage des bénéfices** | Aperçu calculé par score (courses × qualité), puis distribution définitive sur les portefeuilles |
 | **Récompenses clients** | Des points pour chaque course, échangés contre du crédit téléphonique ou de l'internet. En cas de refus, les points sont restitués |
 
-#### Au Niger (Sonda)
+#### Au Niger (Sondaa)
 
 - **Lignes** : Niamey–Zinder, Niamey–Maradi, Niamey–Tahoua, Niamey–Dosso, et les taxis collectifs Grand marché–Aéroport et Harobanda–Petit marché.
 - **Corridors** : Cotonou–Niamey (Malanville / Gaya), Lomé–Niamey (Cinkassé, Kantchari), Niamey–Agadez et Niamey–Zinder, avec leurs zones sans réseau connues (Tahoua–Agadez, Kantchari–Niamey…), où le suivi différé prend le relais.
@@ -453,10 +457,10 @@ flowchart LR
 ```
 
 ```
-sonda/
+sondaa/
 ├── backend/   API NestJS + PostgreSQL + Redis + temps réel Socket.IO
 ├── admin/     Back-office React (tableau de bord, carte en direct, chauffeurs, tarifs, marques…)
-├── mobile/    Apps Flutter : packages/sonda_core (partagé), apps/passenger, apps/driver
+├── mobile/    Apps Flutter : packages/sondaa_core (partagé), apps/passenger, apps/driver
 ├── brand/     Logos, icônes, favicons, images de partage
 ├── docs/      Captures d'écran (régénérées sur les données de démonstration)
 ├── deploy/    Production : install.sh (tout-en-un), compose, Caddy, scripts (déploiement, retour arrière, sauvegardes)
@@ -473,7 +477,7 @@ Prérequis : Node 22, PostgreSQL 16, Redis 7, Flutter 3.22 ou plus.
 cd backend
 cp .env.example .env       # pour le local : NODE_ENV=development, OTP_DEV_FIXED_CODE=123456, PAYMENTS_MOCK=true, SMS_PROVIDER=console, ROUTING_PROVIDER=haversine
 npm install && npm run build
-npm run seed               # crée le schéma, la marque Sonda Niger (Niamey) et le superadmin
+npm run seed               # crée le schéma, la marque Sondaa Niger (Niamey) et le superadmin
 npm start                  # API sur :3000, documentation interactive sur /docs
 
 # 2. Test du parcours complet (dans un autre terminal)
@@ -485,7 +489,7 @@ cd ../admin && npm install && npm run dev    # http://localhost:5173
 # 4. Apps mobiles : voir mobile/README.md
 ```
 
-Compte de développement : `admin@sonda.local` / `ChangezMoi2026!` (à remplacer via `SEED_SUPERADMIN_*`).
+Compte de développement : `admin@sondaa.local` / `ChangezMoi2026!` (à remplacer via `SEED_SUPERADMIN_*`).
 
 ### Données de démonstration
 
@@ -495,19 +499,19 @@ Compte de développement : `admin@sonda.local` / `ChangezMoi2026!` (à remplacer
 
 ## 🏷️ Ajouter une marque ou un pays (white label)
 
-1. **Back-office → Marques → + Nouvelle marque** : identifiant (ex. `sonda-sn`), pays, devise, indicatif, couleurs.
+1. **Back-office → Marques → + Nouvelle marque** : identifiant (ex. `sondaa-sn`), pays, devise, indicatif, couleurs.
 2. Ajoutez **villes et tarifs**, puis activez les **moyens de paiement** du pays (ex. Sénégal : Wave, Orange Money).
-3. Compilez les apps avec `--dart-define=TENANT_SLUG=sonda-sn` et le nom et l'icône de la marque (voir `mobile/README.md`).
+3. Compilez les apps avec `--dart-define=TENANT_SLUG=sondaa-sn` et le nom et l'icône de la marque (voir `mobile/README.md`).
 4. Créez un compte **admin** pour l'équipe locale : elle ne verra que sa marque.
 
 ## 🌐 Mise en production
 
 ### ⚡ Installation tout-en-un
 
-Un serveur Ubuntu neuf → Sonda en ligne, en **une commande** (sécurisation du serveur, HTTPS, base de données, sauvegardes, données initiales, super-administrateur, préparation du déploiement continu) :
+Un serveur Ubuntu neuf → Sondaa en ligne, en **une commande** (sécurisation du serveur, HTTPS, base de données, sauvegardes, données initiales, super-administrateur, préparation du déploiement continu) :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/optimiumnexusllc/Hanyago/main/deploy/install.sh -o install.sh
+curl -fsSL https://raw.githubusercontent.com/optimiumnexusllc/Sondaa/main/deploy/install.sh -o install.sh
 sudo bash install.sh
 ```
 
@@ -546,7 +550,7 @@ L'installateur génère le secret de la passerelle USSD/SMS et termine par un **
 
 Il donne aussi les adresses à déclarer chez l'opérateur USSD, et sépare les points **bloquants** des points **conseillés**. Pendant une mise à jour, Caddy retient les requêtes jusqu'à 30 secondes au lieu de renvoyer une erreur.
 
-Un serveur installé sous l'ancien nom (HanyaGo) se bascule une fois : voir [DEPLOIEMENT.md](DEPLOIEMENT.md#passage-de-hanyago-à-sonda-serveur-déjà-installé).
+Un serveur installé sous un ancien nom (HanyaGo ou Sonda) se bascule une fois : voir [DEPLOIEMENT.md](DEPLOIEMENT.md#passage-de-hanyago-ou-sonda-à-sondaa-serveur-déjà-installé).
 
 ## ✅ Avant le lancement au Niger : ce qui dépend de vous
 
@@ -578,7 +582,7 @@ La plupart relèvent d'un expert dont l'appel à candidatures et le cahier des c
 
 ## 🧪 Tests
 
-`npm run test:e2e` lance **40 tests unitaires** puis **16 suites de bout en bout** sur une vraie base PostgreSQL et un vrai Redis, l'API redémarrée entre chaque suite : **578 vérifications réussies** au 15 décembre 2026. La CI les rejoue à chaque modification, avec l'analyse et les tests des apps Flutter.
+`npm run test:e2e` lance **40 tests unitaires** puis **16 suites de bout en bout** sur une vraie base PostgreSQL et un vrai Redis, l'API redémarrée entre chaque suite : **579 vérifications réussies** au 15 décembre 2026. La CI les rejoue à chaque modification, avec l'analyse et les tests des apps Flutter.
 
 | Suite | Vérif. | Ce qu'elle prouve |
 |---|---:|---|
@@ -597,13 +601,13 @@ La plupart relèvent d'un expert dont l'appel à candidatures et le cahier des c
 | `e2e-workflows.js` | 43 | Dossier chauffeur et refus motivés, candidatures partenaires, portail des parcs, webhooks sortants |
 | `e2e-partner-tools.js` | 70 | Code d'invitation des parcs (essais et changements limités), prospects (import, invitation, STOP définitif, rattachement), brouillons créés à la validation, offres de véhicules et contrats aux montants vus par le chauffeur |
 | `e2e-rides.js` | 32 | Voitures autour du client, chauffeur prioritaire, attente au départ, annulation équitable, commandes en chaîne, même compte client et chauffeur |
-| `e2e-niger.js` | 51 | Réglages réels du Niger : pas de moto-taxi ni de moto vers Dosso, aucune espèce, USSD et SMS avec choix du mobile money, colis payé par le destinataire, séquestre, ancien identifiant `hanyago-ne` toujours accepté |
+| `e2e-niger.js` | 52 | Réglages réels du Niger : pas de moto-taxi ni de moto vers Dosso, aucune espèce, USSD et SMS avec choix du mobile money, colis payé par le destinataire, séquestre, anciens identifiants `hanyago-ne` et `sonda-ne` toujours acceptés |
 
 Les tests unitaires couvrent le classement des chauffeurs, la fiabilité du client, les signatures de webhook, les montants, les envois ambigus, les domaines autorisés, le masquage du journal, le code de connexion WhatsApp, les adresses des webhooks sortants, les codes devinés en parallèle et le dossier chauffeur. Pour accélérer le test d'arrêt anormal, lancez l'API avec `LONG_STOP_MINUTES=0.05`.
 
 ## 🗂️ Historique
 
-Toutes les versions, de la première course aux audits de sécurité et au passage à Sonda : **[CHANGELOG.md](CHANGELOG.md)**.
+Toutes les versions, de la première course aux audits de sécurité et au passage à Sondaa : **[CHANGELOG.md](CHANGELOG.md)**.
 
 ## 🤝 Skills et experts
 
@@ -611,7 +615,7 @@ Le dossier [`.claude/skills/`](.claude/skills) contient huit guides de travail. 
 
 | Skill | Domaine |
 |---|---|
-| `conventions-plateforme` | organisation, publication, portage entre TaaGo et Sonda |
+| `conventions-plateforme` | organisation, publication, portage entre TaaGo et Sondaa |
 | `paiements-mobile-money` | fournisseurs, webhooks, envois d'argent |
 | `cloisonnement-multimarque` | marques, rôles, endpoints du back-office |
 | `integrite-argent` | soldes, cagnottes, avances, concurrence |
@@ -624,9 +628,9 @@ Les vérifications qui demandent une personne qualifiée (test d'intrusion, juri
 
 ## 🛣️ Le nom et la marque sœur
 
-- **Sonda** (anciennement HanyaGo) : *sõnda* veut dire « maintenant, à l'instant » en zarma, et *sõnda-sõnda* « tout de suite ». Un nom court, qui se dit sans peine en français, en haoussa et en zarma ; SONDA = 17/8 en numérologie pythagoricienne, comme TaaGo. Détails et vérifications à faire : [NOM-ET-NUMEROLOGIE.md](NOM-ET-NUMEROLOGIE.md).
+- **Sondaa** (anciennement HanyaGo, puis Sonda) : *sõnda* veut dire « maintenant, à l'instant » en zarma, et *sõnda-sõnda* « tout de suite » ; le *a* doublé allonge la voyelle comme à l'oral et rend le nom plus distinctif. Un nom court, qui se dit sans peine en français, en haoussa et en zarma ; SONDAA = 18/9 en numérologie pythagoricienne (Sonda valait 17/8, comme TaaGo). Détails et vérifications à faire : [NOM-ET-NUMEROLOGIE.md](NOM-ET-NUMEROLOGIE.md).
 - **Marque sœur** : [TaaGo](https://github.com/optimiumnexusllc/TaaGo), la même plateforme au Mali. Toute correction se porte de l'une à l'autre.
 
 ---
 
-<p align="center"><sub>Code original · Sonda · Afrique de l'Ouest · OPTIMIUM NEXUS LLC</sub></p>
+<p align="center"><sub>Code original · Sondaa · Afrique de l'Ouest · OPTIMIUM NEXUS LLC</sub></p>

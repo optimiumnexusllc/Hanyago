@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sonda_core/sonda_core.dart';
+import 'package:sondaa_core/sondaa_core.dart';
 
 /// Une tuile de service de l'accueil : Course, Livraison, Déménagement, Fret, Services…
 class ServiceTileData {

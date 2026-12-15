@@ -21,7 +21,7 @@ async function main() {
   if (process.env.NODE_ENV === 'production') throw new Error('Interdit en production');
   const ds = await dataSource.initialize();
   const redis = new Redis(process.env.REDIS_URL ?? 'redis://localhost:6379');
-  const tenant = await ds.getRepository(Tenant).findOneByOrFail({ slug: 'sonda-ne' });
+  const tenant = await ds.getRepository(Tenant).findOneByOrFail({ slug: 'sondaa-ne' });
   const users = ds.getRepository(User);
   const drivers = ds.getRepository(Driver);
   const rides = ds.getRepository(Ride);

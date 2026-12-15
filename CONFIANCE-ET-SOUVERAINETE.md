@@ -1,6 +1,6 @@
 # Confiance, conformité et souveraineté (version 7)
 
-Ce document explique comment activer et exploiter les fonctions de confiance de Sonda, et ce qu'elles garantissent **réellement**.
+Ce document explique comment activer et exploiter les fonctions de confiance de Sondaa, et ce qu'elles garantissent **réellement**.
 
 ---
 

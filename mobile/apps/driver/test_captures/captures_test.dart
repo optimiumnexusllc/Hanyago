@@ -2,20 +2,20 @@
 //   flutter test --update-goldens test_captures
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sonda_core/sonda_core.dart';
-import 'package:sonda_driver/screens/more_screen.dart';
-import 'package:sonda_driver/widgets/dashboard.dart';
+import 'package:sondaa_core/sondaa_core.dart';
+import 'package:sondaa_driver/screens/more_screen.dart';
+import 'package:sondaa_driver/widgets/dashboard.dart';
 import 'fonts.dart';
 
-final _brand = Branding.fromJson({'appName': 'Sonda', 'primaryColor': '#F07A12', 'secondaryColor': '#FFC247'});
+final _brand = Branding.fromJson({'appName': 'Sondaa', 'primaryColor': '#F07A12', 'secondaryColor': '#FFC247'});
 
 // configuration de marque de démonstration (services de proximité activés, comme au Niger)
 final _config = TenantConfig.fromJson({
-  'slug': 'sonda-ne',
-  'name': 'Sonda Niger',
+  'slug': 'sondaa-ne',
+  'name': 'Sondaa Niger',
   'currency': 'XOF',
   'phonePrefix': '+227',
-  'branding': {'appName': 'Sonda', 'primaryColor': '#F07A12', 'secondaryColor': '#FFC247'},
+  'branding': {'appName': 'Sondaa', 'primaryColor': '#F07A12', 'secondaryColor': '#FFC247'},
   'paymentMethods': [],
   'cities': [],
   'features': {
@@ -32,7 +32,7 @@ Future<void> _splash(WidgetTester tester, String name, {bool driver = false}) as
   await tester.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: brandTheme(_brand), home: AnimatedSplash(driver: driver)));
   await tester.runAsync(() async {
     final ctx = tester.element(find.byType(AnimatedSplash));
-    await precacheImage(const AssetImage('assets/brand/wordmark.png', package: 'sonda_core'), ctx);
+    await precacheImage(const AssetImage('assets/brand/wordmark.png', package: 'sondaa_core'), ctx);
   });
   await tester.pump(const Duration(seconds: 2));
   await expectLater(find.byType(MaterialApp), matchesGoldenFile('captures/$name.png'));

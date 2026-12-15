@@ -15,7 +15,7 @@ class ApiException implements Exception {
   String toString() => message;
 }
 
-/// Client HTTP de l'API Sonda : gère l'en-tête de marque (X-Tenant), les jetons
+/// Client HTTP de l'API Sondaa : gère l'en-tête de marque (X-Tenant), les jetons
 /// et leur renouvellement automatique.
 class Api {
   Api._();

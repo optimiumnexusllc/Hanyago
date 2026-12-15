@@ -1,8 +1,21 @@
-# Historique des versions de Sonda
+# Historique des versions de Sondaa
 
 Les versions les plus récentes en premier. Les chiffres de tests sont ceux obtenus à la date de chaque version.
 
 <details open>
+<summary><b>Sondaa : le nom définitif (décembre 2026)</b></summary>
+
+| Domaine | Changement |
+|---|---|
+| Nom | Sonda devient **Sondaa** partout : API, back-office, apps, déploiement, CI, documentation. Marque par défaut `sondaa-ne`, apps `ne.sondaa.*`, paquet Flutter `sondaa_core`, dépôt GitHub `Sondaa` |
+| Identité | Logotype « sondaa » : le dégradé couvre les cinq premières lettres, le second « a » vert marque la destination ; symbole inchangé ; image de partage, bannière et planche d'identité refaites |
+| Installations existantes | Migration `RebrandSondaa` (réversible), anciens identifiants `hanyago-ne` et `sonda-ne` acceptés par l'API, bascule d'un serveur décrite dans [DEPLOIEMENT.md](DEPLOIEMENT.md) |
+| Captures | Toutes les captures refaites, dont deux nouvelles : prospects partenaires et offres de location-vente |
+| Tests | **579 vérifications** de bout en bout et 40 tests unitaires |
+
+</details>
+
+<details>
 <summary><b>Outils pour intégrer les partenaires (décembre 2026)</b></summary>
 
 | Domaine | Changement |

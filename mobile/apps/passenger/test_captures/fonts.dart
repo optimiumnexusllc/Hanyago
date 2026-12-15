@@ -2,9 +2,9 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 
 /// Polices réelles pour les captures d'écran produites par les tests (sinon des carrés s'affichent) :
-/// Inter et Space Grotesk embarquées dans sonda_core, icônes Material prises dans le SDK Flutter.
-/// [coreDir] : chemin du paquet sonda_core vu depuis l'app testée.
-Future<void> loadCaptureFonts({String coreDir = '../../packages/sonda_core'}) async {
+/// Inter et Space Grotesk embarquées dans sondaa_core, icônes Material prises dans le SDK Flutter.
+/// [coreDir] : chemin du paquet sondaa_core vu depuis l'app testée.
+Future<void> loadCaptureFonts({String coreDir = '../../packages/sondaa_core'}) async {
   Future<void> load(String family, String path) async {
     final file = File(path);
     if (!file.existsSync()) return;
@@ -12,8 +12,8 @@ Future<void> loadCaptureFonts({String coreDir = '../../packages/sonda_core'}) as
     await (FontLoader(family)..addFont(Future.value(ByteData.view(bytes.buffer)))).load();
   }
 
-  await load('packages/sonda_core/Inter', '$coreDir/assets/fonts/Inter-Variable.ttf');
-  await load('packages/sonda_core/SpaceGrotesk', '$coreDir/assets/fonts/SpaceGrotesk-Variable.ttf');
+  await load('packages/sondaa_core/Inter', '$coreDir/assets/fonts/Inter-Variable.ttf');
+  await load('packages/sondaa_core/SpaceGrotesk', '$coreDir/assets/fonts/SpaceGrotesk-Variable.ttf');
   await load('Inter', '$coreDir/assets/fonts/Inter-Variable.ttf');
   final sdk = Platform.environment['FLUTTER_ROOT'];
   if (sdk != null) await load('MaterialIcons', '$sdk/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');

@@ -26,7 +26,7 @@ class Palette {
   static const muted = Color(0xFF5B6473);
   /// Foncé : texte sur une couleur vive, écran de démarrage
   static const deep = Color(0xFF0B1220);
-  // accents Sonda (orange, or, vert) assez foncés pour rester lisibles sur fond blanc
+  // accents Sondaa (orange, or, vert) assez foncés pour rester lisibles sur fond blanc
   static const emerald = Color(0xFFD9650A);
   static const cyan = Color(0xFFB7791F);
   static const violet = Color(0xFF15803D);
@@ -48,11 +48,11 @@ ThemeData brandTheme(Branding b, {Brightness brightness = Brightness.light}) {
     secondary: b.secondary,
     surface: dark ? Palette.surface : Colors.white,
   );
-  final text = ThemeData(brightness: brightness).textTheme.apply(fontFamily: kBodyFont, package: 'sonda_core').copyWith(
-    headlineLarge: TextStyle(fontFamily: kDisplayFont, package: 'sonda_core', fontWeight: FontWeight.w700, letterSpacing: -0.5),
-    headlineMedium: TextStyle(fontFamily: kDisplayFont, package: 'sonda_core', fontWeight: FontWeight.w700, letterSpacing: -0.4),
-    headlineSmall: TextStyle(fontFamily: kDisplayFont, package: 'sonda_core', fontWeight: FontWeight.w700),
-    titleLarge: TextStyle(fontFamily: kDisplayFont, package: 'sonda_core', fontWeight: FontWeight.w700),
+  final text = ThemeData(brightness: brightness).textTheme.apply(fontFamily: kBodyFont, package: 'sondaa_core').copyWith(
+    headlineLarge: TextStyle(fontFamily: kDisplayFont, package: 'sondaa_core', fontWeight: FontWeight.w700, letterSpacing: -0.5),
+    headlineMedium: TextStyle(fontFamily: kDisplayFont, package: 'sondaa_core', fontWeight: FontWeight.w700, letterSpacing: -0.4),
+    headlineSmall: TextStyle(fontFamily: kDisplayFont, package: 'sondaa_core', fontWeight: FontWeight.w700),
+    titleLarge: TextStyle(fontFamily: kDisplayFont, package: 'sondaa_core', fontWeight: FontWeight.w700),
   );
   final onPrimary = b.primary.computeLuminance() > 0.45 ? Palette.deep : Colors.white;
   return ThemeData(
@@ -66,7 +66,7 @@ ThemeData brandTheme(Branding b, {Brightness brightness = Brightness.light}) {
       surfaceTintColor: Colors.transparent,
       foregroundColor: Palette.ink,
       elevation: 0,
-      titleTextStyle: TextStyle(fontFamily: kDisplayFont, package: 'sonda_core', fontSize: 20, fontWeight: FontWeight.w700, color: Palette.ink),
+      titleTextStyle: TextStyle(fontFamily: kDisplayFont, package: 'sondaa_core', fontSize: 20, fontWeight: FontWeight.w700, color: Palette.ink),
     ),
     cardTheme: CardThemeData(
       color: Palette.surface,
@@ -79,7 +79,7 @@ ThemeData brandTheme(Branding b, {Brightness brightness = Brightness.light}) {
         foregroundColor: onPrimary,
         minimumSize: const Size.fromHeight(56),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        textStyle: TextStyle(fontFamily: kDisplayFont, package: 'sonda_core', fontSize: 17, fontWeight: FontWeight.w700),
+        textStyle: TextStyle(fontFamily: kDisplayFont, package: 'sondaa_core', fontSize: 17, fontWeight: FontWeight.w700),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(

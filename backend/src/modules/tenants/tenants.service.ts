@@ -5,9 +5,9 @@ import { City, DEFAULT_FEATURES, Tenant, VehicleClass } from '../../database/ent
 
 /**
  * Anciens identifiants de marque encore envoyés par des apps installées avant un changement de nom
- * (HanyaGo est devenu Sonda) : ils mènent à la marque actuelle au lieu d'échouer.
+ * (HanyaGo est devenu Sonda, puis Sondaa) : ils mènent à la marque actuelle au lieu d'échouer.
  */
-const FORMER_SLUGS: Readonly<Record<string, string>> = { 'hanyago-ne': 'sonda-ne' };
+const FORMER_SLUGS: Readonly<Record<string, string>> = { 'hanyago-ne': 'sondaa-ne', 'sonda-ne': 'sondaa-ne' };
 
 @Injectable()
 export class TenantsService {

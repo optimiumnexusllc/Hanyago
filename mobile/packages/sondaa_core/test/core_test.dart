@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sonda_core/sonda_core.dart';
+import 'package:sondaa_core/sondaa_core.dart';
 
 /// Configuration de marque minimale, comme la renvoie GET /public/tenants/:slug/config.
 Map<String, dynamic> configJson({List<Map<String, dynamic>> payments = const []}) => {
@@ -83,7 +83,7 @@ void main() {
       expect(Branding.fromJson({'primaryColor': '#112233'}).primary, const Color(0xFF112233));
       expect(Branding.fromJson({'primaryColor': '#zzzzzz'}).primary, const Color(0xFF0E7C66));
       expect(Branding.fromJson({'secondaryColor': 'rouge'}).secondary, const Color(0xFFF5B700));
-      expect(Branding.fromJson({}).appName, 'Sonda');
+      expect(Branding.fromJson({}).appName, 'Sondaa');
     });
 
     test('aucun moyen de paiement configuré : la liste est vide, sans erreur', () {

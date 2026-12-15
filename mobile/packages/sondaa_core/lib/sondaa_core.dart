@@ -1,4 +1,4 @@
-library sonda_core;
+library sondaa_core;
 
 export 'src/env.dart';
 export 'src/api.dart';

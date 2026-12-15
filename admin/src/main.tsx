@@ -61,12 +61,12 @@ const FLEET_NAV: [string, IconName, string, string?][] = [['/', 'drivers', 'Mon 
 
 function useTheme() {
   const read = () => {
-    try { return localStorage.getItem('sonda_theme') ?? 'dark'; } catch { return 'dark'; }
+    try { return localStorage.getItem('sondaa_theme') ?? 'dark'; } catch { return 'dark'; }
   };
   const [theme, setTheme] = useState(read);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    try { localStorage.setItem('sonda_theme', theme); } catch { /* indisponible */ }
+    try { localStorage.setItem('sondaa_theme', theme); } catch { /* indisponible */ }
   }, [theme]);
   return [theme, () => setTheme(theme === 'dark' ? 'light' : 'dark')] as const;
 }
@@ -90,18 +90,18 @@ function Shell() {
   const [theme, toggle] = useTheme();
   const { user, tenants, tenantId } = useApp();
   const brand = tenants.find((t) => t.id === tenantId)?.branding as any;
-  const isSonda = !brand || brand.appName === 'Sonda';
+  const isSondaa = !brand || brand.appName === 'Sondaa';
   useEffect(() => {
-    // couleurs de la marque (white label) ; Sonda garde son dégradé signature
+    // couleurs de la marque (white label) ; Sondaa garde son dégradé signature
     const root = document.documentElement.style;
-    if (brand && !isSonda) {
+    if (brand && !isSondaa) {
       root.setProperty('--brand', brand.primaryColor);
       root.setProperty('--brand-2', brand.secondaryColor);
     } else {
       root.removeProperty('--brand');
       root.removeProperty('--brand-2');
     }
-  }, [brand, isSonda]);
+  }, [brand, isSondaa]);
   const initials = ((user?.firstName?.[0] ?? '') + (user?.lastName?.[0] ?? '')).toUpperCase() || 'A';
   return (
     <>
@@ -109,8 +109,8 @@ function Shell() {
       <div className="shell">
         <aside className="side">
           <div className="logo">
-            {isSonda ? (
-              <><img className="mark" src="/sonda-mark.svg" alt="" /><img className="word" src="/sonda-wordmark.svg" alt="Sonda" /></>
+            {isSondaa ? (
+              <><img className="mark" src="/sondaa-mark.svg" alt="" /><img className="word" src="/sondaa-wordmark.svg" alt="Sondaa" /></>
             ) : (
               <>{brand?.logoUrl ? <img className="mark" src={brand.logoUrl} alt="" /> : <span className="avatar">{brand?.appName?.[0]}</span>}<span>{brand?.appName}</span></>
             )}

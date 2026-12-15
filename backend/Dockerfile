@@ -7,8 +7,8 @@ RUN npm run build && npm prune --omit=dev
 
 FROM node:24-alpine
 ARG APP_VERSION=dev
-LABEL org.opencontainers.image.title="sonda-api" \
-      org.opencontainers.image.description="API Sonda (NestJS)" \
+LABEL org.opencontainers.image.title="sondaa-api" \
+      org.opencontainers.image.description="API Sondaa (NestJS)" \
       org.opencontainers.image.version=$APP_VERSION
 ENV NODE_ENV=production APP_VERSION=$APP_VERSION UPLOAD_DIR=/data/uploads
 # correctifs de sécurité du système ; npm/yarn retirés (inutiles à l'exécution, surface d'attaque en moins)

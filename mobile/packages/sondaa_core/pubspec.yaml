@@ -1,5 +1,5 @@
-name: sonda_core
-description: Code partagé des apps Sonda (API, temps réel, thème white label, traductions).
+name: sondaa_core
+description: Code partagé des apps Sondaa (API, temps réel, thème white label, traductions).
 version: 1.0.0
 publish_to: none
 environment:

@@ -8,8 +8,8 @@
 const { Client } = require('pg');
 const { io } = require('socket.io-client');
 const API = process.env.API_URL || 'http://localhost:3000';
-const TENANT = process.env.SMOKE_TENANT || 'sonda-ne';
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@sonda.local';
+const TENANT = process.env.SMOKE_TENANT || 'sondaa-ne';
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@sondaa.local';
 let n = 0;
 const ok = (c, m) => { if (!c) { console.error('✗ ' + m); process.exit(1); } n++; console.log('✓ ' + m); };
 async function call(method, p, body, token, tenant = TENANT, headers = {}) {

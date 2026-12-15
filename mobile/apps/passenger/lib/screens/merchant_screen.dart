@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:sonda_core/sonda_core.dart';
+import 'package:sondaa_core/sondaa_core.dart';
 
 /// Paiement à la livraison : solde commerçant (montants encaissés par les livreurs) et reversements.
 class MerchantScreen extends StatefulWidget {

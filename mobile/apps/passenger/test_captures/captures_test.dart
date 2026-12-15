@@ -3,22 +3,22 @@
 // Les images (test_captures/captures/*.png) servent au README et à la relecture des interfaces.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sonda_core/sonda_core.dart';
-import 'package:sonda_passenger/screens/account_screen.dart';
-import 'package:sonda_passenger/screens/driver_join_screen.dart';
-import 'package:sonda_passenger/screens/services_screen.dart';
-import 'package:sonda_passenger/widgets/home_widgets.dart';
+import 'package:sondaa_core/sondaa_core.dart';
+import 'package:sondaa_passenger/screens/account_screen.dart';
+import 'package:sondaa_passenger/screens/driver_join_screen.dart';
+import 'package:sondaa_passenger/screens/services_screen.dart';
+import 'package:sondaa_passenger/widgets/home_widgets.dart';
 import 'fonts.dart';
 
-final _brand = Branding.fromJson({'appName': 'Sonda', 'primaryColor': '#F07A12', 'secondaryColor': '#FFC247'});
+final _brand = Branding.fromJson({'appName': 'Sondaa', 'primaryColor': '#F07A12', 'secondaryColor': '#FFC247'});
 
 // configuration de marque de démonstration (services de proximité activés, comme au Niger)
 final _config = TenantConfig.fromJson({
-  'slug': 'sonda-ne',
-  'name': 'Sonda Niger',
+  'slug': 'sondaa-ne',
+  'name': 'Sondaa Niger',
   'currency': 'XOF',
   'phonePrefix': '+227',
-  'branding': {'appName': 'Sonda', 'primaryColor': '#F07A12', 'secondaryColor': '#FFC247'},
+  'branding': {'appName': 'Sondaa', 'primaryColor': '#F07A12', 'secondaryColor': '#FFC247'},
   'paymentMethods': [],
   'cities': [],
   'features': {
@@ -35,7 +35,7 @@ Future<void> _splash(WidgetTester tester, String name, {bool driver = false}) as
   await tester.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: brandTheme(_brand), home: AnimatedSplash(driver: driver)));
   await tester.runAsync(() async {
     final ctx = tester.element(find.byType(AnimatedSplash));
-    await precacheImage(const AssetImage('assets/brand/wordmark.png', package: 'sonda_core'), ctx);
+    await precacheImage(const AssetImage('assets/brand/wordmark.png', package: 'sondaa_core'), ctx);
   });
   await tester.pump(const Duration(seconds: 2));
   await expectLater(find.byType(MaterialApp), matchesGoldenFile('captures/$name.png'));
@@ -116,7 +116,7 @@ void main() {
     );
   });
 
-  testWidgets('démarrage : symbole Sonda et logotype', (tester) async {
+  testWidgets('démarrage : symbole Sondaa et logotype', (tester) async {
     await _splash(tester, 'client-demarrage');
   });
 
