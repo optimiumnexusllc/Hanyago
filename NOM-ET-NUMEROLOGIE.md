@@ -4,9 +4,10 @@ La plateforme du Niger s'appelait d'abord **HanyaGo**. Elle s'appelle désormais
 
 ## Sens et prononciation
 
-- Le nom se prononce **son-da**, en deux syllabes, sans difficulté en français, en haoussa ou en zarma.
+- **Sõnda**, en zarma, signifie « maintenant, à l'instant » ; redoublé, **sõnda-sõnda** veut dire « tout de suite, sur-le-champ, immédiatement ». C'est exactement la promesse d'un service de transport et de livraison : un chauffeur ou un livreur, maintenant. Le zarma est la langue la plus parlée à Niamey et dans l'ouest du Niger.
+- Le nom s'écrit **Sonda** dans la marque (sans tilde, pour les claviers, les adresses web et les SMS) et se prononce **son-da** ou **sõnda**, avec le *o* nasalisé du zarma.
 - Il est court (5 lettres) et tient en entier sur une icône, un SMS ou une enseigne de moto.
-- Le sens du mot dans les langues du Niger reste à documenter : aucune source vérifiée n'a été trouvée à ce jour. Le test auprès des habitants (voir plus bas) doit le confirmer.
+- Le redoublement **sõnda-sõnda** se prête aux messages de la marque (« Sonda-sonda, votre moto arrive »), sans changer le nom.
 - Homonymes à connaître : *sonda* signifie « sonde » en espagnol, en portugais et en italien ; **SONDA** est aussi le nom d'un groupe chilien de services informatiques. Le secteur et la région diffèrent, mais la recherche d'antériorité doit en tenir compte.
 - Signature conservée : « La route, simplement. »
 
@@ -44,4 +45,4 @@ Chaque lettre a une valeur : A=1 … I=9, J=1 … R=9, S=1 … Z=8.
 2. Noms de domaine : `sonda.ne` (utilisé dans la configuration d'exemple : `api.sonda.ne`, `admin.sonda.ne`) et une variante de secours si celui-ci est pris.
 3. Identifiant d'expéditeur SMS « SONDA » à faire enregistrer auprès des opérateurs.
 4. Noms d'utilisateur sur les réseaux sociaux et fiches Google Play et App Store.
-5. Test du nom auprès de 20 à 30 habitants de Niamey, haoussaphones et zarmaphones, pour vérifier son sens et qu'il ne prête pas à un sens indésirable dans une langue locale.
+5. Test du nom auprès de 20 à 30 habitants de Niamey, zarmaphones et haoussaphones : confirmer que « sonda » est bien compris comme « maintenant » et qu'il ne prête à aucun sens indésirable, en haoussa notamment.

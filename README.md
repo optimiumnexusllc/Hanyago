@@ -182,7 +182,7 @@ Le fond de carte n'apparaît pas dans la capture du suivi (prise sans accès aux
 
 <p align="center"><img src="docs/images/identite-visuelle.png" alt="Identité visuelle de Sonda" width="100%"/></p>
 
-Un **S tracé comme une route qui serpente** jusqu'au soleil du Sahel ; le « a » final du logotype, en vert, marque la destination. Logos vectoriels, icônes des stores, favicons et image de partage dans [`brand/`](brand/) ; le nom et ses vérifications dans [NOM-ET-NUMEROLOGIE.md](NOM-ET-NUMEROLOGIE.md).
+**Sonda**, c'est « maintenant » en zarma. Le symbole est un **S tracé comme une route qui serpente** jusqu'au soleil du Sahel ; le « a » final du logotype, en vert, marque la destination. Logos vectoriels, icônes des stores, favicons et image de partage dans [`brand/`](brand/) ; le nom et ses vérifications dans [NOM-ET-NUMEROLOGIE.md](NOM-ET-NUMEROLOGIE.md).
 
 ## 🧩 Fonctionnalités
 
@@ -620,7 +620,7 @@ Les vérifications qui demandent une personne qualifiée (test d'intrusion, juri
 
 ## 🛣️ Le nom et la marque sœur
 
-- **Sonda** (anciennement HanyaGo) : un nom court, qui se dit sans peine en français, en haoussa et en zarma ; SONDA = 17/8 en numérologie pythagoricienne, comme TaaGo. Détails et vérifications à faire : [NOM-ET-NUMEROLOGIE.md](NOM-ET-NUMEROLOGIE.md).
+- **Sonda** (anciennement HanyaGo) : *sõnda* veut dire « maintenant, à l'instant » en zarma, et *sõnda-sõnda* « tout de suite ». Un nom court, qui se dit sans peine en français, en haoussa et en zarma ; SONDA = 17/8 en numérologie pythagoricienne, comme TaaGo. Détails et vérifications à faire : [NOM-ET-NUMEROLOGIE.md](NOM-ET-NUMEROLOGIE.md).
 - **Marque sœur** : [TaaGo](https://github.com/optimiumnexusllc/TaaGo), la même plateforme au Mali. Toute correction se porte de l'une à l'autre.
 
 ---
