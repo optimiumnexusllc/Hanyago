@@ -17,7 +17,7 @@ Une API, un back-office, une app client et une app chauffeur, en marque blanche 
   <a href="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/ci.yml/badge.svg?event=pull_request"/></a>
   <a href="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/deploy.yml"><img alt="Déploiement" src="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/deploy.yml/badge.svg"/></a>
   <a href="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/android.yml"><img alt="Android" src="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/android.yml/badge.svg"/></a>
-  <img alt="Tests" src="https://img.shields.io/badge/tests%20e2e-506%20r%C3%A9ussis-2EA44F"/>
+  <img alt="Tests" src="https://img.shields.io/badge/tests%20e2e-578%20r%C3%A9ussis-2EA44F"/>
   <img alt="Installation" src="https://img.shields.io/badge/installation-1%20commande-FF8A1F"/>
   <img alt="Pays" src="https://img.shields.io/badge/lancement-Niger-F59E0B"/>
 </p>
@@ -231,8 +231,11 @@ Les parcours complets (chauffeur, livreur, camionneur, partenaires, clients, con
 
 - **Dossier du chauffeur, du livreur ou du camionneur** : l'app affiche « Mon dossier », une liste de contrôle (`GET /driver/me/checklist`) qui dit ce qui manque et qui doit agir. La console montre l'avancement dans la file de validation. Avec `strictOnboarding` (actif par défaut), la validation est refusée tant qu'une pièce manque. Refus et suspension exigent un motif, envoyé par notification et SMS, comme toute pièce refusée.
 - **Permis** : une classe lourde ajoutée après la validation est contrôlée contre la catégorie du permis ; un permis refusé met le chauffeur hors ligne ; un permis expiré ne peut pas être déclaré vérifié.
-- **Candidatures partenaires** : point relais, parc, vendeur, opérateur de ligne, transport scolaire, transporteur, commerçant candidatent depuis l'app (« Devenir partenaire »). L'équipe décide dans « Candidatures partenaires » ; un point relais ou un parc accepté est créé aussitôt. Chaque décision est journalisée.
+- **Candidatures partenaires** : point relais, parc, vendeur, opérateur de ligne, transport scolaire, transporteur, commerçant et vendeur de véhicules candidatent depuis l'app (« Devenir partenaire »). L'équipe décide dans « Candidatures partenaires ». À la validation, la plateforme crée ce qui peut l'être : point relais, parc (aussi pour une société de transport), ligne de car et produit du catalogue en brouillon inactif à vérifier. Chaque décision est journalisée.
 - **Gestionnaire de parc** : un espace « Mon parc » (chauffeurs, courses de la semaine, note, solde) et des reversements plafonnés au solde. La part d'un parc reste entre 0 et 50 %.
+- **Code d'invitation des parcs** : chaque parc a un code de 6 caractères (sans 0/O ni 1/I), envoyé par SMS au gérant quand il est accepté. Le chauffeur le saisit dans l'app (« Mon parc ») et se rattache seul : un parc à la fois, 5 essais par heure. Le gérant ou l'équipe renouvelle le code ; le gérant peut retirer un chauffeur.
+- **Prospects partenaires** : la console garde la liste des entreprises à démarcher (parcs, gares, boutiques, vendeurs de véhicules). Import d'un tableur (500 lignes, numéros du pays seulement, doublons ignorés, lignes refusées expliquées), étapes à contacter → contacté → visité → inscrit → actif, invitation SMS vers « Devenir partenaire » (une par jour et par entreprise, plafond par marque), réponse STOP respectée. La candidature déposée avec le même numéro est rattachée toute seule.
+- **Vendeurs de véhicules et location-vente** : un vendeur accepté publie ses offres (prix, apport, échéance par jour, stock) ; les chauffeurs les voient dans « Acheter un véhicule » et envoient une demande ; l'équipe crée le contrat de location-vente aux montants de l'offre, stock décompté, une seule fois par demande. Le vendeur voit le prénom du chauffeur, jamais son numéro.
 - **Webhooks sortants** (`PUT /me/webhook`) : `ride.accepted`, `ride.started`, `ride.completed`, `ride.cancelled`, `cod.paid`, `sale_order.created`. Chaque envoi est signé (`X-Signature: t=…,v1=HMAC-SHA256(t.corps)`), va seulement vers une adresse https publique (vérifiée à la connexion), est retenté deux fois puis mis en pause après 20 échecs.
 - **Codes de retrait et de livraison** (relais, colis de car, fret) : bloqués après 5 erreurs en une heure, essais comptés avant la comparaison.
 
@@ -575,7 +578,7 @@ La plupart relèvent d'un expert dont l'appel à candidatures et le cahier des c
 
 ## 🧪 Tests
 
-`npm run test:e2e` lance **40 tests unitaires** puis **15 suites de bout en bout** sur une vraie base PostgreSQL et un vrai Redis, l'API redémarrée entre chaque suite : **506 vérifications réussies** au 15 décembre 2026. La CI les rejoue à chaque modification, avec l'analyse et les tests des apps Flutter.
+`npm run test:e2e` lance **40 tests unitaires** puis **16 suites de bout en bout** sur une vraie base PostgreSQL et un vrai Redis, l'API redémarrée entre chaque suite : **578 vérifications réussies** au 15 décembre 2026. La CI les rejoue à chaque modification, avec l'analyse et les tests des apps Flutter.
 
 | Suite | Vérif. | Ce qu'elle prouve |
 |---|---:|---|
@@ -590,8 +593,9 @@ La plupart relèvent d'un expert dont l'appel à candidatures et le cahier des c
 | `e2e-v9.js` | 102 | Services de proximité : USSD, SMS, liens WhatsApp, relais, école, convois, cars, colis par car, fret hors réseau, tontine, location-vente |
 | `e2e-auto.js` | 23 | Envois automatiques, plafonds, rapprochement, surveillance des camions silencieux |
 | `e2e-payments.js` | 40 | Paramétrage des paiements : secrets masqués, webhook signé par marque, code marchand de bout en bout, secours, santé |
-| `e2e-audit.js` | 29 | Non-régression de l'audit de sécurité : cloisonnement des marques, champs protégés, retraits simultanés, codes bloqués après 5 erreurs |
+| `e2e-audit.js` | 31 | Non-régression de l'audit de sécurité : cloisonnement des marques (aussi parcs et prospects), champs protégés, retraits simultanés, codes bloqués après 5 erreurs |
 | `e2e-workflows.js` | 43 | Dossier chauffeur et refus motivés, candidatures partenaires, portail des parcs, webhooks sortants |
+| `e2e-partner-tools.js` | 70 | Code d'invitation des parcs (essais et changements limités), prospects (import, invitation, STOP définitif, rattachement), brouillons créés à la validation, offres de véhicules et contrats aux montants vus par le chauffeur |
 | `e2e-rides.js` | 32 | Voitures autour du client, chauffeur prioritaire, attente au départ, annulation équitable, commandes en chaîne, même compte client et chauffeur |
 | `e2e-niger.js` | 51 | Réglages réels du Niger : pas de moto-taxi ni de moto vers Dosso, aucune espèce, USSD et SMS avec choix du mobile money, colis payé par le destinataire, séquestre, ancien identifiant `hanyago-ne` toujours accepté |
 

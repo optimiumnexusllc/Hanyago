@@ -3,6 +3,20 @@
 Les versions les plus récentes en premier. Les chiffres de tests sont ceux obtenus à la date de chaque version.
 
 <details open>
+<summary><b>Outils pour intégrer les partenaires (décembre 2026)</b></summary>
+
+| Domaine | Changement |
+|---|---|
+| Parcs | Code d'invitation de 6 caractères envoyé au gérant à la validation ; le chauffeur rejoint son parc seul depuis l'app (5 essais par heure, un parc à la fois) ; code renouvelable, chauffeur retirable par le gérant |
+| Prospects | Nouvelle page « Prospects partenaires » : import d'une liste, étapes du démarchage, invitation SMS vers « Devenir partenaire », STOP respecté, rattachement automatique à la candidature |
+| Validation | Ligne de car (opérateur) et produit du catalogue (vendeur) créés en brouillon inactif ; une société de transport reçoit un parc avec code |
+| Véhicules | Nouveau partenaire « vendeur de véhicules » : offres de location-vente dans l'app, demandes des chauffeurs, contrat créé par l'équipe aux montants de l'offre |
+| Données | Migration `PartnerTools` (ajouts seulement) ; lien de l'app client (`passengerAppUrl`) dans la marque |
+| Tests | Nouvelle suite `e2e-partner-tools` (70 vérifications) et 2 cas de cloisonnement dans l'audit : **578 vérifications** de bout en bout et 40 tests unitaires |
+
+</details>
+
+<details>
 <summary><b>Sonda : nouveau nom et nouvelle identité (décembre 2026)</b></summary>
 
 | Domaine | Changement |
