@@ -348,23 +348,32 @@ class _LogoPainter extends CustomPainter {
   void paint(Canvas canvas, Size s) {
     final k = s.width / 512;
     canvas.scale(k);
-    final colors = driver ? const [Color(0xFFFFE28A), Color(0xFFFFC53D), Color(0xFFFF8A00)] : const [Palette.emerald, Palette.cyan, Palette.violet];
+    // symbole Sonda : un S tracé comme une route qui serpente vers le soleil (brand/logo/sonda-mark.svg)
+    final colors = driver
+        ? const [Color(0xFFFFC247), Color(0xFFFF8A1F), Color(0xFFFF6A00)]
+        : const [Color(0xFFFF8A1F), Color(0xFFFFC247), Color(0xFF22C55E)];
     final stroke = Paint()
-      ..shader = LinearGradient(colors: colors).createShader(const Rect.fromLTWH(118, 130, 276, 210))
+      ..shader = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors)
+          .createShader(const Rect.fromLTWH(150, 120, 212, 272))
       ..style = PaintingStyle.stroke
       ..strokeWidth = 46
       ..strokeCap = StrokeCap.round;
-    final bar = Path()..moveTo(118, 176)..cubicTo(190, 132, 322, 132, 394, 176);
-    final stem = Path()..moveTo(256, 150)..lineTo(256, 330);
-    void drawPartial(Path p, double f) {
-      for (final m in p.computeMetrics()) canvas.drawPath(m.extractPath(0, m.length * f.clamp(0, 1)), stroke);
+    final road = Path()
+      ..moveTo(338, 186)
+      ..cubicTo(330, 146, 268, 132, 228, 140)
+      ..cubicTo(176, 150, 160, 200, 196, 228)
+      ..cubicTo(226, 252, 296, 248, 322, 278)
+      ..cubicTo(356, 318, 326, 372, 262, 376)
+      ..cubicTo(222, 379, 186, 364, 172, 336);
+    final drawn = Curves.easeInOutCubic.transform((t / .7).clamp(0, 1));
+    for (final m in road.computeMetrics()) {
+      canvas.drawPath(m.extractPath(0, m.length * drawn), stroke);
     }
-    drawPartial(bar, Curves.easeOutCubic.transform((t / .45).clamp(0, 1)));
-    drawPartial(stem, Curves.easeOutCubic.transform(((t - .3) / .4).clamp(0, 1)));
-    final dot = Curves.elasticOut.transform(((t - .65) / .35).clamp(0, 1));
-    final dotColor = driver ? Palette.emerald : Palette.sun;
-    canvas.drawCircle(const Offset(256, 398), 40 * dot, Paint()..color = dotColor.withValues(alpha: .3)..style = PaintingStyle.stroke..strokeWidth = 10);
-    canvas.drawCircle(const Offset(256, 398), 24 * dot, Paint()..color = dotColor);
+    // le soleil se lève au bout de la route
+    final sun = Curves.elasticOut.transform(((t - .6) / .4).clamp(0, 1));
+    const sunColor = Color(0xFFFFD166);
+    canvas.drawCircle(const Offset(356, 132), 34 * sun, Paint()..color = sunColor.withValues(alpha: .35)..style = PaintingStyle.stroke..strokeWidth = 9);
+    canvas.drawCircle(const Offset(356, 132), 20 * sun, Paint()..color = sunColor);
   }
 
   @override
