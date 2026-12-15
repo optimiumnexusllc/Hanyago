@@ -5,7 +5,7 @@
 # │  sauvegardes, pare-feu) en une commande, ~10 minutes.                      │
 # └───────────────────────────────────────────────────────────────────────────┘
 #
-#   curl -fsSL https://raw.githubusercontent.com/optimiumnexusllc/Sondaa/main/deploy/install.sh -o install.sh
+#   curl -fsSL https://raw.githubusercontent.com/optimiumnexusllc/Hanyago/main/deploy/install.sh -o install.sh
 #   less install.sh                       # relisez toujours un script avant de le lancer en root
 #   sudo bash install.sh                  # questions posées à l'écran
 #
@@ -18,7 +18,7 @@
 # Relancer le script met à jour la configuration et la version sans toucher aux données ni aux secrets.
 set -Eeuo pipefail
 
-REPO=${REPO:-optimiumnexusllc/Sondaa}
+REPO=${REPO:-optimiumnexusllc/Hanyago}
 REF=${REF:-main}
 APP_DIR=${APP_DIR:-/opt/sondaa}
 VERSION=${VERSION:-main}

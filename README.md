@@ -14,9 +14,9 @@ Une API, un back-office, une app client et une app chauffeur, en marque blanche 
   <img alt="Flutter" src="https://img.shields.io/badge/Apps-Flutter-02569B?logo=flutter&logoColor=white"/>
   <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white"/>
   <img alt="Redis" src="https://img.shields.io/badge/Redis-temps%20r%C3%A9el-DC382D?logo=redis&logoColor=white"/>
-  <a href="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/ci.yml/badge.svg?event=pull_request"/></a>
-  <a href="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/deploy.yml"><img alt="Déploiement" src="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/deploy.yml/badge.svg"/></a>
-  <a href="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/android.yml"><img alt="Android" src="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/android.yml/badge.svg"/></a>
+  <a href="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/ci.yml/badge.svg?event=pull_request"/></a>
+  <a href="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/deploy.yml"><img alt="Déploiement" src="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/deploy.yml/badge.svg"/></a>
+  <a href="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/android.yml"><img alt="Android" src="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/android.yml/badge.svg"/></a>
   <img alt="Tests" src="https://img.shields.io/badge/tests%20e2e-579%20r%C3%A9ussis-2EA44F"/>
   <img alt="Installation" src="https://img.shields.io/badge/installation-1%20commande-FF8A1F"/>
   <img alt="Pays" src="https://img.shields.io/badge/lancement-Niger-F59E0B"/>
@@ -511,7 +511,7 @@ Compte de développement : `admin@sondaa.local` / `ChangezMoi2026!` (à remplace
 Un serveur Ubuntu neuf → Sondaa en ligne, en **une commande** (sécurisation du serveur, HTTPS, base de données, sauvegardes, données initiales, super-administrateur, préparation du déploiement continu) :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/optimiumnexusllc/Sondaa/main/deploy/install.sh -o install.sh
+curl -fsSL https://raw.githubusercontent.com/optimiumnexusllc/Hanyago/main/deploy/install.sh -o install.sh
 sudo bash install.sh
 ```
 

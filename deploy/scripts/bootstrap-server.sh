@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prépare un serveur Ubuntu 22.04 / 24.04 neuf pour Sondaa. À lancer UNE fois, en root :
-#   curl -fsSL https://raw.githubusercontent.com/optimiumnexusllc/Sondaa/main/deploy/scripts/bootstrap-server.sh -o bootstrap.sh
+#   curl -fsSL https://raw.githubusercontent.com/optimiumnexusllc/Hanyago/main/deploy/scripts/bootstrap-server.sh -o bootstrap.sh
 #   less bootstrap.sh                      # relisez avant d'exécuter
 #   sudo DEPLOY_PUBKEY="ssh-ed25519 AAAA… github-actions" \
 #        API_DOMAIN=api.sondaa.ne ADMIN_DOMAIN=admin.sondaa.ne ACME_EMAIL=tech@sondaa.ne \
