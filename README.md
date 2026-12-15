@@ -1,11 +1,12 @@
 <p align="center">
-  <img src="docs/images/banniere.png" alt="Sonda : plateforme VTC" width="100%"/>
+  <img src="docs/images/banniere.png" alt="Sonda : la route, simplement. Partout au Niger." width="100%"/>
 </p>
 
 <h1 align="center">Sonda</h1>
 
 <p align="center"><b>La route, simplement. Partout au Niger.</b><br/>
-Plateforme de mobilité et de livraison pour Niamey et l'Afrique de l'Ouest : courses, colis, cars, fret, commerce WhatsApp et commande sans Internet. API, back-office, app passager, app chauffeur.</p>
+Courses, colis, déménagement, cars, fret, commerce WhatsApp et commande sans Internet, payés par mobile money.<br/>
+Une API, un back-office, une app client et une app chauffeur, en marque blanche pour l'Afrique de l'Ouest.</p>
 
 <p align="center">
   <img alt="NestJS" src="https://img.shields.io/badge/API-NestJS%2010-E0234E?logo=nestjs&logoColor=white"/>
@@ -13,30 +14,38 @@ Plateforme de mobilité et de livraison pour Niamey et l'Afrique de l'Ouest : co
   <img alt="Flutter" src="https://img.shields.io/badge/Apps-Flutter-02569B?logo=flutter&logoColor=white"/>
   <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white"/>
   <img alt="Redis" src="https://img.shields.io/badge/Redis-temps%20r%C3%A9el-DC382D?logo=redis&logoColor=white"/>
-  <a href="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/ci.yml/badge.svg"/></a>
+  <a href="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/ci.yml/badge.svg?event=pull_request"/></a>
   <a href="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/deploy.yml"><img alt="Déploiement" src="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/deploy.yml/badge.svg"/></a>
   <a href="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/android.yml"><img alt="Android" src="https://github.com/optimiumnexusllc/Hanyago/actions/workflows/android.yml/badge.svg"/></a>
-  <img alt="Tests" src="https://img.shields.io/badge/tests%20e2e-505%20r%C3%A9ussis-2EA44F"/>
+  <img alt="Tests" src="https://img.shields.io/badge/tests%20e2e-506%20r%C3%A9ussis-2EA44F"/>
   <img alt="Installation" src="https://img.shields.io/badge/installation-1%20commande-FF8A1F"/>
   <img alt="Pays" src="https://img.shields.io/badge/lancement-Niger-F59E0B"/>
 </p>
 
 <p align="center">
   <a href="#-aperçu">Aperçu</a> ·
-  <a href="#fonctionnalités">Fonctionnalités</a> ·
-  <a href="#paiement-mobile-money-en-ligne">Paiements</a> ·
-  <a href="#version-9--services-de-proximité">Services de proximité</a> ·
-  <a href="#envois-automatiques">Envois automatiques</a> ·
+  <a href="#-fonctionnalités">Fonctionnalités</a> ·
+  <a href="#paiement-mobile-money">Paiements</a> ·
+  <a href="#services-de-proximité">Services de proximité</a> ·
   <a href="#-architecture">Architecture</a> ·
-  <a href="#démarrage-local">Démarrage</a> ·
-  <a href="#mise-en-production">Production</a> ·
-  <a href="#-installation-tout-en-un">Installation</a> ·
+  <a href="#-démarrage-local">Démarrage</a> ·
+  <a href="#-mise-en-production">Production</a> ·
+  <a href="#-tests">Tests</a> ·
+  <a href="CHANGELOG.md">Historique</a> ·
   <a href="DEPLOIEMENT.md">Déploiement</a> ·
-  <a href="CONFIANCE-ET-SOUVERAINETE.md">Confiance &amp; souveraineté</a> ·
   <a href="SECURITY.md">Sécurité</a>
 </p>
 
 ---
+
+## Pourquoi Sonda
+
+À Niamey, la plupart des gens paient par mobile money, beaucoup de téléphones n'ont pas Internet, les boutiques vendent sur WhatsApp et la moto transporte des colis, pas des passagers. Sonda part de ces réalités :
+
+- **on commande comme on peut** : app, lien WhatsApp, USSD ou SMS, en français, haoussa ou zarma ;
+- **on paie comme on paie déjà** : les huit portefeuilles mobiles du Niger, sans espèces par défaut, et le destinataire d'un colis paie lui-même avant la remise ;
+- **le chauffeur gagne sa vie** : priorité gagnée par la qualité, forfaits sans commission, tontine, location-vente, retraits automatiques ;
+- **l'équipe pilote tout depuis le back-office**, sans toucher au serveur, et n'intervient que sur les exceptions.
 
 ## ✨ En bref
 
@@ -47,7 +56,7 @@ Plateforme de mobilité et de livraison pour Niamey et l'Afrique de l'Ouest : co
 - 📦 **Quatre services** : courses, **livraison de colis**, **déménagement** (déménageurs, étages, assurance) et **fret** (poids, volume, réservation jusqu'à 30 jours, axes Niamey–Maradi–Zinder et corridors vers les ports), avec photo du chargement et code de livraison.
 - 🤝 **Prix fixe ou négocié** : le passager propose son prix, les chauffeurs font une offre.
 - 🛡️ **Confiance** : appels masqués, selfie du chauffeur avant service, permis vérifiés, bouton SOS, suivi partagé.
-- 🔒 **Sécurité auditée** : cloisonnement strict entre marques, double authentification imposée au back-office, journal d'audit, webhooks de paiement vérifiés au montant près, jetons chiffrés dans les apps ([détails](#historique-des-versions)).
+- 🔒 **Sécurité auditée** : cloisonnement strict entre marques, double authentification imposée au back-office, journal d'audit, webhooks de paiement vérifiés au montant près, jetons chiffrés dans les apps ([historique](CHANGELOG.md)).
 - ⚖️ **Équité** : forfaits sans commission, « passager absent » sans pénalité, contestations traitées par l'équipe.
 - 🏷️ **Marque blanche** : plusieurs pays et plusieurs marques sur un seul serveur, réglés depuis le back-office.
 - 📟 **Sans smartphone ni Internet** : commande par **USSD** et par **SMS** (« TAXI Plateau > Harobanda NITA », « COLIS … > … 90123456 »), avec **choix du mobile money**, menus en français, haoussa et zarma. Code de connexion par SMS, ou par **WhatsApp** quand l'app le demande.
@@ -63,12 +72,36 @@ Plateforme de mobilité et de livraison pour Niamey et l'Afrique de l'Ouest : co
 
 ## 📸 Aperçu
 
-<sub>Captures prises sur la version actuelle (mises à jour le 13 décembre 2026), avec les données de démonstration (`npm run seed:demo` et `npm run demo:services`).</sub>
+<sub>Captures prises le 15 décembre 2026 sur la version actuelle, avec les données de démonstration (voir [Données de démonstration](#données-de-démonstration)).</sub>
 
 <p align="center"><img src="docs/images/admin-tableau-de-bord.png" alt="Tableau de bord" width="100%"/></p>
 <p align="center"><i>Tableau de bord en temps réel : courses, volume d'affaires, commission, chauffeurs en ligne, activité sur 14 jours.</i></p>
 
-### Les usagers, avec ou sans smartphone
+### Les apps client et chauffeur
+
+Charte claire, lisible en plein soleil ; seul l'écran de démarrage reste foncé, pour le symbole.
+
+<table>
+<tr>
+<td width="20%" align="center"><img src="docs/images/app-client-demarrage.jpg" alt="Démarrage de l'app client"/><br/><sub><b>Démarrage</b> : le S se trace, le soleil se lève</sub></td>
+<td width="20%" align="center"><img src="docs/images/app-client-accueil.jpg" alt="Accueil client"/><br/><sub><b>Accueil</b> : services et « Où allons-nous ? »</sub></td>
+<td width="20%" align="center"><img src="docs/images/app-client-services.jpg" alt="Services de proximité"/><br/><sub><b>Services</b> : WhatsApp, gaz, cars, fret, école…</sub></td>
+<td width="20%" align="center"><img src="docs/images/app-client-mon-compte.jpg" alt="Mon compte"/><br/><sub><b>Mon compte</b> : tout en un écran</sub></td>
+<td width="20%" align="center"><img src="docs/images/app-client-travaillez-comme-chauffeur.jpg" alt="Travaillez comme chauffeur"/><br/><sub><b>Travaillez comme chauffeur</b> : du client au chauffeur</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="33%" align="center"><img src="docs/images/app-chauffeur-demarrage.jpg" alt="Démarrage de l'app chauffeur" width="220"/><br/><sub><b>App chauffeur</b> : symbole orangé, pour la distinguer</sub></td>
+<td width="33%" align="center"><img src="docs/images/app-chauffeur-bandeau.jpg" alt="Bandeau chauffeur" width="220"/><br/><sub><b>Bandeau</b> : priorité, gains et courses du jour</sub></td>
+<td width="33%" align="center"><img src="docs/images/app-chauffeur-plus-de-services.jpg" alt="Plus de services chauffeur" width="220"/><br/><sub><b>Plus de services</b> : fret, départs, école, tontine, location-vente</sub></td>
+</tr>
+</table>
+
+<sub>Captures des apps produites par la CI à chaque modification (`flutter test --update-goldens test_captures`, tests de widgets avec les vraies polices).</sub>
+
+### Sans application ni smartphone
 
 <table>
 <tr>
@@ -81,7 +114,7 @@ Plateforme de mobilité et de livraison pour Niamey et l'Afrique de l'Ouest : co
 - le client d'une boutique commande depuis WhatsApp ou Facebook ;
 - n'importe quel téléphone commande par **USSD** ou par **SMS** (ci-dessous).
 
-Le fond de carte des captures est illustratif. En production, il vient d'OpenStreetMap ou de votre serveur de tuiles.
+Le fond de carte n'apparaît pas dans la capture du suivi (prise sans accès aux serveurs de tuiles) ; en production, il vient d'OpenStreetMap, de CARTO ou de votre serveur de tuiles.
 
 </sub></td>
 </tr>
@@ -147,47 +180,11 @@ Le fond de carte des captures est illustratif. En production, il vient d'OpenStr
 
 ### 🎨 Identité visuelle
 
-<p align="center"><img src="docs/images/identite-visuelle.png" alt="Identité visuelle" width="100%"/></p>
+<p align="center"><img src="docs/images/identite-visuelle.png" alt="Identité visuelle de Sonda" width="100%"/></p>
 
-Logos vectoriels, icônes des stores, favicons et image de partage dans [`brand/`](brand/).
+Un **S tracé comme une route qui serpente** jusqu'au soleil du Sahel ; le « a » final du logotype, en vert, marque la destination. Logos vectoriels, icônes des stores, favicons et image de partage dans [`brand/`](brand/) ; le nom et ses vérifications dans [NOM-ET-NUMEROLOGIE.md](NOM-ET-NUMEROLOGIE.md).
 
-## 🧱 Architecture
-
-```mermaid
-flowchart LR
-  P[📱 App passager<br/>Flutter] -- HTTPS + WebSocket --> API
-  D[🏍️ App chauffeur<br/>Flutter] -- HTTPS + WebSocket --> API
-  B[🖥️ Back-office<br/>React] -- HTTPS --> API
-  T[🔗 Suivi partagé · commande WhatsApp<br/>pages web] --> API
-  U[📟 Téléphone simple<br/>USSD · SMS] -- passerelle opérateur --> API
-  subgraph Serveur["Serveur (Docker + Caddy HTTPS)"]
-    API[API NestJS<br/>attribution · tarifs · paiements · sécurité<br/>services de proximité · planificateur]
-    API --> PG[(PostgreSQL)]
-    API --> R[(Redis<br/>positions GEO · verrous · temps réel)]
-  end
-  API -- webhooks signés par marque --> MM[💳 Mobile money et carte<br/>Airtel · Moov Flooz · Zamani · Wave<br/>iPayMoney · Moneroo · FedaPay]
-  API --> AT[📶 Recharges crédit / data]
-  API --> SMS[✉️ SMS / appels masqués]
-  API --> FCM[🔔 Notifications push]
-```
-
-```
-sonda/
-├── backend/   API NestJS + PostgreSQL + Redis + temps réel Socket.IO
-├── admin/     Back-office React (tableau de bord, carte en direct, chauffeurs, tarifs, marques…)
-├── mobile/    Apps Flutter : packages/sonda_core (partagé), apps/passenger, apps/driver
-├── brand/     Logos, icônes, favicons, images de partage
-├── docs/      Captures d'écran (régénérées sur les données de démonstration)
-├── deploy/    Production : install.sh (tout-en-un), compose, Caddy, scripts (déploiement, retour arrière, sauvegardes)
-├── .github/   CI, déploiement continu, surveillance, apps Android, Dependabot
-├── Makefile   Raccourcis (make aide)
-```
-
-> 🛣️ **Le nom** : Sonda (anciennement HanyaGo), un S tracé comme une route qui serpente vers le soleil ; SONDA = 17/8 en numérologie pythagoricienne, comme TaaGo. Voir [NOM-ET-NUMEROLOGIE.md](NOM-ET-NUMEROLOGIE.md).
->
-> 🌍 **Marque sœur** : [TaaGo](https://github.com/optimiumnexusllc/TaaGo), la même plateforme au Mali.
-
-## Fonctionnalités
+## 🧩 Fonctionnalités
 
 | | |
 |---|---|
@@ -198,40 +195,82 @@ sonda/
 | **Argent** | Commission configurable par marque. Course en espèces : la commission est débitée du chauffeur. Course payée en ligne : la part du chauffeur lui est créditée. Part reversée aux parcs (flottes). Solde minimum avant blocage |
 | **Paiements** | Au Niger : Airtel Money, Moov Money (Flooz), Zamani Cash, MyNita, Amanata, Wave, Coris Money, Al Izza, carte ; espèces désactivées par défaut. Autres pays : Orange Money, Moov Money, Wave, Sama Money, MTN MoMo. En direct : Airtel Money, Wave Checkout, Orange Money Web Pay. Agrégateurs : iPayMoney, Moneroo, FedaPay, CinetPay, PayDunya. Sans API : code marchand validé par l'équipe. Secours automatique, montants min./max., identifiants chiffrés par marque, webhooks signés puis revérifiés, protégés contre les doublons. **Envois automatiques** (reversements, retraits, récompenses) avec plafonds et rapprochement |
 | **Moyens de paiement** (back-office) | Moyens proposés et leur ordre, fournisseur principal et de secours, connexions en mode test ou production avec bouton « Tester », URL de notification à copier, santé des encaissements, paiements par code marchand à vérifier |
-| **Services de proximité** | USSD et SMS, liens de vente WhatsApp, gaz et eau, points relais, transport scolaire, offres de saison, convois, cars et taxis collectifs, colis par car, bourse de fret avec suivi hors réseau, tontine, location-vente, partage des bénéfices (voir la [version 9](#version-9--services-de-proximité)) |
+| **Services de proximité** | USSD et SMS, liens de vente WhatsApp, gaz et eau, points relais, transport scolaire, offres de saison, convois, cars et taxis collectifs, colis par car, bourse de fret avec suivi hors réseau, tontine, location-vente, partage des bénéfices (voir [Services de proximité](#services-de-proximité)) |
 | **White label** | Chaque marque a son pays, sa devise, son indicatif, son fuseau, ses langues, ses couleurs, son logo, ses moyens de paiement, sa commission et son support. Les apps lisent leur configuration au démarrage |
 | **Back-office** | Tableau de bord en temps réel, carte en direct, courses, chauffeurs (documents, validation, solde), passagers, paiements, reversements commerçants, services de proximité, tarifs, promos, SOS, marques avec aperçu de l'app, équipe et rôles, journal d'audit |
 | **Sécurité** | JWT avec renouvellement, limite de requêtes sur les OTP, rôles (superadmin, admin, support, gestionnaire de parc), documents privés servis par liens signés et expirants, journal d'audit |
 
-## Version 7 : confiance, conformité, équité
+### Recherche de chauffeurs et parcours de course
 
-Ces ajouts répondent aux points où les grandes plateformes sont le plus critiquées en Afrique. Détails et réglages : [CONFIANCE-ET-SOUVERAINETE.md](CONFIANCE-ET-SOUVERAINETE.md).
+Quand une course est commandée, la plateforme cherche les chauffeurs **en ligne, libres et de la bonne catégorie** autour du point de départ, à partir des positions GPS que leur application envoie en continu (index géographique Redis), dans un rayon de 5 km puis 10 km. Elle les classe comme le font les grands services de VTC :
 
-| | |
+- **Qui arrivera le plus vite** : temps estimé pour rejoindre le client (détour de la route compris), pénalité pour un véhicule qui roule dans l'autre sens.
+- **Priorité du chauffeur** : points gagnés avec la note des passagers, le taux de courses acceptées et l'ancienneté, perdus avec les désistements. Un point vaut 15 secondes d'avance ; le chauffeur voit le détail dans « Ma priorité ».
+- **Commandes en chaîne** : un chauffeur qui dépose son client à moins de 1,5 km reçoit une course qui démarre à moins de 2 km de là. Elle s'active à la fin de la course en cours. L'acceptation et la fin de course sont atomiques (scripts Redis).
+- L'offre va à un chauffeur à la fois (15 s pour accepter), puis au suivant ; en mode « prix proposé », aux 15 meilleurs en même temps.
+
+Côté passager et côté chauffeur :
+
+- **Avant de commander** : les voitures libres autour (positions ramenées à une grille de 200 m, aucune si moins de 2) et « voiture à N min » par catégorie (`GET /rides/nearby`, réservé aux passagers, limité).
+- **Heure d'arrivée annoncée** à l'acceptation ; si le chauffeur a plus de 3 minutes de retard, l'annulation est gratuite.
+- **Attente au départ** : minutes gratuites par catégorie (3 par défaut), puis la minute est facturée (15 au plus) et ajoutée au prix. Elle ne compte que si le chauffeur s'est déclaré arrivé à moins de 500 m du client. Réglable par catégorie et désactivable par marque (`paidWaiting`, `chainOrders`).
+- **Destinations proposées** : favoris et lieux où le passager va souvent à cette heure-ci (`GET /me/destinations`).
+
+### Un compte, deux applications
+
+Charte **claire** : fonds blancs et gris très clairs, texte foncé, couleurs de la marque en accent, carte en couleurs (CARTO Voyager) lisible en plein soleil ; l'écran de démarrage reste foncé. Comme chez Yango, il y a **deux applications** : l'app client, légère, pour commander ; l'app chauffeur, avec le GPS en continu, pour travailler. **Un même numéro sert dans les deux** : un chauffeur peut commander comme client (jamais sa propre course), chaque app garde son rôle et ses notifications.
+
+- **Accueil client** : tuiles de services (Course « à partir de N min », Livraison, Déménagement, Fret, Plus), grande barre « Où allons-nous ? », favoris et destinations fréquentes ; voitures libres autour sur la carte.
+- **Mon compte** : historique, assistance, services, profil, réductions, paiement à la livraison, **Travaillez comme chauffeur**, Devenir partenaire, sécurité, et la **fiabilité du client** (« Top ! Peu d'annulations ») : au-delà de 25 % d'annulations après l'acceptation d'un chauffeur, la recherche démarre 8 secondes plus tard.
+- **Travaillez comme chauffeur** : les étapes et les conditions, puis l'app chauffeur s'ouvre (lien `<marque>-driver://open`) ou se télécharge (lien réglé dans la console, « Marques »).
+- **App chauffeur** : bandeau priorité, gains et courses du jour ; « Ma priorité » détaille les points.
+
+### Inscriptions, partenaires et webhooks
+
+Les parcours complets (chauffeur, livreur, camionneur, partenaires, clients, console) sont décrits pas à pas dans le document « Workflows TaaGo et Sonda ».
+
+- **Dossier du chauffeur, du livreur ou du camionneur** : l'app affiche « Mon dossier », une liste de contrôle (`GET /driver/me/checklist`) qui dit ce qui manque et qui doit agir. La console montre l'avancement dans la file de validation. Avec `strictOnboarding` (actif par défaut), la validation est refusée tant qu'une pièce manque. Refus et suspension exigent un motif, envoyé par notification et SMS, comme toute pièce refusée.
+- **Permis** : une classe lourde ajoutée après la validation est contrôlée contre la catégorie du permis ; un permis refusé met le chauffeur hors ligne ; un permis expiré ne peut pas être déclaré vérifié.
+- **Candidatures partenaires** : point relais, parc, vendeur, opérateur de ligne, transport scolaire, transporteur, commerçant candidatent depuis l'app (« Devenir partenaire »). L'équipe décide dans « Candidatures partenaires » ; un point relais ou un parc accepté est créé aussitôt. Chaque décision est journalisée.
+- **Gestionnaire de parc** : un espace « Mon parc » (chauffeurs, courses de la semaine, note, solde) et des reversements plafonnés au solde. La part d'un parc reste entre 0 et 50 %.
+- **Webhooks sortants** (`PUT /me/webhook`) : `ride.accepted`, `ride.started`, `ride.completed`, `ride.cancelled`, `cod.paid`, `sale_order.created`. Chaque envoi est signé (`X-Signature: t=…,v1=HMAC-SHA256(t.corps)`), va seulement vers une adresse https publique (vérifiée à la connexion), est retenté deux fois puis mis en pause après 20 échecs.
+- **Codes de retrait et de livraison** (relais, colis de car, fret) : bloqués après 5 erreurs en une heure, essais comptés avant la comparaison.
+
+### Paiement mobile money
+
+Le client paie dans l'application, sur la page de suivi ou depuis un lien WhatsApp avec le moyen qu'il utilise déjà. Tout se règle dans **Back-office > Moyens de paiement**, marque par marque, sans toucher au serveur.
+
+**Au Niger (Sonda)**
+
+| Moyen | En direct chez l'opérateur | Par un agrégateur | Sans API |
+|---|---|---|---|
+| Airtel Money | Airtel Money Open API (validation sur le téléphone, envois automatiques) | iPayMoney, Moneroo, FedaPay | code marchand |
+| Moov Money (Flooz) | | iPayMoney | code marchand |
+| Zamani Cash (ex-Orange Money) | | iPayMoney, Moneroo | code marchand |
+| MyNita | | Moneroo | code marchand |
+| Amanata | | Moneroo | code marchand |
+| Wave | Wave Checkout (dès l'ouverture de votre compte marchand au Niger) | | code marchand |
+| Coris Money | | | code marchand |
+| Al Izza Business Pay | | | code marchand |
+| Carte bancaire | | iPayMoney, Moneroo, FedaPay | |
+
+Ce sont les huit émetteurs de monnaie électronique du Niger (liste BCEAO de février 2026). iPayMoney est l'agrégateur nigérien agréé comme établissement de paiement ; Moneroo couvre aussi MyNita et Amanata. Les espèces sont désactivées par défaut : l'équipe peut les réactiver dans le back-office. Au Mali, [TaaGo](https://github.com/optimiumnexusllc/TaaGo) propose Orange Money, Moov Money, Wave, Sama Money et la carte. Le même code sert les deux pays : la liste des fournisseurs s'adapte au pays de la marque.
+
+| | Comment ça marche |
 |---|---|
-| **Appels masqués** | Passager et chauffeur s'appellent via la plateforme : aucun numéro n'apparaît dans l'app ni dans l'API. Le chauffeur peut aussi joindre le proche transporté et le destinataire d'un colis. Appels limités à la course et aux 2 h suivantes (objet oublié), 8 appels maximum par course. Fournisseurs : Africa's Talking ou Twilio |
-| **Selfie chauffeur** | Exigé avant de passer en ligne, valable 12 h (réglable). Consigne de geste tirée au hasard et à usage unique : une ancienne photo ne passe pas. Revue humaine ou service de comparaison faciale. Un refus déconnecte le chauffeur sur-le-champ |
-| **Selfie passager** | En option par marque, avant la 1re course. Le chauffeur voit le badge « identité vérifiée » |
-| **Permis vérifiés** | Un chauffeur ne peut pas être validé tant que son permis n'a pas été vérifié auprès de l'autorité, avec la référence de la réponse. Permis ou assurance expirés : passage en ligne refusé, déconnexion automatique, rappels à J-30, J-7 et J-1. Export CSV pour les autorités |
-| **Équité chauffeurs** | « Passager absent » clôt la course sans pénalité après 5 min d'attente et verse les frais d'attente. Contestations (commission, pénalité, frais, note…) traitées dans le back-office avec remboursement tracé. Commission affichée sur chaque course |
-| **Effet de réseau** | Carte des zones où des passagers attendent ou n'ont pas trouvé de chauffeur dans l'heure, mise à jour chaque minute dans l'app chauffeur |
-| **Souveraineté** | Région d'hébergement déclarée, serveur de cartes configurable (auto-hébergeable), polices embarquées dans l'app (plus aucun appel à Google Fonts), export complet de ses données par chaque utilisateur |
-| **Conformité** | Raison sociale et n° d'autorisation d'exploiter affichés dans les apps |
+| **Connexions** | Un fournisseur par carte : identifiants, mode **test** (bac à sable) ou **production**, bouton **Tester la connexion** (appel authentifié, résultat mémorisé). Les valeurs secrètes sont chiffrées en base (AES-256-GCM) et ne sont plus jamais affichées : seuls leurs 4 derniers caractères le sont. Chaque modification est journalisée, sans les valeurs |
+| **Moyens proposés** | Pour chaque moyen : libellé, fournisseur principal, **fournisseur de secours**, montants minimum et maximum, ordre d'affichage dans les apps. Une couverture non annoncée par le fournisseur déclenche un avertissement |
+| **Secours automatique** | Si le fournisseur principal est injoignable ou refuse de créer le paiement, le secours prend le relais dans la même seconde. Le paiement garde la trace de la bascule |
+| **Notifications** | Une URL par marque et par fournisseur (`/payments/webhook/<fournisseur>/t/<marque>`). La signature est vérifiée avec les identifiants de la marque (secret iPayMoney, HMAC Moneroo et Wave), puis le statut et le montant sont **revérifiés auprès du fournisseur** avant tout crédit. iPayMoney n'ayant pas d'API de statut publiée, son webhook signé fait foi |
+| **Code marchand** | Pour un opérateur sans API ou en attendant un contrat : le client paie le numéro marchand Zamani Cash ou Flooz par USSD, puis saisit la référence du SMS sur une page légère. Le paiement passe « à vérifier », l'équipe valide après contrôle du relevé. Une référence ne sert qu'une fois |
+| **Santé** | Par fournisseur et par moyen : taux de réussite, refus, abandons, délai médian de confirmation, dernier succès, motifs de refus, paiements sauvés par le secours |
+| **Compatibilité** | Sans connexion dans le back-office, les clés du fichier `.env` continuent de servir. Le bilan de mise en service vérifie chaque moyen actif : connexion en production, dernier test réussi |
 
-## Version 8 : colis, déménagement, fret
+<p align="center"><img src="docs/images/paiement-code-marchand.png" alt="Paiement par code marchand" width="300"/><br/><sub>Paiement Zamani Cash par code marchand : numéro, consignes et référence du SMS, sur une page qui tient en 3G.</sub></p>
 
-| | |
-|---|---|
-| **Quatre services** | Course, colis, déménagement, fret : chaque catégorie de véhicule déclare les services qu'elle assure, l'app ne propose que les véhicules adaptés |
-| **Flotte utilitaire** | Camionnette 12 m³ / 1,2 t, camion de déménagement 20 m³ / 3,5 t, porteur 10 t, semi-remorque 30 t (tarifs et capacités réglables dans *Villes & tarifs*) |
-| **Prix transparent** | Trajet + déménageurs (par personne) + étages sans ascenseur + assurance facultative en % de la valeur déclarée ; détail affiché avant de commander, conservé au prix final |
-| **Capacité** | Un véhicule trop petit (poids, volume, déménageurs) n'est pas proposé ; la raison est expliquée ; chargement hors flotte refusé clairement |
-| **Preuves** | Photo du chargement obligatoire avant le départ et à la livraison (chiffrées, liens signés), code de livraison remis par le client ou son contact à l'arrivée |
-| **Permis poids lourd** | Un chauffeur ne peut être validé sur un camion sans la catégorie exigée (C, CE) |
-| **Réservation longue** | Déménagements et fret réservables jusqu'à 30 jours à l'avance ; prix négociable pour les gros transports |
-| **Options de marque** | Déménagement et fret activables séparément pour chaque marque et chaque pays |
+> **À faire de votre côté** : ouvrir les comptes marchands (Airtel Money, iPayMoney, et Wave dès son ouverture au Niger), saisir leurs clés en mode test, faire un paiement réel de 100 F, puis passer en production. Les champs d'API suivent la documentation publique de chaque fournisseur ; votre contrat peut les faire varier, d'où le test systématique.
 
-## Paiement à la livraison (contre-remboursement)
+### Colis payé à la livraison
 
 C'est le premier besoin des boutiques en ligne et des vendeurs sur WhatsApp et Facebook à Niamey : le client paie le colis à la livraison.
 
@@ -270,45 +309,11 @@ Envoi ── automatique vers le mobile money du commerçant (l'équipe ne trait
 
 > Paiement en espèces (marque qui les accepte) : l'argent encaissé est retenu sur le portefeuille du livreur : il le reverse en rechargeant son portefeuille par mobile money, comme pour les commissions des courses en espèces. Un livreur dont le solde passe sous le seuil autorisé ne reçoit plus de courses avant d'avoir reversé.
 
-## Paiement mobile money en ligne
+### Services de proximité
 
-Le client paie dans l'application, sur la page de suivi ou depuis un lien WhatsApp avec le moyen qu'il utilise déjà. Tout se règle dans **Back-office > Moyens de paiement**, marque par marque, sans toucher au serveur.
+Les grandes plateformes s'arrêtent au smartphone et à la ville. Sonda va là où elles ne vont pas : les téléphones sans Internet, le commerce sur WhatsApp, les cars et les taxis collectifs, les camions sur les corridors, la vie de famille, et les chauffeurs eux-mêmes.
 
-**Au Niger (Sonda)**
-
-| Moyen | En direct chez l'opérateur | Par un agrégateur | Sans API |
-|---|---|---|---|
-| Airtel Money | Airtel Money Open API (validation sur le téléphone, envois automatiques) | iPayMoney, Moneroo, FedaPay | code marchand |
-| Moov Money (Flooz) | | iPayMoney | code marchand |
-| Zamani Cash (ex-Orange Money) | | iPayMoney, Moneroo | code marchand |
-| MyNita | | Moneroo | code marchand |
-| Amanata | | Moneroo | code marchand |
-| Wave | Wave Checkout (dès l'ouverture de votre compte marchand au Niger) | | code marchand |
-| Coris Money | | | code marchand |
-| Al Izza Business Pay | | | code marchand |
-| Carte bancaire | | iPayMoney, Moneroo, FedaPay | |
-
-Ce sont les huit émetteurs de monnaie électronique du Niger (liste BCEAO de février 2026). iPayMoney est l'agrégateur nigérien agréé comme établissement de paiement ; Moneroo couvre aussi MyNita et Amanata. Les espèces sont désactivées par défaut : l'équipe peut les réactiver dans le back-office. Au Mali, [TaaGo](https://github.com/optimiumnexusllc/TaaGo) propose Orange Money, Moov Money, Wave, Sama Money et la carte. Le même code sert les deux pays : la liste des fournisseurs s'adapte au pays de la marque.
-
-| | Comment ça marche |
-|---|---|
-| **Connexions** | Un fournisseur par carte : identifiants, mode **test** (bac à sable) ou **production**, bouton **Tester la connexion** (appel authentifié, résultat mémorisé). Les valeurs secrètes sont chiffrées en base (AES-256-GCM) et ne sont plus jamais affichées : seuls leurs 4 derniers caractères le sont. Chaque modification est journalisée, sans les valeurs |
-| **Moyens proposés** | Pour chaque moyen : libellé, fournisseur principal, **fournisseur de secours**, montants minimum et maximum, ordre d'affichage dans les apps. Une couverture non annoncée par le fournisseur déclenche un avertissement |
-| **Secours automatique** | Si le fournisseur principal est injoignable ou refuse de créer le paiement, le secours prend le relais dans la même seconde. Le paiement garde la trace de la bascule |
-| **Notifications** | Une URL par marque et par fournisseur (`/payments/webhook/<fournisseur>/t/<marque>`). La signature est vérifiée avec les identifiants de la marque (secret iPayMoney, HMAC Moneroo et Wave), puis le statut et le montant sont **revérifiés auprès du fournisseur** avant tout crédit. iPayMoney n'ayant pas d'API de statut publiée, son webhook signé fait foi |
-| **Code marchand** | Pour un opérateur sans API ou en attendant un contrat : le client paie le numéro marchand Zamani Cash ou Flooz par USSD, puis saisit la référence du SMS sur une page légère. Le paiement passe « à vérifier », l'équipe valide après contrôle du relevé. Une référence ne sert qu'une fois |
-| **Santé** | Par fournisseur et par moyen : taux de réussite, refus, abandons, délai médian de confirmation, dernier succès, motifs de refus, paiements sauvés par le secours |
-| **Compatibilité** | Sans connexion dans le back-office, les clés du fichier `.env` continuent de servir. Le bilan de mise en service vérifie chaque moyen actif : connexion en production, dernier test réussi |
-
-<p align="center"><img src="docs/images/paiement-code-marchand.png" alt="Paiement par code marchand" width="300"/><br/><sub>Paiement Zamani Cash par code marchand : numéro, consignes et référence du SMS, sur une page qui tient en 3G.</sub></p>
-
-> **À faire de votre côté** : ouvrir les comptes marchands (Airtel Money, iPayMoney, et Wave dès son ouverture au Niger), saisir leurs clés en mode test, faire un paiement réel de 100 F, puis passer en production. Les champs d'API suivent la documentation publique de chaque fournisseur ; votre contrat peut les faire varier, d'où le test systématique.
-
-## Version 9 : services de proximité
-
-Les grandes plateformes s'arrêtent au smartphone et à la ville. La version 9 va là où elles ne vont pas : les téléphones sans Internet, le commerce sur WhatsApp, les cars et les taxis collectifs, les camions sur les corridors, la vie de famille, et les chauffeurs eux-mêmes.
-
-### Pour tous, même sans smartphone
+#### Pour tous, même sans smartphone
 
 | | |
 |---|---|
@@ -318,7 +323,7 @@ Les grandes plateformes s'arrêtent au smartphone et à la ville. La version 9 v
 | **Adresse mémorisée** | Le destinataire peut, **s'il le veut**, mémoriser son lieu depuis sa page de suivi. Un expéditeur qui lui a déjà livré un colis peut ensuite y envoyer le livreur **sans jamais voir les coordonnées**. Un inconnu qui connaît seulement le numéro ne voit rien. L'adresse s'efface en un geste |
 | **Points relais** | Boutiques de quartier qui reçoivent les colis. Le destinataire retire le sien avec un code reçu par SMS, et la boutique est rémunérée à chaque remise |
 
-### Commerce
+#### Commerce
 
 | | |
 |---|---|
@@ -326,7 +331,7 @@ Les grandes plateformes s'arrêtent au smartphone et à la ville. La version 9 v
 | **Avance de trésorerie** | Jusqu'à 50 % des paiements à la livraison en route, pour les commerçants qui ont déjà 5 encaissements. Frais de 2 % ; l'avance se rembourse seule sur les encaissements suivants |
 | **Gaz et eau** | Catalogue de dépôt (bonbonnes avec échange de bouteille, packs et bidons d'eau). Le livreur encaisse la marchandise **pour le dépôt**, jamais pour l'acheteur |
 
-### Famille, saisons, événements
+#### Famille, saisons, événements
 
 | | |
 |---|---|
@@ -334,7 +339,7 @@ Les grandes plateformes s'arrêtent au smartphone et à la ville. La version 9 v
 | **Offres de saison** | Exemple : moutons de Tabaski, avec un prix par mouton ajouté au trajet sur la période de l'offre. Le prix unitaire est **toujours fixé par le serveur** |
 | **Convois** | Mariage, baptême, funérailles, délégation : de 2 à 30 véhicules réservés ensemble, avec une remise de groupe (5 % dès 3, 10 % dès 6). Tout ou rien : si un véhicule ne peut être réservé, rien n'est retenu. Une annulation libère tout le convoi |
 
-### Lignes à places
+#### Lignes à places
 
 | | |
 |---|---|
@@ -342,7 +347,7 @@ Les grandes plateformes s'arrêtent au smartphone et à la ville. La version 9 v
 | **Sotrama / taxi collectif** | Le chauffeur annonce son départ (« 4 places dans 10 min »), les passagers réservent leur place |
 | **Colis par car** | Tarif au poids et suivi public : enregistré → déposé → chargé → arrivé → retiré. Le code de retrait est envoyé au destinataire à l'arrivée et n'est jamais montré à l'expéditeur |
 
-### Fret longue distance
+#### Fret longue distance
 
 | | |
 |---|---|
@@ -351,7 +356,7 @@ Les grandes plateformes s'arrêtent au smartphone et à la ville. La version 9 v
 | **Hors réseau** | Le téléphone garde les positions sans réseau et les envoie dès qu'il le retrouve, par lots de 500. Les doublons sont écartés et les heures futures refusées. Le suivi montre les **trous de suivi** et les **points de passage** (frontières, péages, incidents), sur un lien public à partager avec le destinataire |
 | **Corridors et documents** | Frontières, documents exigés, zones sans réseau connues. Lettre de voiture, facture, déclaration en douane : joints, chiffrés, servis par liens signés |
 
-### Chauffeurs associés et fidélité
+#### Chauffeurs associés et fidélité
 
 | | |
 |---|---|
@@ -360,22 +365,12 @@ Les grandes plateformes s'arrêtent au smartphone et à la ville. La version 9 v
 | **Partage des bénéfices** | Aperçu calculé par score (courses × qualité), puis distribution définitive sur les portefeuilles |
 | **Récompenses clients** | Des points pour chaque course, échangés contre du crédit téléphonique ou de l'internet. En cas de refus, les points sont restitués |
 
-### Au Niger (Sonda)
+#### Au Niger (Sonda)
 
 - **Lignes** : Niamey–Zinder, Niamey–Maradi, Niamey–Tahoua, Niamey–Dosso, et les taxis collectifs Grand marché–Aéroport et Harobanda–Petit marché.
 - **Corridors** : Cotonou–Niamey (Malanville / Gaya), Lomé–Niamey (Cinkassé, Kantchari), Niamey–Agadez et Niamey–Zinder, avec leurs zones sans réseau connues (Tahoua–Agadez, Kantchari–Niamey…), où le suivi différé prend le relais.
 - **Zones** : Niamey, puis Kollo, Kouré, Karma, Balleyara et Dosso (sans moto à Dosso).
 - **Divers** : 14 quartiers et repères de Niamey ; **Airtel Money en direct** (API Open Airtel Africa) ; Moov Money et Zamani Cash via l'agrégateur ; récompenses Airtel et Moov ; menus USSD en haoussa et en zarma.
-
-### Mise en service
-
-L'installateur génère le secret de la passerelle USSD/SMS et termine par un **bilan de mise en service** (`scripts/mise-en-service.sh`, ou `make mise-en-service`). Il vérifie :
-- DNS, HTTPS et mode production ;
-- SMS, moyens de paiement réellement configurés et clés de chiffrement ;
-- quartiers, code USSD, données d'exemple à personnaliser ;
-- sauvegardes et espace disque.
-
-Il donne aussi les adresses à déclarer chez l'opérateur USSD, et sépare les points **bloquants** des points **conseillés**. Pendant une mise à jour, Caddy retient les requêtes jusqu'à 30 secondes au lieu de renvoyer une erreur.
 
 ### Envois automatiques
 
@@ -406,189 +401,67 @@ Plus rien n'attend l'équipe dans le cas normal : l'argent et les récompenses p
 > - **CinetPay** : certains comptes exigent une validation des transferts par e-mail, à faire désactiver par CinetPay.
 > - **Message vocal** : l'enregistrement du repère depuis l'application arrive dans une prochaine version (il s'envoie déjà par l'API).
 
-## Applications mobiles : client et chauffeur
+### Confiance, conformité, équité
 
-Charte **claire** : fonds blancs et gris très clairs, texte foncé, couleurs de la marque en accent, carte en couleurs (CARTO Voyager) lisible en plein soleil ; l'écran de démarrage reste foncé. Comme chez Yango, il y a **deux applications** : l'app client, légère, pour commander ; l'app chauffeur, avec le GPS en continu, pour travailler. **Un même numéro sert dans les deux** : un chauffeur peut commander comme client (jamais sa propre course), chaque app garde son rôle et ses notifications.
+Ces ajouts répondent aux points où les grandes plateformes sont le plus critiquées en Afrique. Détails et réglages : [CONFIANCE-ET-SOUVERAINETE.md](CONFIANCE-ET-SOUVERAINETE.md).
 
-| Accueil client | Mon compte | Travaillez comme chauffeur | Bandeau chauffeur |
-|---|---|---|---|
-| ![Accueil client](docs/images/app-client-accueil.jpg) | ![Mon compte](docs/images/app-client-mon-compte.jpg) | ![Travaillez comme chauffeur](docs/images/app-client-travaillez-comme-chauffeur.jpg) | ![Bandeau chauffeur](docs/images/app-chauffeur-bandeau.jpg) |
-
-- **Accueil client** : tuiles de services (Course « à partir de N min », Livraison, Déménagement, Fret, Plus), grande barre « Où allons-nous ? », favoris et destinations fréquentes ; voitures libres autour sur la carte.
-- **Mon compte** : historique, assistance, services, profil, réductions, paiement à la livraison, **Travaillez comme chauffeur**, Devenir partenaire, sécurité, et la **fiabilité du client** (« Top ! Peu d'annulations ») : au-delà de 25 % d'annulations après l'acceptation d'un chauffeur, la recherche démarre 8 secondes plus tard.
-- **Travaillez comme chauffeur** : les étapes et les conditions, puis l'app chauffeur s'ouvre (lien `<marque>-driver://open`) ou se télécharge (lien réglé dans la console, « Marques »).
-- **App chauffeur** : bandeau priorité, gains et courses du jour ; « Ma priorité » détaille les points.
-
-Les captures sont produites par la CI (`flutter test --update-goldens test_captures`, tests de widgets avec les vraies polices).
-
-## Recherche de chauffeurs et parcours de course
-
-Quand une course est commandée, la plateforme cherche les chauffeurs **en ligne, libres et de la bonne catégorie** autour du point de départ, à partir des positions GPS que leur application envoie en continu (index géographique Redis), dans un rayon de 5 km puis 10 km. Elle les classe comme le font les grands services de VTC :
-
-- **Qui arrivera le plus vite** : temps estimé pour rejoindre le client (détour de la route compris), pénalité pour un véhicule qui roule dans l'autre sens.
-- **Priorité du chauffeur** : points gagnés avec la note des passagers, le taux de courses acceptées et l'ancienneté, perdus avec les désistements. Un point vaut 15 secondes d'avance ; le chauffeur voit le détail dans « Ma priorité ».
-- **Commandes en chaîne** : un chauffeur qui dépose son client à moins de 1,5 km reçoit une course qui démarre à moins de 2 km de là. Elle s'active à la fin de la course en cours. L'acceptation et la fin de course sont atomiques (scripts Redis).
-- L'offre va à un chauffeur à la fois (15 s pour accepter), puis au suivant ; en mode « prix proposé », aux 15 meilleurs en même temps.
-
-Côté passager et côté chauffeur :
-
-- **Avant de commander** : les voitures libres autour (positions ramenées à une grille de 200 m, aucune si moins de 2) et « voiture à N min » par catégorie (`GET /rides/nearby`, réservé aux passagers, limité).
-- **Heure d'arrivée annoncée** à l'acceptation ; si le chauffeur a plus de 3 minutes de retard, l'annulation est gratuite.
-- **Attente au départ** : minutes gratuites par catégorie (3 par défaut), puis la minute est facturée (15 au plus) et ajoutée au prix. Elle ne compte que si le chauffeur s'est déclaré arrivé à moins de 500 m du client. Réglable par catégorie et désactivable par marque (`paidWaiting`, `chainOrders`).
-- **Destinations proposées** : favoris et lieux où le passager va souvent à cette heure-ci (`GET /me/destinations`).
-
-## Inscriptions, partenaires et webhooks
-
-Les parcours complets (chauffeur, livreur, camionneur, partenaires, clients, console) sont décrits pas à pas dans le document « Workflows TaaGo et Sonda ».
-
-- **Dossier du chauffeur, du livreur ou du camionneur** : l'app affiche « Mon dossier », une liste de contrôle (`GET /driver/me/checklist`) qui dit ce qui manque et qui doit agir. La console montre l'avancement dans la file de validation. Avec `strictOnboarding` (actif par défaut), la validation est refusée tant qu'une pièce manque. Refus et suspension exigent un motif, envoyé par notification et SMS, comme toute pièce refusée.
-- **Permis** : une classe lourde ajoutée après la validation est contrôlée contre la catégorie du permis ; un permis refusé met le chauffeur hors ligne ; un permis expiré ne peut pas être déclaré vérifié.
-- **Candidatures partenaires** : point relais, parc, vendeur, opérateur de ligne, transport scolaire, transporteur, commerçant candidatent depuis l'app (« Devenir partenaire »). L'équipe décide dans « Candidatures partenaires » ; un point relais ou un parc accepté est créé aussitôt. Chaque décision est journalisée.
-- **Gestionnaire de parc** : un espace « Mon parc » (chauffeurs, courses de la semaine, note, solde) et des reversements plafonnés au solde. La part d'un parc reste entre 0 et 50 %.
-- **Webhooks sortants** (`PUT /me/webhook`) : `ride.accepted`, `ride.started`, `ride.completed`, `ride.cancelled`, `cod.paid`, `sale_order.created`. Chaque envoi est signé (`X-Signature: t=…,v1=HMAC-SHA256(t.corps)`), va seulement vers une adresse https publique (vérifiée à la connexion), est retenté deux fois puis mis en pause après 20 échecs.
-- **Codes de retrait et de livraison** (relais, colis de car, fret) : bloqués après 5 erreurs en une heure, essais comptés avant la comparaison.
-
-## Historique des versions
-
-<details open>
-<summary><b>Niger : motos pour les colis, 100 % mobile money (décembre 2026)</b></summary>
-
-| Domaine | Changement |
+| | |
 |---|---|
-| Motos | La moto ne propose plus de course de passager : colis uniquement (USSD, SMS, application, convois). Pas de moto vers une ville où elle est interdite (Dosso) |
-| Paiements | MyNita et Amanata ajoutés et activés ; Coris Money et Al Izza prêts (code marchand, activés une fois les numéros saisis) ; espèces désactivées par défaut au Niger ; « Payer en espèces » refusé au livreur quand la marque ne les accepte pas |
-| Colis | Paiement par le destinataire, par lien signé ; séquestre jusqu'à la remise ; remise bloquée tant que le colis n'est pas payé ; renvoi du lien par le livreur |
-| Courses | Paiement refusé : le passager relance avec le même portefeuille ou un autre (`POST /rides/:id/pay`) ; plus de repli en espèces au Niger |
-| Paiements, suite | Demande annulée chez nous mais validée ensuite chez l'opérateur, ou second paiement d'une course déjà réglée : « à vérifier », remboursement signalé à l'équipe ; une relance à la fois ; recherche de chauffeur élargie quand personne ne passe les filtres |
-| Sans smartphone | USSD « Commander un taxi » et « Payer avec » ; SMS avec le portefeuille en dernier mot |
-| Connexion | Code par WhatsApp (API WhatsApp Cloud) quand l'app le demande, repli automatique par SMS ; SMS par défaut |
-| Zones | Kollo, Kouré, Karma, Balleyara, Dosso |
+| **Appels masqués** | Passager et chauffeur s'appellent via la plateforme : aucun numéro n'apparaît dans l'app ni dans l'API. Le chauffeur peut aussi joindre le proche transporté et le destinataire d'un colis. Appels limités à la course et aux 2 h suivantes (objet oublié), 8 appels maximum par course. Fournisseurs : Africa's Talking ou Twilio |
+| **Selfie chauffeur** | Exigé avant de passer en ligne, valable 12 h (réglable). Consigne de geste tirée au hasard et à usage unique : une ancienne photo ne passe pas. Revue humaine ou service de comparaison faciale. Un refus déconnecte le chauffeur sur-le-champ |
+| **Selfie passager** | En option par marque, avant la 1re course. Le chauffeur voit le badge « identité vérifiée » |
+| **Permis vérifiés** | Un chauffeur ne peut pas être validé tant que son permis n'a pas été vérifié auprès de l'autorité, avec la référence de la réponse. Permis ou assurance expirés : passage en ligne refusé, déconnexion automatique, rappels à J-30, J-7 et J-1. Export CSV pour les autorités |
+| **Équité chauffeurs** | « Passager absent » clôt la course sans pénalité après 5 min d'attente et verse les frais d'attente. Contestations (commission, pénalité, frais, note…) traitées dans le back-office avec remboursement tracé. Commission affichée sur chaque course |
+| **Effet de réseau** | Carte des zones où des passagers attendent ou n'ont pas trouvé de chauffeur dans l'heure, mise à jour chaque minute dans l'app chauffeur |
+| **Souveraineté** | Région d'hébergement déclarée, serveur de cartes configurable (auto-hébergeable), polices embarquées dans l'app (plus aucun appel à Google Fonts), export complet de ses données par chaque utilisateur |
+| **Conformité** | Raison sociale et n° d'autorisation d'exploiter affichés dans les apps |
 
-</details>
+### Déménagement et fret
 
-<details>
-<summary><b>Quatrième audit : sécurité, argent et apps mobiles (décembre 2026)</b></summary>
-
-Revue complète (sécurité, logique, architecture, interfaces, preuves de test, conformité), puis corrections dans les deux plateformes.
-
-| Domaine | Correction |
+| | |
 |---|---|
-| Argent | La tontine ne verse plus que les cotisations réellement prélevées ; retraits, avances, achats de forfaits et cagnottes verrouillés contre les demandes simultanées ; exposition du paiement à la livraison plafonnée par chauffeur |
-| Paiements | Un succès d'agrégateur n'est crédité qu'avec le montant complet, sinon il passe « À vérifier » ; un envoi d'argent à la réponse ambiguë reste « en cours » et n'est jamais renvoyé ; adresses d'API limitées aux domaines officiels |
-| Marques | Un administrateur ne voit et ne modifie que sa marque ; moyens de paiement et commission réservés au super-administrateur ; crédit manuel plafonné |
-| Back-office | Double authentification imposée dès la connexion, journal d'audit de toutes les modifications (secrets masqués), liens piégés neutralisés |
-| Comptes | Codes de démarrage et de livraison bloqués après 5 erreurs, limites des codes SMS atomiques, verrouillage de connexion par adresse IP |
-| Données personnelles | Notifications sans nom, prénom d'enfant, numéro ni ville ; historiques sans codes ni numéros |
-| Production | L'API refuse de démarrer avec un secret faible, le simulateur de paiement actif ou un CORS ouvert ; fichiers téléversés inclus dans la sauvegarde hors serveur |
-| Apps mobiles | Jetons de session chiffrés (Keystore, Trousseau), sauvegarde Android et trafic HTTP en clair désactivés, publication refusée sans API en https, premiers tests Flutter |
+| **Quatre services** | Course, colis, déménagement, fret : chaque catégorie de véhicule déclare les services qu'elle assure, l'app ne propose que les véhicules adaptés |
+| **Flotte utilitaire** | Camionnette 12 m³ / 1,2 t, camion de déménagement 20 m³ / 3,5 t, porteur 10 t, semi-remorque 30 t (tarifs et capacités réglables dans *Villes & tarifs*) |
+| **Prix transparent** | Trajet + déménageurs (par personne) + étages sans ascenseur + assurance facultative en % de la valeur déclarée ; détail affiché avant de commander, conservé au prix final |
+| **Capacité** | Un véhicule trop petit (poids, volume, déménageurs) n'est pas proposé ; la raison est expliquée ; chargement hors flotte refusé clairement |
+| **Preuves** | Photo du chargement obligatoire avant le départ et à la livraison (chiffrées, liens signés), code de livraison remis par le client ou son contact à l'arrivée |
+| **Permis poids lourd** | Un chauffeur ne peut être validé sur un camion sans la catégorie exigée (C, CE) |
+| **Réservation longue** | Déménagements et fret réservables jusqu'à 30 jours à l'avance ; prix négociable pour les gros transports |
+| **Options de marque** | Déménagement et fret activables séparément pour chaque marque et chaque pays |
 
-`npm run test:e2e` : 18 tests unitaires et **378 vérifications** de bout en bout, dont 29 dédiées à l'audit ; 16 tests Flutter en CI.
+## 🧱 Architecture
 
-</details>
+```mermaid
+flowchart LR
+  P[📱 App passager<br/>Flutter] -- HTTPS + WebSocket --> API
+  D[🏍️ App chauffeur<br/>Flutter] -- HTTPS + WebSocket --> API
+  B[🖥️ Back-office<br/>React] -- HTTPS --> API
+  T[🔗 Suivi partagé · commande WhatsApp<br/>pages web] --> API
+  U[📟 Téléphone simple<br/>USSD · SMS] -- passerelle opérateur --> API
+  subgraph Serveur["Serveur (Docker + Caddy HTTPS)"]
+    API[API NestJS<br/>attribution · tarifs · paiements · sécurité<br/>services de proximité · planificateur]
+    API --> PG[(PostgreSQL)]
+    API --> R[(Redis<br/>positions GEO · verrous · temps réel)]
+  end
+  API -- webhooks signés par marque --> MM[💳 Mobile money et carte<br/>Airtel · Moov Flooz · Zamani · Wave<br/>iPayMoney · Moneroo · FedaPay]
+  API --> AT[📶 Recharges crédit / data]
+  API --> SMS[✉️ SMS / appels masqués]
+  API --> FCM[🔔 Notifications push]
+```
 
-<details>
-<summary><b>Version 6 : sécurité avancée (troisième audit)</b></summary>
+```
+sonda/
+├── backend/   API NestJS + PostgreSQL + Redis + temps réel Socket.IO
+├── admin/     Back-office React (tableau de bord, carte en direct, chauffeurs, tarifs, marques…)
+├── mobile/    Apps Flutter : packages/sonda_core (partagé), apps/passenger, apps/driver
+├── brand/     Logos, icônes, favicons, images de partage
+├── docs/      Captures d'écran (régénérées sur les données de démonstration)
+├── deploy/    Production : install.sh (tout-en-un), compose, Caddy, scripts (déploiement, retour arrière, sauvegardes)
+├── .github/   CI, déploiement continu, surveillance, apps Android, Dependabot
+├── Makefile   Raccourcis (make aide)
+```
 
-| Domaine | Correction |
-|---|---|
-| Notifications | Plus aucune adresse, aucun nom, aucun code ni contenu de message dans les notifications (écran verrouillé, serveurs Google/Apple). Filtre central des données jointes |
-| Clé Firebase | Secret Docker plutôt que variable d'environnement, rôle minimal, rotation tous les 90 jours (`SECURITY.md`) |
-| Vol de session | Jetons de renouvellement à usage unique. Un jeton volé puis rejoué coupe toutes les sessions du compte |
-| Back-office | Double authentification par application (TOTP, QR code), anti-rejeu des codes, secret chiffré en base ; activation imposable (`ADMIN_2FA_REQUIRED`) |
-| Données sensibles | Pièces d'identité et permis chiffrés sur le disque (AES-256-GCM) : un vol du disque ou d'une sauvegarde ne les expose pas |
-| Multi-serveurs | Limitation de débit stockée dans Redis : les limites restent globales avec plusieurs instances et survivent aux redémarrages |
-| Serveur web | En-têtes de sécurité stricts sur le back-office (CSP, anti-clickjacking, permissions) |
-| Mobile | Réessais automatiques des lectures sur réseau instable, jamais des actions qui changent l'état d'une course ou d'un paiement |
-
-`npm run test:e2e` lance cinq suites : 22 + 30 + 14 + 17 + 21 = **104 vérifications**.
-
-</details>
-
-<details>
-<summary><b>Version 5 : anti-fraude et terrain (second audit)</b></summary>
-
-| Domaine | Correction |
-|---|---|
-| Fraude SMS | Seuls les numéros du pays de la marque sont acceptés, avec la longueur nationale vérifiée (ex. 8 chiffres au Niger) : plus de « pompage » de SMS vers des numéros étrangers surtaxés |
-| Fraude course | Terminer une course sur place juste après le départ est refusé. Une fin anticipée loin de la destination est facturée au trajet réel et signalée au support |
-| Faux GPS | Points à plus de 150 km/h ignorés et comptés. Filtre auto-correcteur : un premier relevé GPS aberrant (fréquent au démarrage sur les téléphones d'entrée de gamme) ne bloque plus le suivi |
-| Argent | Un chauffeur sous le solde minimum ne reçoit plus d'offres (prévenu par notification) ; un code promo n'est consommé qu'à la fin d'une course |
-| Sécurité | Verrouillage du back-office après 5 échecs (15 min) ; webhook Wave refusé s'il a plus de 5 min (anti-rejeu) |
-| Notifications push | Firebase Cloud Messaging (API v1, signature locale RS256) : offres app fermée, messages, solde bas. Les jetons d'apps désinstallées sont purgés |
-| Temps réel mobile | Reconnexion avec jeton renouvelé (auparavant, le temps réel mourait au bout de 15 min), reconnexion au retour au premier plan, renouvellement unique |
-| GPS chauffeur | Suivi en arrière-plan : service de premier plan Android, mode arrière-plan iOS |
-| Recherches | Une recherche de plus de 10 min expire proprement (le passager est prévenu) au lieu d'être relancée |
-| Exploitation | Revenus et tableau de bord à l'heure locale du pays ; purge horaire des codes SMS et des vieux messages ; sauvegardes quotidiennes de la base (7 jours, 4 semaines, 6 mois) |
-| Support | Courses suspectes signalées en direct, filtre « À vérifier » et détail des signaux dans la fiche course |
-
-La suite `e2e-fraud.js` démarre un faux serveur Firebase local pour prouver que les notifications partent réellement, correctement signées.
-
-</details>
-
-<details>
-<summary><b>Version 4 : robustesse (premier audit)</b></summary>
-
-Un audit complet a relevé 14 faiblesses. Chacune est corrigée et couverte par un test de non-régression (`test/e2e-hardening.js`).
-
-| Domaine | Correction |
-|---|---|
-| Sécurité | Suivi GPS en direct réservé au passager, au chauffeur et au support de la marque (auparavant, tout utilisateur connecté pouvait suivre n'importe quelle course) |
-| Sécurité | Sessions révocables : déconnexion de tous les appareils, coupure immédiate d'un compte bloqué (auparavant, l'accès durait jusqu'à 60 jours) |
-| Sécurité | Webhook Orange Money vérifié par son jeton secret ; devise contrôlée chez CinetPay |
-| Sécurité | Codes SMS limités **par numéro** (1 toutes les 45 s, 5 par heure) au lieu d'une limite par adresse IP, qui aurait bloqué les clients partageant une IP opérateur (CGNAT) |
-| Conformité | Suppression de compte dans les apps (exigence Apple et Google, protection des données) : données personnelles effacées, documents supprimés, historique anonymisé |
-| Fiabilité | Reprise automatique des recherches de chauffeur après un redémarrage du serveur |
-| Fiabilité | Rapprochement des paiements : revérification toutes les 2 min si un webhook se perd, échec après 24 h |
-| Fiabilité | Chauffeurs « fantômes » (GPS muet depuis 10 min) mis hors ligne, jamais pendant une course |
-| Fiabilité | Désistement d'un chauffeur : la course repart en recherche sans lui, le désistement est compté |
-| Échelle | Temps réel partagé entre plusieurs instances (adaptateur Redis de Socket.IO) |
-| Performance | Carte en direct sans la commande `KEYS` ; tableau de bord calculé en SQL ; 5 index ajoutés |
-| Exploitation | Sonde de disponibilité `/health/ready` (base et Redis), identifiant par requête, journal des erreurs |
-| Qualité | Pipeline d'intégration continue (`.github/workflows/ci.yml`) : compilation, tests unitaires, 378 vérifications de bout en bout, analyse Flutter |
-
-La suite `e2e-hardening.js` redémarre l'API pour prouver la reprise.
-
-</details>
-
-<details>
-<summary><b>Version 3 : identité visuelle et interfaces animées</b></summary>
-
-- **Charte graphique** : `brand/`. Elle contient le logo (symbole, logotype clair et sombre, variante chauffeur, version monochrome), les favicons, les icônes des stores et PWA, l'icône adaptative Android, l'icône de notification, l'écran de démarrage et l'image de partage. Les fichiers sources sont en SVG ; les PNG en sont tous générés.
-- **Back-office** : thème Nuit futuriste (thème Jour disponible), fond « aurore » animé, cartes en verre dépoli, indicateurs animés avec mini-courbes, graphique lissé animé, carte de nuit où les véhicules pulsent et glissent, transitions de page, chargements « shimmer », icônes maison.
-- **Apps mobiles** : écran de démarrage animé (le T se trace), connexion sur fond animé, boutons en dégradé avec reflet, radar de recherche, marqueurs pulsés, cartes de nuit, panneaux qui glissent et s'enchaînent. Les icônes et l'écran de démarrage natifs se génèrent avec `dart run flutter_launcher_icons` et `dart run flutter_native_splash:create`.
-- **Pages publiques** : page de suivi `/t/<code>` (carte de nuit, progression animée, chauffeur et plaque) et page de retour de paiement animée.
-- **Démo** : `npm run seed:demo` charge 24 chauffeurs en ligne et 14 jours d’activité, pour les présentations ; `npm run seed:demo -- --clear` retire tout.
-- **Démo des services de proximité** : `npm run demo:services`, API lancée avec `OTP_DEV_FIXED_CODE=123456 PAYMENTS_MOCK=true AUTO_PAYOUT_MAX=30000`, **avant** `seed:demo`. Le script crée une boutique WhatsApp et ses commandes, des livraisons payées à la livraison et des reversements dans tous les états, le gaz livré, un colis en point relais, Tabaski et un convoi. Il ajoute le transport scolaire, les cars et les colis par car, la bourse de fret avec un camion suivi hors réseau (Cotonou–Niamey), une tontine, la location-vente et les récompenses. Ce sont les données des captures du README.
-- Ne jamais utiliser ces démos en production : les chauffeurs fictifs captent les vraies demandes.
-
-</details>
-
-<details>
-<summary><b>Version 2 : fonctionnalités inspirées des meilleures plateformes</b></summary>
-
-Toutes ces options s'activent ou se désactivent marque par marque (Back-office → Marques → Fonctionnalités).
-
-| Fonctionnalité | Ce qu'elle apporte | Inspirée de |
-|---|---|---|
-| **Proposer mon prix** | Le passager propose un prix (minimum 70 % du prix conseillé, réglable). Plusieurs chauffeurs proches reçoivent la demande en même temps et acceptent ou font une contre-offre (+200, +500). Le passager compare prix, note, véhicule et temps d'arrivée, puis choisit. Il peut augmenter son offre. | Modèle de négociation popularisé par inDrive, très adopté en Afrique |
-| **Forfaits chauffeur sans commission** | Journée, semaine ou mois payés depuis le portefeuille : le chauffeur garde 100 % de ses courses. La commission reste l'option par défaut. | Plateformes africaines à abonnement (Kenya, Ghana, Afrique du Sud) |
-| **Envoi de colis** | Destinataire prévenu par SMS avec lien de suivi et code de remise. Le livreur ne peut clôturer qu'avec ce code. | Livraison intégrée des super-apps (Gozem, Bolt, Yango) |
-| **Réservation à l'avance** | De 20 min à 7 jours. La recherche démarre seule 15 min avant. | Uber, Bolt |
-| **Arrêts intermédiaires** | Jusqu'à 2 arrêts, inclus dans le devis (3 min d'attente comptées par arrêt). | Uber |
-| **Commander pour un proche** | Le proche reçoit par SMS le chauffeur, le véhicule, le code de démarrage et le suivi. | Uber, Bolt |
-| **Lieux favoris** | Maison, Travail et lieux personnels en un clic. | Toutes les grandes apps |
-| **Pourboire** | En espèces ou en ligne, reversé à 100 % au chauffeur. | Uber, Bolt |
-| **Parrainage** | Code personnel. Le parrain passager reçoit un crédit déduit automatiquement de sa course suivante ; le parrain chauffeur reçoit une prime quand son filleul atteint N courses. | Toutes les grandes apps |
-| **Messagerie intégrée** | Échanges passager ↔ chauffeur en direct, avec réponses rapides. | Uber, Bolt, inDrive |
-| **Objectifs chauffeurs** | « 30 courses en 7 jours = 5 000 FCFA » : progression visible, prime versée automatiquement une seule fois. | Programmes de primes d'Uber et Bolt |
-| **Filtre destination** | Le chauffeur indique où il va (2 fois par jour, pendant 4 h) et ne reçoit que les courses qui l'en rapprochent. | Mode destination d'Uber |
-| **Détection d'arrêt anormal** | Véhicule immobile plus de 8 min pendant une course : « Tout va bien ? » envoyé au passager et au chauffeur, alerte au support. | RideCheck d'Uber |
-
-Le planificateur (réservations, rediffusion des demandes, détection d'arrêt) est protégé par un verrou Redis : une seule instance de l'API l'exécute.
-
-</details>
-
-## Démarrage local
+## 🚀 Démarrage local
 
 Prérequis : Node 22, PostgreSQL 16, Redis 7, Flutter 3.22 ou plus.
 
@@ -611,14 +484,20 @@ cd ../admin && npm install && npm run dev    # http://localhost:5173
 
 Compte de développement : `admin@sonda.local` / `ChangezMoi2026!` (à remplacer via `SEED_SUPERADMIN_*`).
 
-## Ajouter une marque ou un pays (white label)
+### Données de démonstration
+
+- **Démo** : `npm run seed:demo` charge 24 chauffeurs en ligne et 14 jours d’activité, pour les présentations ; `npm run seed:demo -- --clear` retire tout.
+- **Démo des services de proximité** : `npm run demo:services`, API lancée avec `OTP_DEV_FIXED_CODE=123456 PAYMENTS_MOCK=true AUTO_PAYOUT_MAX=30000`, **avant** `seed:demo`. Le script crée une boutique WhatsApp et ses commandes, des livraisons payées à la livraison et des reversements dans tous les états, le gaz livré, un colis en point relais, Tabaski et un convoi. Il ajoute le transport scolaire, les cars et les colis par car, la bourse de fret avec un camion suivi hors réseau (Cotonou–Niamey), une tontine, la location-vente et les récompenses. Ce sont les données des captures du README.
+- Ne jamais utiliser ces démos en production : les chauffeurs fictifs captent les vraies demandes.
+
+## 🏷️ Ajouter une marque ou un pays (white label)
 
 1. **Back-office → Marques → + Nouvelle marque** : identifiant (ex. `sonda-sn`), pays, devise, indicatif, couleurs.
 2. Ajoutez **villes et tarifs**, puis activez les **moyens de paiement** du pays (ex. Sénégal : Wave, Orange Money).
 3. Compilez les apps avec `--dart-define=TENANT_SLUG=sonda-sn` et le nom et l'icône de la marque (voir `mobile/README.md`).
 4. Créez un compte **admin** pour l'équipe locale : elle ne verra que sa marque.
 
-## Mise en production
+## 🌐 Mise en production
 
 ### ⚡ Installation tout-en-un
 
@@ -654,7 +533,19 @@ Caddy obtient les certificats HTTPS automatiquement pour `API_DOMAIN` et `ADMIN_
 
 Pour des itinéraires précis sans coût par requête, installez **OSRM** sur les données OpenStreetMap d'Afrique de l'Ouest (Geofabrik), puis mettez `ROUTING_PROVIDER=osrm`. Sans OSRM, l'estimation à vol d'oiseau × 1,35 fonctionne mais reste moins précise.
 
-## Avant le lancement au Niger : ce qui dépend de vous
+### Mise en service
+
+L'installateur génère le secret de la passerelle USSD/SMS et termine par un **bilan de mise en service** (`scripts/mise-en-service.sh`, ou `make mise-en-service`). Il vérifie :
+- DNS, HTTPS et mode production ;
+- SMS, moyens de paiement réellement configurés et clés de chiffrement ;
+- quartiers, code USSD, données d'exemple à personnaliser ;
+- sauvegardes et espace disque.
+
+Il donne aussi les adresses à déclarer chez l'opérateur USSD, et sépare les points **bloquants** des points **conseillés**. Pendant une mise à jour, Caddy retient les requêtes jusqu'à 30 secondes au lieu de renvoyer une erreur.
+
+Un serveur installé sous l'ancien nom (HanyaGo) se bascule une fois : voir [DEPLOIEMENT.md](DEPLOIEMENT.md#passage-de-hanyago-à-sonda-serveur-déjà-installé).
+
+## ✅ Avant le lancement au Niger : ce qui dépend de vous
 
 Le code est prêt, mais ces éléments ne peuvent pas être fournis par le logiciel :
 
@@ -677,37 +568,40 @@ La plupart relèvent d'un expert dont l'appel à candidatures et le cahier des c
 - [ ] **Hébergement** : choisir l'hébergeur (voir CONFIANCE-ET-SOUVERAINETE.md) et déclarer les éventuels transferts hors du Niger à la HAPDP.
 - [ ] **Recette terrain** : testez avec 10 à 20 chauffeurs pendant 2 semaines avant l'ouverture au public.
 
-## Montée en charge (plus tard)
+## 📈 Montée en charge (plus tard)
 
-- Plusieurs instances de l'API : l'état de l'attribution est déjà dans Redis. Il reste à déplacer les minuteurs d'offres dans une file (BullMQ) et à ajouter l'adaptateur Redis de Socket.IO.
+- Plusieurs instances de l'API : l'attribution, les limites de débit et le temps réel (adaptateur Redis de Socket.IO) sont déjà partagés par Redis. Il reste à déplacer les minuteurs d'offres dans une file (BullMQ).
 - Documents : remplacer le stockage disque par un stockage objet (S3, R2) dans `FilesService`.
 
-## Tests réalisés
+## 🧪 Tests
 
-`npm run test:e2e` lance 40 tests unitaires (classement des chauffeurs, fiabilité du client, signatures de webhook, montants, envois ambigus, domaines autorisés, masquage du journal, code de connexion WhatsApp, adresses des webhooks sortants, codes devinés en parallèle, dossier chauffeur) puis quinze suites (505 vérifications ; `e2e-rides.js` en compte 32 pour les parcours de course : voitures autour du passager, chauffeur prioritaire, attente au départ, annulation équitable, commandes en chaîne, fiabilité du client, même compte client et chauffeur ; `e2e-workflows.js` en compte 43 pour les parcours : dossier chauffeur et ses refus motivés, candidatures partenaires, portail et reversement des parcs, cloisonnement des services, webhooks sortants ; `e2e-niger.js` en compte 50 pour les réglages réels du Niger : pas de moto-taxi ni de moto vers Dosso, aucune espèce, USSD et SMS avec choix du mobile money, colis payé par le destinataire, une demande à la fois, séquestre jusqu'à la remise, rien versé si annulé ou payé trop tard, relance du paiement d'une course refusée ; `e2e-trust.js` en compte 39 pour la version 7, `e2e-logistics.js` 25 pour la version 8, `e2e-cod.js` 18 pour le paiement à la livraison, `e2e-v9.js` 102 pour les services de proximité, `e2e-auto.js` 23 pour les envois automatiques et la surveillance des camions, `e2e-payments.js` 40 pour le paramétrage des paiements : secrets masqués, webhook signé par marque, code marchand de bout en bout, secours, santé, `e2e-audit.js` 29 pour la non-régression de l'audit de sécurité : cloisonnement entre marques, champs protégés, retraits simultanés, codes bloqués après 5 erreurs, historique sans secrets, iPayMoney). La première, `e2e-ride-flow.js`, déroule 22 vérifications de bout en bout sur une vraie base de données :
-- configuration de la marque, connexion OTP passager et chauffeur ;
-- validation du chauffeur, devis ;
-- offre en temps réel, acceptation, refus d'un mauvais code de démarrage ;
-- suivi GPS en direct ;
-- course en espèces (commission débitée) et course Airtel Money (lien de paiement, confirmation, part chauffeur créditée) ;
-- lien de suivi, tableau de bord.
+`npm run test:e2e` lance **40 tests unitaires** puis **15 suites de bout en bout** sur une vraie base PostgreSQL et un vrai Redis, l'API redémarrée entre chaque suite : **506 vérifications réussies** au 15 décembre 2026. La CI les rejoue à chaque modification, avec l'analyse et les tests des apps Flutter.
 
-La seconde, `e2e-features.js`, déroule 30 vérifications sur les fonctionnalités de la version 2. Pour accélérer son test d'arrêt anormal, lancez l'API avec `LONG_STOP_MINUTES=0.05` :
-- négociation à deux chauffeurs (prix trop bas refusé, contre-offre abusive refusée, choix d'une offre, chauffeur perdant prévenu) ;
-- messagerie ;
-- forfait sans commission (achat refusé sans solde, puis aucune commission prélevée) ;
-- prix négocié conservé à l'arrivée ;
-- parrainage récompensé puis crédit consommé ;
-- pourboire en ligne, progression d'objectif ;
-- colis : SMS au destinataire, mauvais code refusé ;
-- course pour un proche ;
-- réservation : délai trop court refusé, démarrage automatique de la recherche ;
-- filtre destination ;
-- arrêt anormal et réponse « tout va bien ».
+| Suite | Vérif. | Ce qu'elle prouve |
+|---|---:|---|
+| `e2e-ride-flow.js` | 22 | Course complète : marque, connexion par code, validation du chauffeur, devis, offre en temps réel, mauvais code de démarrage refusé, suivi GPS, paiement en espèces et Airtel Money, lien de suivi |
+| `e2e-features.js` | 30 | Prix négocié à deux chauffeurs, messagerie, forfait sans commission, parrainage, pourboire, colis avec code, course pour un proche, réservation, filtre destination, arrêt anormal |
+| `e2e-hardening.js` | 14 | Robustesse : suivi réservé aux bonnes personnes, sessions révocables, reprise des recherches après redémarrage, chauffeurs fantômes |
+| `e2e-fraud.js` | 17 | Fraude SMS et course, faux GPS, solde minimum, verrouillage, notifications push réellement signées |
+| `e2e-security.js` | 21 | Double authentification, jetons à usage unique, documents chiffrés, limites de débit |
+| `e2e-trust.js` | 39 | Appels masqués, selfies, permis vérifiés, « passager absent », contestations, export pour les autorités |
+| `e2e-logistics.js` | 25 | Déménagement et fret : capacité, prix détaillé, photos de chargement, permis poids lourd |
+| `e2e-cod.js` | 18 | Paiement à la livraison : écritures, frais, reversements commerçants |
+| `e2e-v9.js` | 102 | Services de proximité : USSD, SMS, liens WhatsApp, relais, école, convois, cars, colis par car, fret hors réseau, tontine, location-vente |
+| `e2e-auto.js` | 23 | Envois automatiques, plafonds, rapprochement, surveillance des camions silencieux |
+| `e2e-payments.js` | 40 | Paramétrage des paiements : secrets masqués, webhook signé par marque, code marchand de bout en bout, secours, santé |
+| `e2e-audit.js` | 29 | Non-régression de l'audit de sécurité : cloisonnement des marques, champs protégés, retraits simultanés, codes bloqués après 5 erreurs |
+| `e2e-workflows.js` | 43 | Dossier chauffeur et refus motivés, candidatures partenaires, portail des parcs, webhooks sortants |
+| `e2e-rides.js` | 32 | Voitures autour du client, chauffeur prioritaire, attente au départ, annulation équitable, commandes en chaîne, même compte client et chauffeur |
+| `e2e-niger.js` | 51 | Réglages réels du Niger : pas de moto-taxi ni de moto vers Dosso, aucune espèce, USSD et SMS avec choix du mobile money, colis payé par le destinataire, séquestre, ancien identifiant `hanyago-ne` toujours accepté |
 
-L'envoi de documents et les liens signés ont également été testés.
+Les tests unitaires couvrent le classement des chauffeurs, la fiabilité du client, les signatures de webhook, les montants, les envois ambigus, les domaines autorisés, le masquage du journal, le code de connexion WhatsApp, les adresses des webhooks sortants, les codes devinés en parallèle et le dossier chauffeur. Pour accélérer le test d'arrêt anormal, lancez l'API avec `LONG_STOP_MINUTES=0.05`.
 
-## Skills et experts
+## 🗂️ Historique
+
+Toutes les versions, de la première course aux audits de sécurité et au passage à Sonda : **[CHANGELOG.md](CHANGELOG.md)**.
+
+## 🤝 Skills et experts
 
 Le dossier [`.claude/skills/`](.claude/skills) contient huit guides de travail. Claude les lit avant d'intervenir dans le domaine concerné :
 
@@ -724,6 +618,11 @@ Le dossier [`.claude/skills/`](.claude/skills) contient huit guides de travail. 
 
 Les vérifications qui demandent une personne qualifiée (test d'intrusion, juriste, recette des paiements, réglementation, exploitation, mobile, UX terrain, fraude, comptabilité) sont décrites dans [`docs/EXPERTS.md`](docs/EXPERTS.md).
 
+## 🛣️ Le nom et la marque sœur
+
+- **Sonda** (anciennement HanyaGo) : un nom court, qui se dit sans peine en français, en haoussa et en zarma ; SONDA = 17/8 en numérologie pythagoricienne, comme TaaGo. Détails et vérifications à faire : [NOM-ET-NUMEROLOGIE.md](NOM-ET-NUMEROLOGIE.md).
+- **Marque sœur** : [TaaGo](https://github.com/optimiumnexusllc/TaaGo), la même plateforme au Mali. Toute correction se porte de l'une à l'autre.
+
 ---
 
-<p align="center"><sub>Code original · Sonda · Afrique de l'Ouest</sub></p>
+<p align="center"><sub>Code original · Sonda · Afrique de l'Ouest · OPTIMIUM NEXUS LLC</sub></p>
