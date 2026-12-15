@@ -4,7 +4,7 @@
 # - génère android/ s'il manque (flutter create conserve lib/)
 # - ajoute les permissions, les requêtes d'intentions (appel, navigation) et le nom affiché
 # - fixe minSdk 23 (exigé par Firebase) et la signature de publication si android/key.properties existe
-# Variables : APP_ORG (défaut ne.sonda), APP_LABEL (défaut « Sonda » / « Sonda Chauffeur »),
+# Variables : APP_ORG (défaut ne.sondaa), APP_LABEL (défaut « Sondaa » / « Sondaa Chauffeur »),
 #   ALLOW_CLEARTEXT=1 pour autoriser une API locale en http (développement seulement)
 set -Eeuo pipefail
 APP=${1:?usage : prepare-native.sh passenger|driver}
@@ -12,8 +12,8 @@ APP=${1:?usage : prepare-native.sh passenger|driver}
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 DIR="$ROOT/apps/$APP"
 NAME=$(sed -n 's/^name: *//p' "$DIR/pubspec.yaml")
-ORG=${APP_ORG:-ne.sonda}
-BRAND=${BRAND_NAME:-Sonda}
+ORG=${APP_ORG:-ne.sondaa}
+BRAND=${BRAND_NAME:-Sondaa}
 LABEL=${APP_LABEL:-$([[ $APP == driver ]] && echo "$BRAND Chauffeur" || echo "$BRAND")}
 
 cd "$DIR"
@@ -24,7 +24,7 @@ fi
 
 # lien d'ouverture de l'app chauffeur depuis l'app client (« Travaillez comme chauffeur ») : <marque>-driver://open,
 # construit comme dans l'app (Env.driverScheme) à partir de TENANT_SLUG : chaque marque a le sien
-DRIVER_SCHEME="$(printf '%s' "${TENANT_SLUG:-sonda-ne}" | tr '[:upper:]' '[:lower:]')-driver"
+DRIVER_SCHEME="$(printf '%s' "${TENANT_SLUG:-sondaa-ne}" | tr '[:upper:]' '[:lower:]')-driver"
 [[ $DRIVER_SCHEME =~ ^[a-z][a-z0-9+.-]*$ ]] || { echo "Marque invalide pour le lien de l'app chauffeur : $DRIVER_SCHEME" >&2; exit 2; }
 APP_DIR=android/app APP="$APP" LABEL="$LABEL" DRIVER_SCHEME="$DRIVER_SCHEME" ALLOW_CLEARTEXT="${ALLOW_CLEARTEXT:-}" python3 - <<'PY'
 import os, re

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sonda_core/sonda_core.dart';
+import 'package:sondaa_core/sondaa_core.dart';
 
 import '../freight_tracker.dart';
 import 'partner_tools_screen.dart';

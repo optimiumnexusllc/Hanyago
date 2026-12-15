@@ -4,7 +4,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:sonda_core/sonda_core.dart';
+import 'package:sondaa_core/sondaa_core.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Suivi d'une course : recherche → chauffeur en approche → arrivé (code) → en route → paiement → note.

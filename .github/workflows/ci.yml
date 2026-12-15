@@ -1,4 +1,4 @@
-# Intégration continue : compile tout, lance les tests unitaires et les 578 vérifications de bout en bout
+# Intégration continue : compile tout, lance les tests unitaires et les 579 vérifications de bout en bout
 # contre une vraie base Postgres + Redis. Appelée aussi par le workflow de déploiement
 # (rien n'est publié si un seul test échoue).
 name: CI
@@ -24,16 +24,16 @@ jobs:
     services:
       postgres:
         image: postgres:16
-        env: { POSTGRES_USER: sonda, POSTGRES_PASSWORD: sonda, POSTGRES_DB: sonda }
+        env: { POSTGRES_USER: sondaa, POSTGRES_PASSWORD: sondaa, POSTGRES_DB: sondaa }
         ports: ["5432:5432"]
-        options: --health-cmd "pg_isready -U sonda" --health-interval 5s --health-retries 10
+        options: --health-cmd "pg_isready -U sondaa" --health-interval 5s --health-retries 10
       redis:
         image: redis:7
         ports: ["6379:6379"]
     defaults: { run: { working-directory: backend } }
     env:
       NODE_ENV: test
-      DATABASE_URL: postgres://sonda:sonda@localhost:5432/sonda
+      DATABASE_URL: postgres://sondaa:sondaa@localhost:5432/sondaa
       REDIS_URL: redis://localhost:6379
       JWT_SECRET: ci-secret
       PUBLIC_URL: http://localhost:3000
@@ -90,7 +90,7 @@ jobs:
       - name: Analyse et tests des trois projets Flutter
         run: |
           rc=0
-          for d in mobile/packages/sonda_core mobile/apps/passenger mobile/apps/driver; do
+          for d in mobile/packages/sondaa_core mobile/apps/passenger mobile/apps/driver; do
             echo "::group::$d"
             (cd "$d" && flutter pub get && flutter analyze --no-fatal-infos --no-fatal-warnings) || rc=1
             if [ -d "$d/test" ]; then (cd "$d" && flutter test --reporter expanded) || rc=1; fi

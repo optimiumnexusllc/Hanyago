@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:sonda_core/sonda_core.dart';
+import 'package:sondaa_core/sondaa_core.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 const _labels = {

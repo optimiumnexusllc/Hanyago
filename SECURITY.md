@@ -12,7 +12,7 @@
 
 ## Clé Firebase : privilèges minimaux
 
-1. Dans Google Cloud Console → IAM → Comptes de service, créez un compte **dédié** (ex. `sonda-push`).
+1. Dans Google Cloud Console → IAM → Comptes de service, créez un compte **dédié** (ex. `sondaa-push`).
 2. Donnez-lui **uniquement** le rôle **« Firebase Cloud Messaging API Admin »**. Surtout pas « Éditeur » ni « Propriétaire » : en cas de fuite, la clé ne pourra QUE envoyer des notifications.
 3. Créez une clé JSON, déposez-la dans `secrets/firebase-service-account.json` (`chmod 600`), puis supprimez le fichier téléchargé.
 4. **Rotation tous les 90 jours** : créez une nouvelle clé, remplacez le fichier, faites `docker compose up -d api`, vérifiez l'envoi des notifications, puis supprimez l'ancienne clé dans la console.

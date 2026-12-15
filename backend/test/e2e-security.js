@@ -9,7 +9,7 @@ const crypto = require('crypto');
 const { execSync } = require('child_process');
 const { io } = require('socket.io-client');
 const API = process.env.API_URL || 'http://localhost:3000';
-const TENANT = 'sonda-ne';
+const TENANT = 'sondaa-ne';
 let n = 0;
 const ok = (c, m) => { if (!c) { console.error('✗ ' + m); process.exit(1); } n++; console.log('✓ ' + m); };
 const raw = (method, p, body, token) => fetch(`${API}/api/v1${p}`, { method, headers: { 'Content-Type': 'application/json', 'X-Tenant': TENANT, ...(token && { Authorization: `Bearer ${token}` }) }, body: body ? JSON.stringify(body) : undefined });
@@ -38,7 +38,7 @@ const fake = http.createServer((req, res) => {
 
 (async () => {
   const sfx = String(Date.now()).slice(-6);
-  const admin = await call('POST', '/auth/admin/login', { email: 'admin@sonda.local', password: 'ChangezMoi2026!' });
+  const admin = await call('POST', '/auth/admin/login', { email: 'admin@sondaa.local', password: 'ChangezMoi2026!' });
   const tenantId = (await call('GET', '/admin/tenants', null, admin.accessToken)).find((t) => t.slug === TENANT).id;
 
   // ---------- 1) confidentialité des notifications
@@ -82,11 +82,11 @@ const fake = http.createServer((req, res) => {
     'vol détecté : TOUTES les sessions sont coupées (le voleur comme la victime, qui se reconnecte par SMS)');
 
   // ---------- 3) double authentification du back-office
-  const email = `admin2fa${sfx}@sonda.local`;
+  const email = `admin2fa${sfx}@sondaa.local`;
   await call('POST', '/admin/staff', { email, password: 'MotDePasseSolide1', role: 'admin', tenantId }, admin.accessToken);
   const a = await call('POST', '/auth/admin/login', { email, password: 'MotDePasseSolide1' });
   const setup = await call('POST', '/auth/admin/2fa/setup', null, a.accessToken);
-  ok(setup.otpauthUri.startsWith('otpauth://totp/Sonda:') && /^[A-Z2-7]{32}$/.test(setup.secret), 'activation : QR code compatible Google/Microsoft Authenticator');
+  ok(setup.otpauthUri.startsWith('otpauth://totp/Sondaa:') && /^[A-Z2-7]{32}$/.test(setup.secret), 'activation : QR code compatible Google/Microsoft Authenticator');
   ok((await raw('POST', '/auth/admin/2fa/enable', { code: '000000' }, a.accessToken)).status === 400, 'activation refusée avec un mauvais code');
   await call('POST', '/auth/admin/2fa/enable', { code: totp(setup.secret) }, a.accessToken);
   ok((await raw('GET', '/auth/me', null, a.accessToken)).status === 401, 'à l’activation, les sessions existantes sont coupées');

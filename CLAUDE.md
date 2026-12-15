@@ -1,6 +1,6 @@
 # Repères pour Claude
 
-Plateforme de transport et de livraison multi-marques. Ce dépôt (Sonda, Niger) a un jumeau : TaaGo, pour le Mali. Toute correction se porte de l'un à l'autre.
+Plateforme de transport et de livraison multi-marques. Ce dépôt (Sondaa, Niger) a un jumeau : TaaGo, pour le Mali. Toute correction se porte de l'un à l'autre.
 
 Avant de travailler, lire le skill qui correspond dans `.claude/skills/` :
 

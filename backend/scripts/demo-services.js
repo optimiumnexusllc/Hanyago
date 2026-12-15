@@ -9,8 +9,8 @@
  */
 const { io } = require('socket.io-client');
 const API = process.env.API_URL || 'http://localhost:3000';
-const TENANT = process.env.SMOKE_TENANT || 'sonda-ne';
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@sonda.local';
+const TENANT = process.env.SMOKE_TENANT || 'sondaa-ne';
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@sondaa.local';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'ChangezMoi2026!';
 const H = (t) => ({ 'X-Tenant': TENANT, ...(t && { Authorization: `Bearer ${t}` }) });
 async function call(method, p, body, token) {

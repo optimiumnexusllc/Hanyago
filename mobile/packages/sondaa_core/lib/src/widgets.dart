@@ -35,7 +35,7 @@ class BrandMap extends StatelessWidget {
           urlTemplate: url,
           subdomains: url.contains('{s}') ? const ['a', 'b', 'c', 'd'] : const [],
           retinaMode: RetinaMode.isHighDensity(context),
-          userAgentPackageName: 'ne.sonda.app',
+          userAgentPackageName: 'ne.sondaa.app',
         ),
         if (circles.isNotEmpty) CircleLayer(circles: circles),
         if (lines.isNotEmpty) PolylineLayer(polylines: lines),

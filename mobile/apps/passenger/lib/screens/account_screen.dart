@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sonda_core/sonda_core.dart';
+import 'package:sondaa_core/sondaa_core.dart';
 import 'driver_join_screen.dart';
 import 'history_screen.dart';
 import 'merchant_screen.dart';

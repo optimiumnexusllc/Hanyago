@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ┌───────────────────────────────────────────────────────────────────────────┐
-# │  Sonda — installation TOUT-EN-UN sur un serveur Ubuntu 22.04 / 24.04     │
+# │  Sondaa — installation TOUT-EN-UN sur un serveur Ubuntu 22.04 / 24.04     │
 # │  Serveur neuf → plateforme en ligne (API, back-office, base, HTTPS,        │
 # │  sauvegardes, pare-feu) en une commande, ~10 minutes.                      │
 # └───────────────────────────────────────────────────────────────────────────┘
@@ -10,8 +10,8 @@
 #   sudo bash install.sh                  # questions posées à l'écran
 #
 # Sans questions (automatisation) : variables d'environnement
-#   sudo API_DOMAIN=api.sonda.ne ADMIN_DOMAIN=admin.sonda.ne ACME_EMAIL=tech@sonda.ne \
-#        ADMIN_EMAIL=admin@sonda.ne GHCR_TOKEN=ghp_… bash install.sh --yes
+#   sudo API_DOMAIN=api.sondaa.ne ADMIN_DOMAIN=admin.sondaa.ne ACME_EMAIL=tech@sondaa.ne \
+#        ADMIN_EMAIL=admin@sondaa.ne GHCR_TOKEN=ghp_… bash install.sh --yes
 #
 # Options : --yes (aucune question) · --version v1.2.0 (défaut : main) · --ref <branche du dépôt>
 #           --firebase /chemin/cle.json · --sans-ci (ne prépare pas le déploiement continu GitHub)
@@ -20,7 +20,7 @@ set -Eeuo pipefail
 
 REPO=${REPO:-optimiumnexusllc/Hanyago}
 REF=${REF:-main}
-APP_DIR=${APP_DIR:-/opt/sonda}
+APP_DIR=${APP_DIR:-/opt/sondaa}
 VERSION=${VERSION:-main}
 ASSUME_YES=no
 WITH_CI=yes
@@ -60,7 +60,7 @@ setkv() { # setkv fichier CLÉ valeur : ajoute ou remplace
 [[ $ID == ubuntu ]] || die "Ubuntu requis (trouvé : $ID)"
 [[ $VERSION =~ ^[A-Za-z0-9._-]+$ ]] || die "Version invalide : $VERSION"
 
-printf '%s\n  Sonda — installation tout-en-un%s\n  dépôt %s@%s · version %s · dossier %s\n' "$bold" "$off" "$REPO" "$REF" "$VERSION" "$APP_DIR"
+printf '%s\n  Sondaa — installation tout-en-un%s\n  dépôt %s@%s · version %s · dossier %s\n' "$bold" "$off" "$REPO" "$REF" "$VERSION" "$APP_DIR"
 
 # ─────────────────────────────────────────────────────────── 1. paramètres
 step "1/8 Paramètres"
@@ -70,8 +70,8 @@ if [[ -f $EXISTING_ENV ]]; then
   : "${ADMIN_DOMAIN:=$(sed -n 's/^ADMIN_DOMAIN=//p' "$EXISTING_ENV")}"
   : "${ACME_EMAIL:=$(sed -n 's/^ACME_EMAIL=//p' "$EXISTING_ENV")}"
 fi
-ask API_DOMAIN "Nom de domaine de l'API" "api.sonda.ne"
-ask ADMIN_DOMAIN "Nom de domaine du back-office" "admin.sonda.ne"
+ask API_DOMAIN "Nom de domaine de l'API" "api.sondaa.ne"
+ask ADMIN_DOMAIN "Nom de domaine du back-office" "admin.sondaa.ne"
 ask ACME_EMAIL "E-mail pour les certificats HTTPS (alertes d'expiration)" "tech@${API_DOMAIN#*.}"
 ask ADMIN_EMAIL "E-mail du super-administrateur" "admin@${API_DOMAIN#*.}"
 valid_domain "$API_DOMAIN" || die "Domaine invalide : $API_DOMAIN"
@@ -93,7 +93,7 @@ echo "✓ $(find "$TMP" -type f | wc -l) fichiers"
 
 # ─────────────────────────────────────────────────────────── 3. serveur
 step "3/8 Sécurisation du serveur (Docker, pare-feu, SSH, mises à jour automatiques)"
-BOOT_LOG=/var/log/sonda-bootstrap.log
+BOOT_LOG=/var/log/sondaa-bootstrap.log
 if ! API_DOMAIN=$API_DOMAIN ADMIN_DOMAIN=$ADMIN_DOMAIN ACME_EMAIL=$ACME_EMAIL APP_DIR=$APP_DIR DEPLOY_PUBKEY=${DEPLOY_PUBKEY:-} \
      bash "$TMP/deploy/scripts/bootstrap-server.sh" > "$BOOT_LOG" 2>&1; then
   tail -n 25 "$BOOT_LOG" >&2; die "Préparation du serveur en échec (journal complet : $BOOT_LOG)"
@@ -141,8 +141,8 @@ echo "✓ configuration écrite dans $APP_DIR"
 step "5/8 Accès aux images (ghcr.io)"
 if [[ -n ${GHCR_TOKEN:-} ]]; then
   sudo -u deploy docker login ghcr.io -u "${GHCR_USER:-${REPO%%/*}}" --password-stdin <<< "$GHCR_TOKEN" >/dev/null && echo "✓ connecté à ghcr.io"
-elif ! sudo -u deploy docker manifest inspect "ghcr.io/${REPO%%/*}/sonda-api:$VERSION" >/dev/null 2>&1; then
-  die "Image ghcr.io/${REPO%%/*}/sonda-api:$VERSION inaccessible. Rendez les paquets publics (GitHub → Packages → Package settings) ou fournissez GHCR_TOKEN (jeton avec read:packages)."
+elif ! sudo -u deploy docker manifest inspect "ghcr.io/${REPO%%/*}/sondaa-api:$VERSION" >/dev/null 2>&1; then
+  die "Image ghcr.io/${REPO%%/*}/sondaa-api:$VERSION inaccessible. Rendez les paquets publics (GitHub → Packages → Package settings) ou fournissez GHCR_TOKEN (jeton avec read:packages)."
 else
   echo "✓ images publiques accessibles"
 fi
@@ -152,17 +152,17 @@ step "6/8 Déploiement de la version $VERSION (sauvegarde, bascule, contrôles)"
 sudo -u deploy APP_DIR="$APP_DIR" "$APP_DIR/scripts/deploy.sh" "$VERSION"
 
 # ─────────────────────────────────────────────────────────── 7. données initiales
-step "7/8 Données initiales (marque Sonda Niger, Niamey, super-administrateur)"
+step "7/8 Données initiales (marque Sondaa Niger, Niamey, super-administrateur)"
 (cd "$APP_DIR" && sudo -u deploy docker compose --env-file .env exec -T api node dist/database/seed.js) | tail -3
 
 # ─────────────────────────────────────────────────────────── 8. déploiement continu
-SECRETS_FILE=/root/sonda-secrets-github.txt
+SECRETS_FILE=/root/sondaa-secrets-github.txt
 if [[ $WITH_CI == yes ]]; then
   step "8/8 Déploiement continu depuis GitHub"
-  KEY=/root/.ssh/sonda_github_deploy
+  KEY=/root/.ssh/sondaa_github_deploy
   if [[ ! -f $KEY ]]; then
     install -d -m 700 /root/.ssh
-    ssh-keygen -q -t ed25519 -N "" -C "github-actions-sonda@$(hostname)" -f "$KEY"
+    ssh-keygen -q -t ed25519 -N "" -C "github-actions-sondaa@$(hostname)" -f "$KEY"
     AUTH=/home/deploy/.ssh/authorized_keys
     touch "$AUTH"; grep -qF "$(cat "$KEY.pub")" "$AUTH" || cat "$KEY.pub" >> "$AUTH"
     chown deploy:deploy "$AUTH"; chmod 600 "$AUTH"
@@ -186,7 +186,7 @@ DNS_OK=no
 [[ $(getent ahostsv4 "$API_DOMAIN" | awk 'NR==1{print $1}') == "$PUBLIC_IP" ]] && DNS_OK=yes
 cat <<FIN
 
-${green}${bold}✅ Sonda est installé et en ligne sur ce serveur.${off}
+${green}${bold}✅ Sondaa est installé et en ligne sur ce serveur.${off}
 
   Back-office      https://$ADMIN_DOMAIN
   API              https://$API_DOMAIN

@@ -5,7 +5,7 @@
  */
 const { execSync } = require('child_process');
 const API = process.env.API_URL || 'http://localhost:3000';
-const TENANT = 'sonda-ne';
+const TENANT = 'sondaa-ne';
 let n = 0;
 const ok = (c, m) => { if (!c) { console.error('✗ ' + m); process.exit(1); } n++; console.log('✓ ' + m); };
 const headers = (token) => ({ 'X-Tenant': TENANT, ...(token && { Authorization: `Bearer ${token}` }) });
@@ -34,10 +34,10 @@ const trip = { pickupLat: 13.5116, pickupLng: 2.1254, dropoffLat: 13.4824, dropo
 
 (async () => {
   const sfx = String(Date.now()).slice(-6);
-  const admin = await call('POST', '/auth/admin/login', { email: 'admin@sonda.local', password: 'ChangezMoi2026!' });
+  const admin = await call('POST', '/auth/admin/login', { email: 'admin@sondaa.local', password: 'ChangezMoi2026!' });
   const tenant = (await call('GET', '/admin/tenants', null, admin.accessToken)).find((t) => t.slug === TENANT);
   const features = { ...tenant.features, maskedCalls: true, driverSelfie: true, licenseCheck: true, riderSelfie: false };
-  await call('PATCH', `/admin/tenants/${tenant.id}`, { features, legalName: 'Sonda Niger SARL', operatorLicenseRef: 'AUT-TEST-001' }, admin.accessToken);
+  await call('PATCH', `/admin/tenants/${tenant.id}`, { features, legalName: 'Sondaa Niger SARL', operatorLicenseRef: 'AUT-TEST-001' }, admin.accessToken);
 
   const cfg = await call('GET', `/public/tenants/${TENANT}/config`);
   ok(cfg.features.maskedCalls && cfg.legal.operatorLicenseRef === 'AUT-TEST-001' && cfg.map.tilesUrl, 'Config publique : options de confiance, autorisation d’exploiter, serveur de tuiles');

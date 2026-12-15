@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sonda_core/sonda_core.dart';
+import 'package:sondaa_core/sondaa_core.dart';
 
 /// « Mon parc » : le chauffeur saisit le code donné par le gérant de son parc pour s'y rattacher,
 /// ou le quitte. Un seul parc à la fois ; essais de code limités côté serveur.

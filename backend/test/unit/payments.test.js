@@ -26,7 +26,7 @@ function mockFetch(body, status = 200) {
   };
   return calls;
 }
-const ctx = (o = {}) => ({ payment: pay(), description: 'Course <Sonda>', customer: { phone: '+22376000000' }, countryCode: 'ML', notifyUrl: 'https://api/n', returnUrl: 'https://api/r', ...o });
+const ctx = (o = {}) => ({ payment: pay(), description: 'Course <Sondaa>', customer: { phone: '+22376000000' }, countryCode: 'ML', notifyUrl: 'https://api/n', returnUrl: 'https://api/r', ...o });
 
 // ------------------------------------------------------------------ Wave
 test('Wave : signature valide acceptée, ancienne ou fausse refusée', async () => {

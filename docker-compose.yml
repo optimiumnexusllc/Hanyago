@@ -8,9 +8,9 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: sonda
+      POSTGRES_USER: sondaa
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?définir POSTGRES_PASSWORD}
-      POSTGRES_DB: sonda
+      POSTGRES_DB: sondaa
     volumes: [pgdata:/var/lib/postgresql/data]
 
   redis:
@@ -41,8 +41,8 @@ services:
     restart: unless-stopped
     ports: ["80:80", "443:443"]
     environment:
-      API_DOMAIN: ${API_DOMAIN:?ex. api.sonda.ne}
-      ADMIN_DOMAIN: ${ADMIN_DOMAIN:?ex. admin.sonda.ne}
+      API_DOMAIN: ${API_DOMAIN:?ex. api.sondaa.ne}
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN:?ex. admin.sondaa.ne}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddydata:/data
@@ -55,8 +55,8 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_HOST: postgres
-      POSTGRES_DB: sonda
-      POSTGRES_USER: sonda
+      POSTGRES_DB: sondaa
+      POSTGRES_USER: sondaa
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       SCHEDULE: "@daily"
       BACKUP_KEEP_DAYS: 7

@@ -9,7 +9,7 @@ export RESTART_CMD="bash scripts/restart-api.sh"
 eval "$(node -e '
 const { generateKeyPairSync } = require("crypto");
 const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048, privateKeyEncoding: { type: "pkcs8", format: "pem" }, publicKeyEncoding: { type: "spki", format: "pem" } });
-const sa = JSON.stringify({ client_email: "test@sonda.iam", private_key: privateKey, project_id: "sonda-test" });
+const sa = JSON.stringify({ client_email: "test@sondaa.iam", private_key: privateKey, project_id: "sondaa-test" });
 const q = (s) => "\x27" + s.replace(/\x27/g, "\x27\\\x27\x27") + "\x27";
 console.log("export FCM_SERVICE_ACCOUNT_JSON=" + q(sa));
 console.log("export FCM_TEST_PUBLIC_KEY=" + q(publicKey));

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Bilan de mise en service : ce qui est prêt, ce qui manque avant d'ouvrir au public.
-#   sudo -u deploy /opt/sonda/scripts/mise-en-service.sh            (rapport)
-#   sudo -u deploy /opt/sonda/scripts/mise-en-service.sh --strict   (code de sortie 1 si un point BLOQUANT manque)
+#   sudo -u deploy /opt/sondaa/scripts/mise-en-service.sh            (rapport)
+#   sudo -u deploy /opt/sondaa/scripts/mise-en-service.sh --strict   (code de sortie 1 si un point BLOQUANT manque)
 # Aucune donnée n'est modifiée. Les points « bloquants » empêchent un usage réel (connexion,
 # paiement, sécurité) ; les « conseillés » améliorent le service (USSD, push, sauvegardes hors site).
 set -Eeuo pipefail
-APP_DIR=${APP_DIR:-/opt/sonda}
+APP_DIR=${APP_DIR:-/opt/sondaa}
 cd "$APP_DIR"
 STRICT=no
 [[ ${1:-} == --strict ]] && STRICT=yes
@@ -24,7 +24,7 @@ BE=backend.env
 val() { sed -n "s/^$1=//p" "$BE" | tail -n1; }
 has() { [[ -n $(val "$1") ]]; }
 compose() { docker compose --env-file .env "$@"; }
-DB=${DB_NAME:-sonda}
+DB=${DB_NAME:-sondaa}
 psql_q() { compose exec -T postgres psql -U "$DB" -d "$DB" -tAc "$1" 2>/dev/null | tr -d '[:space:]'; }
 # une ligne par enregistrement (les valeurs ne contiennent pas d'espace)
 psql_rows() { compose exec -T postgres psql -U "$DB" -d "$DB" -tAc "$1" 2>/dev/null | tr -d ' \r'; }
@@ -138,7 +138,7 @@ echo
 if [[ $blocking -eq 0 ]]; then
   printf '%s%s✅ Prêt pour la mise en service%s (%d point(s) conseillé(s))\n' "$green" "$bold" "$off" "$advised"
 else
-  printf '%s%s%d point(s) bloquant(s)%s, %d conseillé(s). Modifiez %s/backend.env puis : sudo -u deploy %s/scripts/deploy.sh %s\n' "$red" "$bold" "$blocking" "$off" "$advised" "$APP_DIR" "$APP_DIR" "${SONDA_VERSION:-main}"
+  printf '%s%s%d point(s) bloquant(s)%s, %d conseillé(s). Modifiez %s/backend.env puis : sudo -u deploy %s/scripts/deploy.sh %s\n' "$red" "$bold" "$blocking" "$off" "$advised" "$APP_DIR" "$APP_DIR" "${SONDAA_VERSION:-main}"
 fi
 [[ $STRICT == yes && $blocking -gt 0 ]] && exit 1
 exit 0

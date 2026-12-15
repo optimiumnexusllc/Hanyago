@@ -2,9 +2,9 @@
 # Copie chiffrée des sauvegardes hors du serveur (stockage objet compatible S3, autre serveur…)
 # avec rclone. Planifié chaque nuit par bootstrap-server.sh (cron).
 #   Configuration une fois : rclone config   (remote nommé « offsite », de préférence chiffré « crypt »)
-#   Variables (dans /opt/sonda/.env) : OFFSITE_REMOTE=offsite:sonda-backups
+#   Variables (dans /opt/sondaa/.env) : OFFSITE_REMOTE=offsite:sondaa-backups
 set -Eeuo pipefail
-APP_DIR=${APP_DIR:-/opt/sonda}
+APP_DIR=${APP_DIR:-/opt/sondaa}
 # shellcheck disable=SC1091
 source "$APP_DIR/.env"
 REMOTE=${OFFSITE_REMOTE:-}

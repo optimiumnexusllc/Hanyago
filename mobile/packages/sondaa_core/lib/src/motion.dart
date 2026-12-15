@@ -328,7 +328,7 @@ class _AnimatedSplashState extends State<AnimatedSplash> with SingleTickerProvid
             const SizedBox(height: 24),
             FadeTransition(
               opacity: CurvedAnimation(parent: _c, curve: const Interval(.6, 1)),
-              child: Image.asset('assets/brand/wordmark.png', package: 'sonda_core', height: 44),
+              child: Image.asset('assets/brand/wordmark.png', package: 'sondaa_core', height: 44),
             ),
             if (widget.message != null) ...[
               const SizedBox(height: 28),
@@ -348,7 +348,7 @@ class _LogoPainter extends CustomPainter {
   void paint(Canvas canvas, Size s) {
     final k = s.width / 512;
     canvas.scale(k);
-    // symbole Sonda : un S tracé comme une route qui serpente vers le soleil (brand/logo/sonda-mark.svg)
+    // symbole Sondaa : un S tracé comme une route qui serpente vers le soleil (brand/logo/sondaa-mark.svg)
     final colors = driver
         ? const [Color(0xFFFFC247), Color(0xFFFF8A1F), Color(0xFFFF6A00)]
         : const [Color(0xFFFF8A1F), Color(0xFFFFC247), Color(0xFF22C55E)];
@@ -388,11 +388,11 @@ class BrandLogo extends StatelessWidget {
   const BrandLogo({super.key, required this.branding, this.height = 40, this.driver = false});
   @override
   Widget build(BuildContext context) {
-    if (branding.appName == 'Sonda') {
+    if (branding.appName == 'Sondaa') {
       return Row(mainAxisSize: MainAxisSize.min, children: [
-        Image.asset(driver ? 'assets/brand/driver-mark.png' : 'assets/brand/mark.png', package: 'sonda_core', height: height),
+        Image.asset(driver ? 'assets/brand/driver-mark.png' : 'assets/brand/mark.png', package: 'sondaa_core', height: height),
         SizedBox(width: height * .28),
-        Image.asset('assets/brand/wordmark.png', package: 'sonda_core', height: height * .78),
+        Image.asset('assets/brand/wordmark.png', package: 'sondaa_core', height: height * .78),
       ]);
     }
     return Row(mainAxisSize: MainAxisSize.min, children: [

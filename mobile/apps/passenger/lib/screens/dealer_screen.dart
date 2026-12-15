@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sonda_core/sonda_core.dart';
+import 'package:sondaa_core/sondaa_core.dart';
 
 /// Vendeur de véhicules accepté : ses offres de location-vente (publier, modifier, retirer)
 /// et les demandes reçues des chauffeurs (prénom seulement ; l'équipe fait le lien).

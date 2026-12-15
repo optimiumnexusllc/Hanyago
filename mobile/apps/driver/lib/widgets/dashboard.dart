@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sonda_core/sonda_core.dart';
+import 'package:sondaa_core/sondaa_core.dart';
 
 /// Bandeau du chauffeur en haut de l'écran : priorité, gains et courses du jour.
 /// Sans état : alimenté par GET /driver/me/priority et GET /driver/earnings?days=1 (testé en image).

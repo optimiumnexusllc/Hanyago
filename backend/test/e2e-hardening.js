@@ -5,7 +5,7 @@
 const { io } = require('socket.io-client');
 const { execSync } = require('child_process');
 const API = process.env.API_URL || 'http://localhost:3000';
-const TENANT = 'sonda-ne';
+const TENANT = 'sondaa-ne';
 let n = 0;
 const ok = (c, m) => { if (!c) { console.error('✗ ' + m); process.exit(1); } n++; console.log('✓ ' + m); };
 async function raw(method, path, body, token) {
@@ -27,7 +27,7 @@ const trip = { pickupLat: 13.5116, pickupLng: 2.1254, dropoffLat: 13.4824, dropo
 
 (async () => {
   const sfx = String(Date.now()).slice(-6);
-  const admin = await call('POST', '/auth/admin/login', { email: 'admin@sonda.local', password: 'ChangezMoi2026!' });
+  const admin = await call('POST', '/auth/admin/login', { email: 'admin@sondaa.local', password: 'ChangezMoi2026!' });
 
   // ---------- exploitation
   const ready = await (await fetch(`${API}/health/ready`)).json();
