@@ -3,6 +3,21 @@
 Les versions les plus récentes en premier. Les chiffres de tests sont ceux obtenus à la date de chaque version.
 
 <details open>
+<summary><b>Restauration et vitrine des commerces (décembre 2026)</b></summary>
+
+| Domaine | Changement |
+|---|---|
+| App client | Tuiles **Repas** et **Boutiques** à l'accueil ; vitrine (ouverts et proches d'abord, recherche par plat, spécialités), menu par rubriques, options obligatoires et suppléments, panier, total avant commande, *Mes commandes* avec suivi de la livraison |
+| Commerce | *Mon compte > Mon commerce* : commandes à accepter en 8 minutes avec le temps de préparation, refus motivé, « C'est prêt », « Fermé maintenant », menu (prix, options, stock, épuisé), horaires et commande minimum |
+| Livraison | La course part 8 minutes avant la fin de la préparation, au nom du client ; marchandise encaissée par le paiement à la livraison et créditée au commerce, frais déduits ; 6 essais sans livreur puis relance par le commerce |
+| Partenaires | Candidatures « Restaurant » et « Boutique » (emplacement obligatoire) : fiche en brouillon à la validation, activée par l'équipe |
+| Console | Page *Restaurants & boutiques* : création avec le numéro du propriétaire, menus, activation, suspension, suivi des commandes ; options *Restauration* et *Vitrine des boutiques* par marque |
+| Sécurité | Prix recalculés par le serveur, une seule course par commande (réservation en base), pas de « passager absent » ni d'attente payante sur les courses de commerce, code de retrait au comptoir, commandes limitées par compte, SMS au commerce limités, états changés sous condition, stock décompté sous condition, numéro et position exacte du client jamais montrés au commerce, cloisonnement des marques |
+| Tests | 659 vérifications de bout en bout (+80 : `e2e-shops.js`), 49 tests unitaires (horaires et options) |
+
+</details>
+
+<details>
 <summary><b>vps : hébergement multi-SaaS industrialisé (décembre 2026)</b></summary>
 
 | Domaine | Changement |

@@ -17,7 +17,7 @@ Une API, un back-office, une app client et une app chauffeur, en marque blanche 
   <a href="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/ci.yml/badge.svg?event=pull_request"/></a>
   <a href="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/deploy.yml"><img alt="Déploiement" src="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/deploy.yml/badge.svg"/></a>
   <a href="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/android.yml"><img alt="Android" src="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/android.yml/badge.svg"/></a>
-  <img alt="Tests" src="https://img.shields.io/badge/tests%20e2e-579%20r%C3%A9ussis-2EA44F"/>
+  <img alt="Tests" src="https://img.shields.io/badge/tests%20e2e-659%20r%C3%A9ussis-2EA44F"/>
   <img alt="Installation" src="https://img.shields.io/badge/installation-1%20commande-FF8A1F"/>
   <img alt="Pays" src="https://img.shields.io/badge/lancement-Niger-F59E0B"/>
 </p>
@@ -26,6 +26,7 @@ Une API, un back-office, une app client et une app chauffeur, en marque blanche 
   <a href="#-aperçu">Aperçu</a> ·
   <a href="#-fonctionnalités">Fonctionnalités</a> ·
   <a href="#paiement-mobile-money">Paiements</a> ·
+  <a href="#restauration-et-vitrine-des-commerces">Repas et boutiques</a> ·
   <a href="#services-de-proximité">Services de proximité</a> ·
   <a href="#-architecture">Architecture</a> ·
   <a href="#-démarrage-local">Démarrage</a> ·
@@ -60,6 +61,7 @@ Une API, un back-office, une app client et une app chauffeur, en marque blanche 
 - ⚖️ **Équité** : forfaits sans commission, « passager absent » sans pénalité, contestations traitées par l'équipe.
 - 🏷️ **Marque blanche** : plusieurs pays et plusieurs marques sur un seul serveur, réglés depuis le back-office.
 - 📟 **Sans smartphone ni Internet** : commande par **USSD** et par **SMS** (« TAXI Plateau > Harobanda NITA », « COLIS … > … 90123456 »), avec **choix du mobile money**, menus en français, haoussa et zarma. Code de connexion par SMS, ou par **WhatsApp** quand l'app le demande.
+- 🍲 **Repas et boutiques livrés** : vitrine des restaurants et boutiques du quartier dans l'app, menus avec options (taille, suppléments), le restaurant accepte avec son temps de préparation et le livreur arrive quand le plat est prêt ; marchandise payée à la livraison et créditée au commerce ([détails](#restauration-et-vitrine-des-commerces)).
 - 🛍️ **Commerce WhatsApp** : un lien de vente à partager, le client commande sans application et paie à la livraison ; avance de trésorerie au commerçant.
 - 🚌 **Cars et places** : billets Niamey–Zinder, Maradi, Tahoua, Dosso ; places de **taxi collectif** ; **colis par car** avec retrait en gare.
 - 🚛 **Bourse de fret** : corridors Cotonou–Niamey, Lomé–Niamey, Niamey–Agadez ; **retour à vide** ; suivi des camions même **sans réseau**.
@@ -84,9 +86,9 @@ Charte claire, lisible en plein soleil ; seul l'écran de démarrage reste fonc�
 <table>
 <tr>
 <td width="20%" align="center"><img src="docs/images/app-client-demarrage.jpg" alt="Démarrage de l'app client"/><br/><sub><b>Démarrage</b> : le S se trace, le soleil se lève</sub></td>
-<td width="20%" align="center"><img src="docs/images/app-client-accueil.jpg" alt="Accueil client"/><br/><sub><b>Accueil</b> : services et « Où allons-nous ? »</sub></td>
+<td width="20%" align="center"><img src="docs/images/app-client-accueil.jpg" alt="Accueil client"/><br/><sub><b>Accueil</b> : course, colis, repas, boutiques et « Où allons-nous ? »</sub></td>
 <td width="20%" align="center"><img src="docs/images/app-client-services.jpg" alt="Services de proximité"/><br/><sub><b>Services</b> : WhatsApp, gaz, cars, fret, école…</sub></td>
-<td width="20%" align="center"><img src="docs/images/app-client-mon-compte.jpg" alt="Mon compte"/><br/><sub><b>Mon compte</b> : tout en un écran</sub></td>
+<td width="20%" align="center"><img src="docs/images/app-client-mon-compte.jpg" alt="Mon compte"/><br/><sub><b>Mon compte</b> : commandes, mon commerce, tout en un écran</sub></td>
 <td width="20%" align="center"><img src="docs/images/app-client-travaillez-comme-chauffeur.jpg" alt="Travaillez comme chauffeur"/><br/><sub><b>Travaillez comme chauffeur</b> : du client au chauffeur</sub></td>
 </tr>
 </table>
@@ -96,6 +98,13 @@ Charte claire, lisible en plein soleil ; seul l'écran de démarrage reste fonc�
 <td width="33%" align="center"><img src="docs/images/app-chauffeur-demarrage.jpg" alt="Démarrage de l'app chauffeur" width="220"/><br/><sub><b>App chauffeur</b> : symbole orangé, pour la distinguer</sub></td>
 <td width="33%" align="center"><img src="docs/images/app-chauffeur-bandeau.jpg" alt="Bandeau chauffeur" width="220"/><br/><sub><b>Bandeau</b> : priorité, gains et courses du jour</sub></td>
 <td width="33%" align="center"><img src="docs/images/app-chauffeur-plus-de-services.jpg" alt="Plus de services chauffeur" width="220"/><br/><sub><b>Plus de services</b> : fret, départs, école, tontine, location-vente</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="docs/images/app-client-vitrine-restaurants.jpg" alt="Repas livrés" width="260"/><br/><sub><b>Repas livrés</b> : ouverts et proches d'abord, préparation, « ouvre à 18:00 »</sub></td>
+<td width="50%" align="center"><img src="docs/images/app-client-plat-options.jpg" alt="Options d'un plat" width="260"/><br/><sub><b>Options d'un plat</b> : taille obligatoire, suppléments, quantité</sub></td>
 </tr>
 </table>
 
@@ -165,6 +174,10 @@ Le fond de carte n'apparaît pas dans la capture du suivi (prise sans accès aux
 <td><img src="docs/images/admin-location-vente-offres.png" alt="Offres de location-vente"/><br/><sub><b>Offres de location-vente</b> : demandes des chauffeurs et contrat créé aux montants qu'ils ont vus.</sub></td>
 </tr>
 <tr>
+<td><img src="docs/images/admin-restaurants-boutiques.png" alt="Restaurants et boutiques"/><br/><sub><b>Restaurants &amp; boutiques</b> : fiches créées ou reprises des candidatures, activation, et commandes suivies étape par étape (une commande bloquée se clôt en un clic).</sub></td>
+<td><img src="docs/images/admin-menu-restaurant.png" alt="Menu d'un restaurant"/><br/><sub><b>Menu d'un restaurant</b> : rubriques, prix, options obligatoires (accompagnement, taille), stock et « épuisé ».</sub></td>
+</tr>
+<tr>
 <td><img src="docs/images/admin-chauffeurs.png" alt="Chauffeurs"/><br/><sub><b>Chauffeurs</b> : dossiers, validation, véhicules, notes, portefeuille.</sub></td>
 <td><img src="docs/images/admin-confiance-conformite.png" alt="Confiance et conformité"/><br/><sub><b>Confiance &amp; conformité</b> : permis vérifiés, selfies, contestations, export pour les autorités (HAPDP).</sub></td>
 </tr>
@@ -199,6 +212,7 @@ Le fond de carte n'apparaît pas dans la capture du suivi (prise sans accès aux
 | **Argent** | Commission configurable par marque. Course en espèces : la commission est débitée du chauffeur. Course payée en ligne : la part du chauffeur lui est créditée. Part reversée aux parcs (flottes). Solde minimum avant blocage |
 | **Paiements** | Au Niger : Airtel Money, Moov Money (Flooz), Zamani Cash, MyNita, Amanata, Wave, Coris Money, Al Izza, carte ; espèces désactivées par défaut. Autres pays : Orange Money, Moov Money, Wave, Sama Money, MTN MoMo. En direct : Airtel Money, Wave Checkout, Orange Money Web Pay. Agrégateurs : iPayMoney, Moneroo, FedaPay, CinetPay, PayDunya. Sans API : code marchand validé par l'équipe. Secours automatique, montants min./max., identifiants chiffrés par marque, webhooks signés puis revérifiés, protégés contre les doublons. **Envois automatiques** (reversements, retraits, récompenses) avec plafonds et rapprochement |
 | **Moyens de paiement** (back-office) | Moyens proposés et leur ordre, fournisseur principal et de secours, connexions en mode test ou production avec bouton « Tester », URL de notification à copier, santé des encaissements, paiements par code marchand à vérifier |
+| **Repas et boutiques** | Vitrine des restaurants et boutiques, menus avec options, acceptation par le commerce avec temps de préparation, livreur lancé à la fin de la préparation, paiement à la livraison crédité au commerce (voir [Restauration](#restauration-et-vitrine-des-commerces)) |
 | **Services de proximité** | USSD et SMS, liens de vente WhatsApp, gaz et eau, points relais, transport scolaire, offres de saison, convois, cars et taxis collectifs, colis par car, bourse de fret avec suivi hors réseau, tontine, location-vente, partage des bénéfices (voir [Services de proximité](#services-de-proximité)) |
 | **White label** | Chaque marque a son pays, sa devise, son indicatif, son fuseau, ses langues, ses couleurs, son logo, ses moyens de paiement, sa commission et son support. Les apps lisent leur configuration au démarrage |
 | **Back-office** | Tableau de bord en temps réel, carte en direct, courses, chauffeurs (documents, validation, solde), passagers, paiements, reversements commerçants, services de proximité, tarifs, promos, SOS, marques avec aperçu de l'app, équipe et rôles, journal d'audit |
@@ -315,6 +329,28 @@ Envoi ── automatique vers le mobile money du commerçant (l'équipe ne trait
 | **Réglages** | Option activable par marque ; frais (%) et minimum par colis réglés par le super-admin |
 
 > Paiement en espèces (marque qui les accepte) : l'argent encaissé est retenu sur le portefeuille du livreur : il le reverse en rechargeant son portefeuille par mobile money, comme pour les commissions des courses en espèces. Un livreur dont le solde passe sous le seuil autorisé ne reçoit plus de courses avant d'avoir reversé.
+
+### Restauration et vitrine des commerces
+
+Deux tuiles de l'accueil, **Repas** et **Boutiques**, ouvrent la vitrine : les commerces ouverts et les plus proches d'abord, recherche par plat (« brochettes », « bissap »), filtre par spécialité. Le client compose son panier, options comprises, et commande ; il ne paie rien tant que le commerce n'a pas accepté.
+
+```
+Client ── panier (2 × riz sauce arachide, grand, viande + œuf ; 1 bissap) ──▶ Sondaa recalcule les prix du menu : 5 900
+Restaurant ── sonnerie, notification et SMS « nouvelle commande #4821 » ──▶ Accepter (prête dans 30 min) ou Refuser (motif)
+Sondaa ── 22 min plus tard (30 − 8 min de trajet du livreur) ──▶ course de livraison au nom du client, 5 900 à encaisser
+Livreur ── retire la commande #4821 au comptoir, la remet contre le code du client ──▶ restaurant crédité de 5 800 (frais déduits)
+```
+
+| | |
+|---|---|
+| **Côté client** | Vitrine avec distance, temps de préparation et « ouvre à 18:00 » ; options obligatoires et suppléments ; total affiché avant de commander (articles + course estimée) ; *Mes commandes* : en attente, en préparation (« prêt vers 19:40 »), en livraison avec suivi sur la carte, livrée ; annulation libre tant que le commerce n'a pas accepté |
+| **Côté commerce** | *Mon compte > Mon commerce* : commandes à accepter (délai de 8 minutes, sinon annulation automatique), temps de préparation choisi à chaque commande, « C'est prêt » pour faire partir le livreur tout de suite, « Fermé maintenant » pour 30 min à 12 h ; menu modifiable (prix, rubriques, options, stock, épuisé), horaires (plages de nuit acceptées : 18:00–02:00) et commande minimum |
+| **Argent** | Les prix viennent toujours du menu, jamais de l'app ; la marchandise passe par le [paiement à la livraison](#colis-payé-à-la-livraison) (séquestre mobile money au Niger), la course est réglée par le client avec son moyen habituel ; une commande refusée, expirée ou annulée ne coûte rien et remet le stock |
+| **Données personnelles** | Le commerce voit le prénom du client, son quartier et sa consigne (« sans piment »), jamais son numéro ni sa position exacte, qui restent au livreur ; notifications au texte neutre |
+| **Arrivée des commerces** | Candidature « Restaurant » ou « Boutique » dans *Devenir partenaire* (emplacement obligatoire) : la fiche est créée en brouillon à la validation, le commerce ajoute son menu, l'équipe vérifie et active ; ou création directe dans la console (*Restaurants & boutiques*) avec le numéro du propriétaire |
+| **Au comptoir** | Le commerce voit le **code de retrait** à donner au livreur : il prouve que la commande a bien été remise. Le client n'étant pas au départ, ni « passager absent », ni attente payante sur ces courses (le retard d'un commerce n'est jamais payé par le client) |
+| **Robustesse** | Une seule course par commande, même avec plusieurs « C'est prêt » ou plusieurs serveurs (commande réservée en base avant la création de la course) ; course perdue (aucun livreur) : la commande revient au commerce « à relancer » ; acceptation et refus protégés contre les doubles clics ; stock décompté sous condition (5 clients pour 2 bissaps : 2 commandes, 3 refus) ; sans livreur, 6 essais puis le commerce relance d'un clic |
+| **Réglages** | Options *Restauration* et *Vitrine des boutiques* activables séparément par marque (*Marques*) |
 
 ### Services de proximité
 
@@ -590,7 +626,7 @@ La plupart relèvent d'un expert dont l'appel à candidatures et le cahier des c
 
 ## 🧪 Tests
 
-`npm run test:e2e` lance **40 tests unitaires** puis **16 suites de bout en bout** sur une vraie base PostgreSQL et un vrai Redis, l'API redémarrée entre chaque suite : **579 vérifications réussies** au 15 décembre 2026. La CI les rejoue à chaque modification, avec l'analyse et les tests des apps Flutter.
+`npm run test:e2e` lance **49 tests unitaires** puis **17 suites de bout en bout** sur une vraie base PostgreSQL et un vrai Redis, l'API redémarrée entre chaque suite : **659 vérifications réussies** au 16 décembre 2026. La CI les rejoue à chaque modification, avec l'analyse et les tests des apps Flutter.
 
 | Suite | Vérif. | Ce qu'elle prouve |
 |---|---:|---|
@@ -608,10 +644,11 @@ La plupart relèvent d'un expert dont l'appel à candidatures et le cahier des c
 | `e2e-audit.js` | 31 | Non-régression de l'audit de sécurité : cloisonnement des marques (aussi parcs et prospects), champs protégés, retraits simultanés, codes bloqués après 5 erreurs |
 | `e2e-workflows.js` | 43 | Dossier chauffeur et refus motivés, candidatures partenaires, portail des parcs, webhooks sortants |
 | `e2e-partner-tools.js` | 70 | Code d'invitation des parcs (essais et changements limités), prospects (import, invitation, STOP définitif, rattachement), brouillons créés à la validation, offres de véhicules et contrats aux montants vus par le chauffeur |
+| `e2e-shops.js` | 80 | Restauration et vitrine : brouillon à la validation, menu et options, prix recalculés, pause et horaires, acceptation unique sous concurrence, refus, expiration, livreur lancé à la fin de la préparation, une seule course par commande, code de retrait au comptoir, pas de « passager absent », course perdue relancée, commerce crédité, stock disputé, numéro du client jamais montré, cloisonnement |
 | `e2e-rides.js` | 32 | Voitures autour du client, chauffeur prioritaire, attente au départ, annulation équitable, commandes en chaîne, même compte client et chauffeur |
 | `e2e-niger.js` | 52 | Réglages réels du Niger : pas de moto-taxi ni de moto vers Dosso, aucune espèce, USSD et SMS avec choix du mobile money, colis payé par le destinataire, séquestre, anciens identifiants `hanyago-ne` et `sonda-ne` toujours acceptés |
 
-Les tests unitaires couvrent le classement des chauffeurs, la fiabilité du client, les signatures de webhook, les montants, les envois ambigus, les domaines autorisés, le masquage du journal, le code de connexion WhatsApp, les adresses des webhooks sortants, les codes devinés en parallèle et le dossier chauffeur. Pour accélérer le test d'arrêt anormal, lancez l'API avec `LONG_STOP_MINUTES=0.05`.
+Les tests unitaires couvrent le classement des chauffeurs, la fiabilité du client, les signatures de webhook, les montants, les envois ambigus, les domaines autorisés, le masquage du journal, le code de connexion WhatsApp, les adresses des webhooks sortants, les codes devinés en parallèle, le dossier chauffeur, les horaires des commerces (plages de nuit, fuseau de la marque) et les options des plats. Pour accélérer le test d'arrêt anormal, lancez l'API avec `LONG_STOP_MINUTES=0.05`.
 
 ## 🗂️ Historique
 
