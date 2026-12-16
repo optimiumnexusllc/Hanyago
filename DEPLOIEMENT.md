@@ -5,7 +5,7 @@
 Sur un serveur **Ubuntu 22.04 ou 24.04** neuf (2 Go de RAM minimum, 4 Go conseillés), en root :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/optimiumnexusllc/Hanyago/main/deploy/install.sh -o install.sh
+curl -fsSL https://raw.githubusercontent.com/optimiumnexusllc/Sondaa/main/deploy/install.sh -o install.sh
 less install.sh          # relisez toujours un script avant de le lancer en root
 sudo bash install.sh     # 4 questions : domaine de l'API, domaine du back-office, e-mail HTTPS, e-mail admin
 ```
@@ -95,7 +95,7 @@ ssh-keygen -t ed25519 -f ~/.ssh/sondaa_deploy -C "github-actions-sondaa" -N ""
 Puis, sur chaque serveur, en root :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/optimiumnexusllc/Hanyago/main/deploy/scripts/bootstrap-server.sh -o bootstrap.sh
+curl -fsSL https://raw.githubusercontent.com/optimiumnexusllc/Sondaa/main/deploy/scripts/bootstrap-server.sh -o bootstrap.sh
 less bootstrap.sh   # relisez toujours un script avant de l'exécuter en root
 sudo DEPLOY_PUBKEY="$(cat sondaa_deploy.pub)" \
      API_DOMAIN=api.sondaa.ne ADMIN_DOMAIN=admin.sondaa.ne ACME_EMAIL=tech@sondaa.ne \
