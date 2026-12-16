@@ -104,6 +104,7 @@ void main() {
         phone: '+227 96 12 34 56',
         cashOnDelivery: true,
         hasShop: true,
+        vitrine: true,
         reliability: const ReliabilityInfo(level: 'top', label: 'Top ! Peu d’annulations', hint: 'Impacte la vitesse de recherche : vos courses partent sans attendre', cancelPct: 4),
         onOpen: (_) {},
       ),

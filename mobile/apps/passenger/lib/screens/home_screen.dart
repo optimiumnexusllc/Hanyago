@@ -212,7 +212,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Quote? get _q => _quotes?.firstWhere((q) => q.code == _selected, orElse: () => _quotes!.first);
 
-  /// Choix du service : déménagement et fret demandent d'abord la description du chargement
   /// Tuiles de l'accueil : un service de course, la vitrine (repas, boutiques) ou tous les services
   void _onTile(String k, TenantConfig c) {
     if (k == 'more') {
@@ -224,6 +223,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  /// Choix du service : déménagement et fret demandent d'abord la description du chargement
   Future<void> _pickService(String s) async {
     if (s == 'moving' || s == 'freight') {
       final c = await showCargoSheet(context, s, _service == s ? _cargo : null);
