@@ -107,6 +107,11 @@ La promesse juste est donc : « **vos données sont hébergées au Niger, et les
 
 **Vendeurs de véhicules :** ils voient le prénom du chauffeur qui demande une offre, jamais son numéro ; l'équipe fait le lien et signe le contrat.
 
+**Commandes de repas et de boutiques (vitrine) :** articles commandés, montant, quartier et repère de livraison, consigne pour la cuisine, position de livraison. Traitement à déclarer : gestion des commandes et de leur livraison.
+- le commerce voit le prénom du client, son quartier, son repère et sa consigne ; jamais son numéro ni sa position exacte, qui ne vont qu'au livreur avec la course ;
+- le SMS envoyé au commerce ne contient que le numéro court de la commande et son montant ; les notifications push restent neutres (« Une commande attend votre réponse ») ;
+- les commandes restent visibles dans l'historique du client et du commerce ; elles suivent la durée de conservation des courses à déclarer.
+
 ---
 
 ## 7. Ancrage local

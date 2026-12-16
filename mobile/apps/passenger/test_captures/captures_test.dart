@@ -7,6 +7,7 @@ import 'package:sondaa_core/sondaa_core.dart';
 import 'package:sondaa_passenger/screens/account_screen.dart';
 import 'package:sondaa_passenger/screens/driver_join_screen.dart';
 import 'package:sondaa_passenger/screens/services_screen.dart';
+import 'package:sondaa_passenger/screens/vitrine_screen.dart';
 import 'package:sondaa_passenger/widgets/home_widgets.dart';
 import 'fonts.dart';
 
@@ -74,6 +75,8 @@ void main() {
               tiles: const [
                 ServiceTileData('ride', 'Course', Icons.local_taxi, subtitle: 'à partir de 4 min'),
                 ServiceTileData('delivery', 'Livraison', Icons.inventory_2, subtitle: 'Colis en ville'),
+                ServiceTileData('food', 'Repas', Icons.restaurant, subtitle: 'Livrés chez vous'),
+                ServiceTileData('shops', 'Boutiques', Icons.storefront, subtitle: 'Du quartier'),
                 ServiceTileData('moving', 'Déménagement', Icons.chair_alt),
                 ServiceTileData('freight', 'Fret', Icons.local_shipping),
                 ServiceTileData('more', 'Plus', Icons.apps),
@@ -100,6 +103,7 @@ void main() {
         name: 'Aïchatou Issoufou',
         phone: '+227 96 12 34 56',
         cashOnDelivery: true,
+        hasShop: true,
         reliability: const ReliabilityInfo(level: 'top', label: 'Top ! Peu d’annulations', hint: 'Impacte la vitesse de recherche : vos courses partent sans attendre', cancelPct: 4),
         onOpen: (_) {},
       ),
@@ -122,5 +126,50 @@ void main() {
 
   testWidgets('services de proximité', (tester) async {
     await _shot(tester, 'client-services', ServicesScreen(config: _config));
+  });
+
+  testWidgets('vitrine des restaurants', (tester) async {
+    Map<String, dynamic> shop(String name, String category, double km, int prep, {bool open = true, String? opensAt}) =>
+        {'id': name, 'name': name, 'category': category, 'distanceKm': km, 'prepMinutes': prep, 'openNow': open, 'opensAt': opensAt, 'imageUrl': null};
+    await _shot(
+      tester,
+      'client-vitrine-restaurants',
+      ListView(padding: const EdgeInsets.all(12), children: [
+        const TextField(decoration: InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Un plat, un restaurant (ex. brochettes)')),
+        const SizedBox(height: 8),
+        for (final s in [
+          shop('Maquis Gaweye', 'grillades', 1.2, 20),
+          shop('Chez Mama Hadiza', 'plats du jour', 2.4, 25),
+          shop('Le Kilishi du Fleuve', 'kilishi', 3.1, 10),
+          shop('Fast-food Wadata', 'fast-food', 3.8, 15),
+          shop('Restaurant Le Sahel', 'cuisine nigérienne', 5.0, 30, open: false, opensAt: 'à 18:00'),
+        ])
+          ShopCard(shop: s, food: true, onTap: () {}),
+      ]),
+      title: 'Repas livrés',
+    );
+  });
+
+  testWidgets('plat : options et quantité', (tester) async {
+    await _shot(
+      tester,
+      'client-plat-options',
+      Align(
+        alignment: Alignment.bottomCenter,
+        child: Material(
+          color: Palette.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          child: OptionsSheet(currency: 'XOF', product: const {
+            'id': 'riz',
+            'name': 'Riz sauce arachide',
+            'price': 1500,
+            'options': [
+              {'id': 't', 'name': 'Taille', 'required': true, 'multiple': false, 'choices': [{'id': 'p', 'name': 'Petit', 'price': 0}, {'id': 'g', 'name': 'Grand', 'price': 500}]},
+              {'id': 's', 'name': 'Suppléments', 'required': false, 'multiple': true, 'choices': [{'id': 'v', 'name': 'Viande', 'price': 500}, {'id': 'o', 'name': 'Œuf', 'price': 200}]},
+            ],
+          }),
+        ),
+      ),
+    );
   });
 }
