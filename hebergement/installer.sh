@@ -4,6 +4,9 @@
 # Ne change rien d'autre au serveur : la préparation se fait ensuite avec « vps preparer ».
 set -Eeuo pipefail
 
+# tout le script est dans main : un téléchargement coupé en « curl | bash » n'exécute rien à moitié
+main() {
+
 SOURCE=${VPS_SOURCE:-optimiumnexusllc/Sondaa}
 BRANCHE=${VPS_BRANCHE:-main}
 RAW="https://raw.githubusercontent.com/$SOURCE/$BRANCHE"
@@ -24,7 +27,7 @@ if [[ ! -f /etc/vps.conf ]]; then
 VPS_SOURCE=$SOURCE
 # Jours de conservation des sauvegardes locales (/var/backups/vps)
 VPS_RETENTION_JOURS=14
-# Alerte : adresse d'un webhook entrant Slack, Discord, Teams ou Google Chat (vide = journal seulement)
+# Alerte : adresse d'un webhook entrant Slack, Discord, Teams ou Google Chat, sans guillemets (vide = journal seulement)
 VPS_ALERTE_URL=
 CONF
   chmod 600 /etc/vps.conf
@@ -48,3 +51,6 @@ echo "  vps installer sondaa                      installe Sondaa (ou : vps rece
 echo "  vps site existant <conteneur-nginx>       fait passer un site existant derrière le Caddy frontal"
 echo "  vps planifier                             sauvegardes nocturnes et surveillance"
 echo "  vps aide                                  toutes les commandes"
+}
+
+main "$@"

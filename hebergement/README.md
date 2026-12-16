@@ -45,7 +45,7 @@ vps app installer crm --compose https://exemple.com/crm/docker-compose.yml --env
 - L'application vit dans `/opt/apps/crm`, sous le nom de projet Docker `crm`.
 - Les services routés rejoignent le réseau `edge` sous les noms `crm-web` et `crm-api`. Leurs ports publiés sont retirés : seul le Caddy frontal reçoit le trafic.
 - Le `docker-compose.yml` d'origine n'est pas modifié. Les réglages de `vps` vont dans `docker-compose.vps.yml`.
-- Mise à jour : `vps app deployer crm`. Les nouvelles images sont téléchargées puis démarrées. Si un conteneur boucle ou reste en mauvaise santé, la version précédente est remise en service, et une alerte part si elle est réglée.
+- Mise à jour : `vps app deployer crm`. Les nouvelles images sont téléchargées ; si le registre est injoignable, rien ne change. Les images démarrées sont surveillées : si un conteneur boucle ou reste en mauvaise santé, la version précédente est remise en service et une alerte part. Le retour arrière porte sur les images : une migration de base déjà appliquée par la nouvelle version n'est pas annulée.
 - `vps app liste`, `vps app journal crm`, `vps app redemarrer crm`, `vps app arreter crm`.
 
 Ce qu'une application doit fournir :
@@ -57,21 +57,25 @@ Un domaine vers un conteneur déjà en place, sans installation : `vps site ajou
 
 ## Faire passer un site existant derrière le Caddy frontal
 
-`vps site existant <conteneur>` s'applique à un site lancé par Docker Compose qui tient lui-même les ports 80/443, typiquement un nginx avec certbot.
+`vps site existant <conteneur>` s'applique à un site lancé par Docker Compose qui tient lui-même les ports 80/443, typiquement un nginx avec certbot. À lancer de préférence dans `tmux`.
 
-1. Tout est lu sur le conteneur : projet, service, fichier compose, réseau. Les domaines sont lus dans la configuration nginx ; on peut aussi les donner avec `--domaines a.com,www.a.com`.
-2. Le Caddy frontal rejoint le réseau du site. Le site est déclaré et vérifié avant toute coupure.
-3. Une copie du `docker-compose.yml` du site est gardée (`.avant-vps-<date>`), puis seul son bloc `ports` est retiré.
-4. Bascule : le site redémarre sans ports et le Caddy frontal prend les ports 80/443. La coupure dure quelques secondes.
-5. Chaque domaine est contrôlé. Si l'un d'eux ne répond pas, **tout revient automatiquement à l'état d'origine** : compose restauré, site de nouveau sur 80/443, Caddy frontal arrêté.
+1. **Lecture.** Tout est lu sur le conteneur : projet, service, tous ses fichiers compose et son fichier d'environnement, réseau. Les domaines viennent de la configuration nginx complète (`nginx -T`) ; on peut aussi les donner avec `--domaines a.com,www.a.com`. Les noms joker sont refusés.
+2. **Référence.** Chaque domaine est interrogé avant toute modification. Un domaine qui ne répond pas arrête tout : rien n'a changé.
+3. **Mise en garde.** Si nginx filtre ou limite par adresse IP (`allow`, `limit_req`…), l'outil prévient : après la bascule, nginx voit l'adresse du Caddy frontal.
+4. **Préparation sans coupure.** Le Caddy frontal rejoint le réseau du site et le site est déclaré et vérifié.
+5. **Bascule.** Le `docker-compose.yml` du site n'est **pas modifié**. Un fichier à part, `docker-compose.vps-edge.yml`, retire seulement les ports 80/443 publics ; les autres ports, comme `127.0.0.1:8443`, sont gardés. `COMPOSE_FILE` est ajouté au `.env` du projet, dont une copie est gardée. Seul le service web redémarre : la base et les autres services ne sont pas touchés. Coupure de quelques secondes.
+6. **Contrôle.** Chaque domaine doit répondre **le même code HTTP qu'avant**, redirections suivies. Sinon, ou en cas d'interruption (Ctrl-C, coupure SSH), **tout revient seul à l'état d'origine** et une alerte part.
 
-La configuration nginx du site ne change pas : Caddy lui transmet le trafic en HTTPS (ou en HTTP avec `--http`). Ensuite, le certificat public est géré par Caddy et le renouvellement certbot du site ne sert plus.
+Après la bascule :
+- un `docker compose up -d` lancé dans le dossier du site garde la bascule. Une commande avec `-f docker-compose.yml` explicite (une CI par exemple) doit ajouter `-f docker-compose.vps-edge.yml` ;
+- le certificat public est géré par Caddy, le renouvellement certbot du site ne sert plus ;
+- pour journaliser l'adresse des visiteurs, ajoutez dans nginx `set_real_ip_from 172.16.0.0/12; real_ip_header X-Real-IP;`.
 
 ## Sauvegardes et alertes
 
 - `vps sauvegarder` sauvegarde chaque conteneur PostgreSQL en service avec `pg_dumpall` compressé, contrôlé et lisible par root seulement. Il sauvegarde aussi la configuration du serveur : sites, compose, `.env` des applications. Le tout va dans `/var/backups/vps`, conservé `VPS_RETENTION_JOURS` jours (14 par défaut).
 - Une plateforme qui a déjà sa propre sauvegarde (service `backup`, comme Sondaa et TaaGo) est laissée à celle-ci. `--toutes` force la sauvegarde de toutes les bases.
-- `vps restaurer <conteneur> <fichier.sql.gz>` restaure une sauvegarde, après confirmation et après une sauvegarde de l'état courant.
+- `vps restaurer <conteneur> <fichier.sql.gz>` restaure une sauvegarde dans le conteneur dont elle vient. Il demande confirmation, sauvegarde d'abord l'état courant et arrête pendant l'opération les autres conteneurs du projet. Les sauvegardes sont faites avec `--clean` : la restauration remplace les données, elle ne les mélange pas.
 - Alertes : renseignez `VPS_ALERTE_URL` dans `/etc/vps.conf` avec un webhook entrant Slack, Discord, Teams ou Google Chat. Une alerte part quand un domaine ne répond plus, qu'un certificat expire dans moins de 14 jours, que le disque dépasse 85 %, qu'une sauvegarde échoue ou qu'un déploiement est annulé.
 - Copie hors du serveur : `/var/backups/vps` est à recopier ailleurs, par exemple avec la sauvegarde distante de Sondaa (`deploy/scripts/backup-offsite.sh`) ou les instantanés de l'hébergeur.
 
@@ -86,11 +90,13 @@ La configuration nginx du site ne change pas : Caddy lui transmet le trafic en H
 | `/var/backups/vps` | sauvegardes |
 | `/var/log/vps.log` | journal de toutes les opérations |
 
+Le réglage `VPS_ALERTE_URL` se met dans `/etc/vps.conf` sans guillemets ni espaces ; ce fichier est lu comme des données, jamais exécuté.
+
 ## Tests
 
-`hebergement/tests/integration.sh` fait tourner l'outil sur un vrai Docker, à chaque modification, dans la CI. Le test couvre :
+`hebergement/tests/integration.sh` fait tourner l'outil sur un vrai Docker, à chaque modification, dans la CI. Il refuse de se lancer sur une machine qui a déjà un Caddy frontal : **ne le lancez jamais sur le serveur de production**. Le test couvre :
 - un site existant qui tient les ports 80/443 ;
-- une bascule ratée puis annulée d'elle-même, puis une bascule réussie ;
+- un domaine non servi refusé avant toute coupure, une bascule ratée puis annulée d'elle-même, une bascule réussie qui laisse le compose du site intact ;
 - une application générique ;
 - un déploiement cassé, remplacé par la version précédente ;
 - l'ajout et le retrait d'un site à chaud ;

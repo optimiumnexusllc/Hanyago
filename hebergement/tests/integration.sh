@@ -9,13 +9,22 @@ set -Eeuo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 W=$(mktemp -d /tmp/vps-test.XXXXXX)
-export VPS_SRC=$ROOT EDGE_DIR=$W/edge APPS_DIR=$W/apps BACKUP_DIR=$W/sauvegardes VPS_LOG=$W/vps.log VPS_OUI=1 HEALTH_TIMEOUT=30
+export VPS_SRC=$ROOT EDGE_DIR=$W/edge APPS_DIR=$W/apps BACKUP_DIR=$W/sauvegardes VPS_LOG=$W/vps.log VPS_OUI=1 HEALTH_TIMEOUT=30 \
+  VPS_DEPLOY_OPTS=--sans-telecharger
 VPS="bash $ROOT/hebergement/vps"
 IMG=${TEST_CADDY_IMAGE:-caddy:2-alpine}
 n=0
 ok() { n=$((n + 1)); printf '✓ %s\n' "$*"; }
 fail() { printf '✗ %s\n' "$*" >&2; echo "--- journal vps"; tail -n 30 "$VPS_LOG" 2>/dev/null; exit 1; }
 get() { curl -sk --max-time 10 --resolve "$1:443:127.0.0.1" "https://$1/"; }
+
+# garde-fou : jamais sur un serveur en service (réseau « edge » ou Caddy frontal déjà présents)
+if docker network inspect edge >/dev/null 2>&1 || docker inspect edge-caddy >/dev/null 2>&1; then
+  echo "✗ Un Caddy frontal existe déjà sur cette machine : ce test ne se lance pas sur un serveur en service" >&2
+  rm -rf "$W"; exit 1
+fi
+port_free() { ! (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
+for p in 80 443; do port_free "$p" || { echo "✗ Port $p déjà pris sur cette machine" >&2; rm -rf "$W"; exit 1; }; done
 
 cleanup() {
   set +e
@@ -27,10 +36,7 @@ cleanup() {
   docker rmi -f vpstest-demo:latest >/dev/null 2>&1
   rm -rf "$W"
 }
-trap cleanup EXIT
-
-port_free() { ! (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
-for p in 80 443; do port_free "$p" || fail "Port $p déjà pris sur cette machine"; done
+[[ ${TEST_GARDER:-0} == 1 ]] || trap cleanup EXIT
 
 # ─── 1. un site existant tient les ports 80/443 (comme un nginx + certbot)
 mkdir -p "$W/ancien"
@@ -50,6 +56,7 @@ services:
     ports:
       - "80:80"
       - "443:443"
+      - "127.0.0.1:8443:443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
     networks: [ancien_net]
@@ -67,10 +74,19 @@ EDGE_IMAGE=$IMG $VPS edge installer --email test@exemple.ne >/dev/null
 if $VPS edge demarrer >/dev/null 2>&1; then fail "le Caddy frontal a démarré alors que les ports sont pris"; fi
 ok "Caddy frontal refuse de démarrer sur des ports pris"
 
-# ─── 3a. bascule qui échoue au contrôle (domaine que le site ne sert pas) : retour arrière automatique
-if $VPS site existant ancien_nginx --domaines autre.localhost --https > "$W/rate.txt" 2>&1; then cat "$W/rate.txt"; fail "bascule vers un domaine non servi acceptée"; fi
+# ─── 3a. domaine que le site ne sert pas : refus avant toute coupure
+cp "$W/ancien/docker-compose.yml" "$W/compose.ref"
+if $VPS site existant ancien_nginx --domaines autre.localhost > "$W/refus.txt" 2>&1; then cat "$W/refus.txt"; fail "domaine non servi accepté"; fi
+grep -q "avant la bascule" "$W/refus.txt" || { cat "$W/refus.txt"; fail "refus non expliqué"; }
+cmp -s "$W/compose.ref" "$W/ancien/docker-compose.yml" || fail "compose modifié malgré le refus"
+ok "domaine non servi : refus avant toute coupure"
+
+# ─── 3b. bascule qui échoue au contrôle (transmission en http vers un site qui redirige vers https) : retour arrière
+if $VPS site existant ancien_nginx --domaines ancien.localhost --http > "$W/rate.txt" 2>&1; then cat "$W/rate.txt"; fail "bascule cassée acceptée"; fi
 grep -q "Bascule annulée" "$W/rate.txt" || { cat "$W/rate.txt"; fail "pas de retour arrière annoncé"; }
-grep -q '"443:443"' "$W/ancien/docker-compose.yml" || fail "compose du site non restauré"
+cmp -s "$W/compose.ref" "$W/ancien/docker-compose.yml" || fail "compose du site modifié"
+[[ ! -f $W/ancien/docker-compose.vps-edge.yml ]] || fail "fichier de bascule laissé en place"
+! grep -q '^COMPOSE_FILE=' "$W/ancien/.env" 2>/dev/null || fail "COMPOSE_FILE laissé dans le .env du site"
 [[ ! -f $EDGE_DIR/sites/ancien.caddy ]] || fail "site du Caddy frontal non retiré"
 sleep 2
 [[ $(get ancien.localhost) == "ancien site" ]] || fail "le site n'a pas repris les ports 80/443"
@@ -78,13 +94,16 @@ sleep 2
 ok "bascule ratée : site rendu à son état d'origine, automatiquement"
 
 # ─── 3. bascule du site existant, avec contrôle
-$VPS site existant ancien_nginx --domaines ancien.localhost --https > "$W/bascule.txt" 2>&1 || { cat "$W/bascule.txt"; fail "bascule refusée"; }
+$VPS site existant ancien_nginx --domaines ancien.localhost > "$W/bascule.txt" 2>&1 || { cat "$W/bascule.txt"; fail "bascule refusée"; }
 [[ $(docker inspect -f '{{.State.Running}}' edge-caddy) == true ]] || fail "Caddy frontal absent après la bascule"
-[[ -z $(docker port ancien_nginx) ]] || fail "le site existant publie encore des ports"
-grep -q '"80:80"' "$W/ancien/docker-compose.yml" && fail "le bloc ports n'a pas été retiré du compose"
-ls "$W/ancien/"docker-compose.yml.avant-vps-* >/dev/null || fail "pas de copie de sauvegarde du compose"
+[[ $(docker port ancien_nginx) == *"8443"* && $(docker port ancien_nginx) != *"0.0.0.0:443"* ]] || fail "ports du site mal gérés : $(docker port ancien_nginx)"
+cmp -s "$W/compose.ref" "$W/ancien/docker-compose.yml" || fail "le compose du site a été modifié"
+grep -q '^COMPOSE_FILE=docker-compose.yml:docker-compose.vps-edge.yml$' "$W/ancien/.env" || fail "COMPOSE_FILE absent du .env du site"
 [[ $(get ancien.localhost) == "ancien site" ]] || fail "le site ne répond pas par le Caddy frontal"
-ok "site existant passé derrière le Caddy frontal (ports retirés, copie gardée, site joignable)"
+(cd "$W/ancien" && docker compose up -d >/dev/null 2>&1) || fail "« docker compose up -d » du site casse la bascule"
+sleep 2
+[[ $(get ancien.localhost) == "ancien site" ]] || fail "le site ne répond plus après un « up -d » de son propriétaire"
+ok "site existant derrière le Caddy frontal : compose intact, autres ports gardés, « up -d » sans risque"
 
 # ─── 4. application générique : routée sans port publié
 mkdir -p "$W/demo-src"
@@ -109,7 +128,7 @@ ok "application générique servie par son domaine, sans port ouvert"
 
 # ─── 5. déploiement raté : retour automatique à la version précédente
 build_demo "demo v2" '["caddy","run","--config","/inexistant"]'
-if $VPS app deployer demo > "$W/deploy.txt" 2>&1; then fail "un déploiement cassé a été accepté"; fi
+if $VPS app deployer demo --sans-telecharger > "$W/deploy.txt" 2>&1; then fail "un déploiement cassé a été accepté"; fi
 grep -q "version précédente rétablie" "$W/deploy.txt" || { cat "$W/deploy.txt"; fail "pas de retour arrière annoncé"; }
 sleep 2
 [[ $(get demo.localhost) == "demo v1" ]] || fail "la version précédente ne répond pas après le retour arrière"
@@ -128,8 +147,13 @@ ok "ajout et retrait de site à chaud, sans toucher aux autres"
 # ─── 7. sauvegardes
 if [[ ${TEST_POSTGRES:-1} == 1 ]]; then
   docker run -d --name vpstest-pg -e POSTGRES_USER=essai -e POSTGRES_PASSWORD=essai postgres:16-alpine >/dev/null
-  for _ in $(seq 1 30); do docker exec vpstest-pg pg_isready -U essai >/dev/null 2>&1 && break; sleep 1; done
-  docker exec vpstest-pg psql -q -U essai -c "create table t(x int); insert into t values (42);" >/dev/null
+  # l'image redémarre PostgreSQL après son initialisation : on attend deux réponses de suite
+  ready=0
+  for _ in $(seq 1 60); do
+    if docker exec vpstest-pg psql -q -U essai -c 'select 1' >/dev/null 2>&1; then ready=$((ready + 1)); [[ $ready -ge 2 ]] && break; else ready=0; fi
+    sleep 1
+  done
+  docker exec vpstest-pg psql -q -U essai -c "create table t(x int); insert into t values (42);" >/dev/null || fail "PostgreSQL de test indisponible"
   $VPS sauvegarder >/dev/null
   f=$(find "$BACKUP_DIR/postgres/vpstest-pg" -name '*.sql.gz' | head -n 1)
   [[ -n $f ]] && gunzip -c "$f" | grep -q "COPY public.t" || fail "sauvegarde PostgreSQL absente ou vide"
