@@ -271,6 +271,8 @@ Les apps déjà installées sous l'ancien nom continuent de fonctionner : l'API 
 
 ## Proxy partagé : plusieurs plateformes sur un même serveur
 
+> **Le plus simple : l'outil [vps](hebergement/README.md)** automatise tout ce qui suit (`vps preparer`, `vps installer sondaa`, `vps site existant <conteneur>`), avec contrôles et retour arrière automatiques. La procédure manuelle ci-dessous reste valable.
+
 Un seul programme peut ouvrir les ports 80 et 443. Pour héberger Sondaa à côté d'autres sites (TaaGo, un autre SaaS…), on place devant eux un **Caddy frontal commun** (`/opt/edge`, sources dans `deploy/proxy-partage/`). Il obtient les certificats HTTPS de tous les domaines et envoie chaque domaine à la bonne plateforme par le réseau Docker `edge`. Sondaa n'ouvre alors aucun port et son Caddy intégré n'est pas lancé.
 
 ```

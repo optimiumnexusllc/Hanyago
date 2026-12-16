@@ -1,0 +1,850 @@
+#!/usr/bin/env bash
+# vps — hébergement de plusieurs SaaS sur un même serveur, derrière un Caddy frontal commun.
+#
+# Préparer le serveur (une fois)
+#   vps preparer --email <adresse>          Docker, pare-feu, fail2ban, swap, mises à jour auto, Caddy frontal
+#        [--ssh-cle-seulement]               coupe la connexion SSH par mot de passe (clé testée au préalable !)
+#
+# Plateformes du dépôt (recettes)
+#   vps installer <recette> [options]       sondaa, taago : installation complète en mode proxy partagé
+#   vps recettes                            liste les recettes disponibles
+#
+# Toute autre application Docker Compose
+#   vps app installer <nom> --compose <fichier|url> [--env <fichier>] --route <domaine>=<service>:<port> …
+#   vps app deployer <nom>                  mise à jour des images, contrôle de santé, retour arrière automatique
+#   vps app liste | journal <nom> | redemarrer <nom> | arreter <nom>
+#
+# Domaines
+#   vps site ajouter <nom> <domaine>=<hôte>:<port> …   route un ou plusieurs domaines vers des conteneurs
+#   vps site retirer <nom>
+#   vps site liste
+#   vps site existant <conteneur> [--domaines d1,d2] [--http]
+#        fait passer derrière le Caddy frontal un site qui tient les ports 80/443 (nginx + certbot…),
+#        avec contrôle et retour arrière automatiques
+#
+# Exploitation
+#   vps edge installer|demarrer|recharger    Caddy frontal seul (sans durcir le serveur)
+#   vps etat                                 tableau de bord : sites, conteneurs, certificats, disque, sauvegardes
+#   vps sauvegarder [--toutes]               bases PostgreSQL des conteneurs + configuration du serveur
+#   vps restaurer <conteneur> <fichier.sql.gz>
+#   vps planifier                            sauvegarde quotidienne et surveillance toutes les 15 minutes
+#   vps surveiller                           contrôle de tous les domaines (alerte si VPS_ALERTE_URL est défini)
+#   vps mettre-a-jour                        récupère la dernière version de vps et des fichiers du Caddy frontal
+#
+# Réglages (/etc/vps.conf ou environnement) : VPS_RETENTION_JOURS (14), VPS_ALERTE_URL (webhook JSON),
+# VPS_SOURCE (dépôt GitHub des fichiers, défaut optimiumnexusllc/Sondaa), EDGE_IMAGE (image Caddy).
+set -Eeuo pipefail
+umask 027
+
+VPS_VERSION=1.0.0
+# shellcheck disable=SC1091
+[[ -r /etc/vps.conf ]] && . /etc/vps.conf
+VPS_DIR=${VPS_DIR:-/opt/vps}
+EDGE_DIR=${EDGE_DIR:-/opt/edge}
+APPS_DIR=${APPS_DIR:-/opt/apps}
+BACKUP_DIR=${BACKUP_DIR:-/var/backups/vps}
+VPS_LOG=${VPS_LOG:-/var/log/vps.log}
+VPS_SOURCE=${VPS_SOURCE:-optimiumnexusllc/Sondaa}
+VPS_BRANCHE=${VPS_BRANCHE:-main}
+RAW="https://raw.githubusercontent.com/$VPS_SOURCE/$VPS_BRANCHE"
+VPS_RETENTION_JOURS=${VPS_RETENTION_JOURS:-14}
+VPS_ALERTE_URL=${VPS_ALERTE_URL:-}
+# dossier local des sources (copie du dépôt) : évite tout téléchargement, utile pour les tests
+VPS_SRC=${VPS_SRC:-}
+HEALTH_TIMEOUT=${HEALTH_TIMEOUT:-120}
+
+# ───────────────────────────────────────────────────────────────── affichage et garde-fous
+if [[ -t 1 ]]; then B=$'\e[1m'; G=$'\e[32m'; Y=$'\e[33m'; R=$'\e[31m'; N=$'\e[0m'; else B='' G='' Y='' R='' N=''; fi
+log() { printf '%s %s\n' "$(date -u +%FT%TZ)" "$*" >> "$VPS_LOG" 2>/dev/null || true; }
+ok() { printf '%s✓%s %s\n' "$G" "$N" "$*"; log "ok $*"; }
+info() { printf '  %s\n' "$*"; }
+warn() { printf '%s!%s %s\n' "$Y" "$N" "$*" >&2; log "attention $*"; }
+die() { printf '%s✗ %s%s\n' "$R" "$*" "$N" >&2; log "échec $*"; exit 1; }
+titre() { printf '\n%s%s%s\n' "$B" "$*" "$N"; }
+need_root() { [[ $EUID -eq 0 ]] || die "Lancez en root : sudo vps $*"; }
+need_docker() { command -v docker >/dev/null && docker info >/dev/null 2>&1 || die "Docker n'est pas disponible (vps preparer l'installe)"; }
+confirmer() {
+  [[ ${VPS_OUI:-} == 1 ]] && return 0
+  [[ -t 0 ]] || die "Confirmation nécessaire : relancez dans un terminal, ou avec VPS_OUI=1"
+  local r; read -rp "$1 [o/N] " r; [[ $r =~ ^[oOyY]$ ]]
+}
+valid_name() { [[ $1 =~ ^[a-z0-9][a-z0-9-]{0,40}$ ]] || die "Nom invalide « $1 » : minuscules, chiffres et tirets"; }
+valid_domain() { [[ $1 =~ ^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$ ]] || die "Domaine invalide : $1"; }
+valid_target() { [[ $1 =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*:[0-9]{1,5}$ ]] || die "Cible invalide « $1 » : attendu conteneur:port"; }
+stamp() { date -u +%Y%m%d-%H%M%S; }
+
+# fichier des sources : copie locale (VPS_SRC) ou téléchargement depuis le dépôt
+fetch() {
+  local rel=$1 dest=$2
+  if [[ -n $VPS_SRC ]]; then cp "$VPS_SRC/$rel" "$dest"
+  else curl -fsSL --retry 3 "$RAW/$rel" -o "$dest" || die "Téléchargement impossible : $RAW/$rel"; fi
+}
+
+# ───────────────────────────────────────────────────────────────── Caddy frontal
+edge_running() { [[ $(docker inspect -f '{{.State.Running}}' edge-caddy 2>/dev/null) == true ]]; }
+edge_compose() { (cd "$EDGE_DIR" && docker compose "$@"); }
+edge_email() { sed -n 's/^ACME_EMAIL=//p' "$EDGE_DIR/.env" 2>/dev/null; }
+
+# processus ou conteneur qui tient un port TCP (vide si libre)
+port_holder() {
+  local line
+  if ! command -v ss >/dev/null; then
+    docker ps --format '{{.Names}} {{.Ports}}' | awk -v p=":$1->" 'index($0, p) {print $1; exit}'
+    return 0
+  fi
+  line=$(ss -Htlpn "( sport = :$1 )" 2>/dev/null | head -n 1)
+  [[ -z $line ]] && return 0
+  if [[ $line == *docker-proxy* ]]; then
+    docker ps --format '{{.Names}} {{.Ports}}' | awk -v p=":$1->" 'index($0, p) {print $1; exit}'
+  else
+    sed -E 's/.*users:\(\("([^"]+)".*/\1/' <<< "$line"
+  fi
+}
+
+edge_validate() {
+  local img; img=$(sed -n 's/^EDGE_IMAGE=//p' "$EDGE_DIR/.env" 2>/dev/null); img=${img:-${EDGE_IMAGE:-caddy:2-alpine}}
+  if edge_running; then
+    docker exec edge-caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1
+  else
+    docker run --rm -v "$EDGE_DIR/Caddyfile:/etc/caddy/Caddyfile:ro" -v "$EDGE_DIR/sites:/etc/caddy/sites:ro" \
+      -e "ACME_EMAIL=$(edge_email)" "$img" caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1
+  fi
+}
+
+edge_reload() {
+  edge_validate || die "Configuration du Caddy frontal refusée : rien n'a été rechargé"
+  if edge_running; then
+    docker exec edge-caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 \
+      || die "Rechargement du Caddy frontal refusé"
+    ok "Caddy frontal rechargé, sans coupure"
+  fi
+}
+
+edge_install() {
+  local email=${1:-}
+  install -d -m 755 "$EDGE_DIR" "$EDGE_DIR/sites" "$EDGE_DIR/modeles"
+  fetch deploy/proxy-partage/docker-compose.yml "$EDGE_DIR/docker-compose.yml"
+  fetch deploy/proxy-partage/Caddyfile "$EDGE_DIR/Caddyfile"
+  fetch deploy/proxy-partage/modeles/site-existant-https.caddy "$EDGE_DIR/modeles/site-existant-https.caddy"
+  fetch deploy/proxy-partage/edge.sh "$EDGE_DIR/edge.sh"; chmod 750 "$EDGE_DIR/edge.sh"
+  chmod 644 "$EDGE_DIR"/docker-compose.yml "$EDGE_DIR"/Caddyfile "$EDGE_DIR"/modeles/*.caddy
+  touch "$EDGE_DIR/.env"; chmod 600 "$EDGE_DIR/.env"
+  if [[ -n $email ]]; then setkv "$EDGE_DIR/.env" ACME_EMAIL "$email"; fi
+  if [[ -n ${EDGE_IMAGE:-} ]]; then setkv "$EDGE_DIR/.env" EDGE_IMAGE "$EDGE_IMAGE"; fi
+  [[ -n $(edge_email) ]] || die "Adresse pour Let's Encrypt manquante : vps preparer --email vous@domaine"
+  docker network inspect edge >/dev/null 2>&1 || docker network create edge >/dev/null
+  ok "Caddy frontal en place dans $EDGE_DIR (réseau Docker « edge »)"
+  if edge_running; then edge_compose up -d >/dev/null; edge_reload; fi
+}
+
+edge_start() {
+  if edge_running; then return 0; fi
+  local p h busy=0
+  for p in 80 443; do
+    h=$(port_holder "$p")
+    if [[ -n $h ]]; then warn "Port $p tenu par : $h"; busy=1; fi
+  done
+  if ((busy)); then
+    warn "Caddy frontal non démarré. Pour un site qui tient ces ports : vps site existant <conteneur>"
+    return 1
+  fi
+  edge_validate || die "Configuration du Caddy frontal refusée"
+  edge_compose up -d >/dev/null
+  ok "Caddy frontal démarré (ports 80/443)"
+}
+
+# relie le Caddy frontal au réseau Docker d'un site existant (fichier override, persistant)
+edge_join_network() {
+  local net=$1 over=$EDGE_DIR/docker-compose.override.yml nets=() n
+  docker network inspect "$net" >/dev/null 2>&1 || die "Réseau Docker inconnu : $net"
+  if [[ -f $over ]]; then mapfile -t nets < <(sed -n 's/^  \([A-Za-z0-9_.-]*\): *{ *external: true.*/\1/p' "$over"); fi
+  for n in "${nets[@]}"; do [[ $n == "$net" ]] && return 0; done
+  nets+=("$net")
+  {
+    echo "# Réseaux des sites existants joints par le Caddy frontal (écrit par vps)"
+    echo "services:"; echo "  caddy:"; echo "    networks:"; echo "      - edge"
+    for n in "${nets[@]}"; do echo "      - $n"; done
+    echo "networks:"
+    for n in "${nets[@]}"; do echo "  $n: { external: true, name: $n }"; done
+  } > "$over"
+  chmod 644 "$over"
+  ok "Caddy frontal relié au réseau $net"
+  if edge_running; then edge_compose up -d >/dev/null; fi
+}
+
+# installe un fichier de site ; en cas de refus, l'ancien est remis
+site_put() {
+  local name=$1 file=$2 dest=$EDGE_DIR/sites/$1.caddy backup=""
+  [[ -d $EDGE_DIR/sites ]] || die "Caddy frontal absent : vps preparer"
+  if [[ -f $dest ]]; then backup=$(mktemp); cp "$dest" "$backup"; fi
+  install -m 644 "$file" "$dest"
+  if ! edge_validate; then
+    if [[ -n $backup ]]; then cp "$backup" "$dest"; else rm -f "$dest"; fi
+    die "Site $name refusé par Caddy : l'ancienne configuration est conservée"
+  fi
+  [[ -n $backup ]] && rm -f "$backup"
+  ok "Site $name enregistré"
+  edge_reload
+}
+
+# domaines servis par un fichier de site (lignes « a.com, b.com { » hors blocs nommés)
+site_domains() { sed -n 's/^\([a-z0-9][a-z0-9., -]*\) {$/\1/p' "$1" | tr ',' '\n' | tr -d ' ' | grep -v '^$' || true; }
+
+# ───────────────────────────────────────────────────────────────── utilitaires
+setkv() {
+  local f=$1 k=$2 v=$3
+  touch "$f"
+  if grep -q "^$k=" "$f"; then
+    local tmp; tmp=$(mktemp); awk -v k="$k" -v v="$v" -F= '$1==k {print k"="v; next} {print}' "$f" > "$tmp"; cat "$tmp" > "$f"; rm -f "$tmp"
+  else printf '%s=%s\n' "$k" "$v" >> "$f"; fi
+}
+
+# réponse HTTPS d'un domaine en passant par ce serveur (sans dépendre du DNS) ; code HTTP ou 000
+http_code() { curl -sk -o /dev/null -w '%{http_code}' --max-time 10 --resolve "$1:443:127.0.0.1" "https://$1${2:-/}" 2>/dev/null || echo 000; }
+
+# attend qu'un domaine réponde par un code < 500 (0 = succès)
+wait_domain() {
+  local d=$1 t=${2:-60} code=000 i
+  for ((i = 0; i < t; i += 3)); do
+    code=$(http_code "$d")
+    [[ $code =~ ^[1-4][0-9][0-9]$ ]] && { echo "$code"; return 0; }
+    sleep 3
+  done
+  echo "$code"; return 1
+}
+
+# jours avant expiration du certificat public d'un domaine (vide si indisponible)
+cert_days() {
+  local end
+  end=$(echo | timeout 8 openssl s_client -connect 127.0.0.1:443 -servername "$1" 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2) || true
+  [[ -n $end ]] || return 0
+  echo $(( ($(date -d "$end" +%s) - $(date +%s)) / 86400 ))
+}
+
+alerte() {
+  log "alerte $*"
+  [[ -n $VPS_ALERTE_URL ]] || return 0
+  local msg; msg=$(printf '%s' "[$(hostname)] $*" | sed 's/\\/\\\\/g; s/"/\\"/g')
+  curl -fsS --max-time 10 -H 'Content-Type: application/json' -d "{\"text\":\"$msg\",\"content\":\"$msg\"}" "$VPS_ALERTE_URL" >/dev/null 2>&1 || true
+}
+
+# ───────────────────────────────────────────────────────────────── préparation du serveur
+cmd_preparer() {
+  need_root preparer
+  local email="" ssh_keys_only=no
+  while [[ $# -gt 0 ]]; do
+    case $1 in
+      --email) email=${2:?}; shift ;;
+      --ssh-cle-seulement) ssh_keys_only=yes ;;
+      *) die "Option inconnue : $1" ;;
+    esac; shift
+  done
+  titre "1. Paquets et mises à jour de sécurité automatiques"
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get update -qq
+  apt-get install -yq ca-certificates curl gnupg ufw fail2ban unattended-upgrades openssl python3 cron >/dev/null
+  systemctl enable --now unattended-upgrades fail2ban cron >/dev/null 2>&1 || true
+  ok "ufw, fail2ban et mises à jour de sécurité automatiques actifs"
+
+  titre "2. Docker"
+  if ! command -v docker >/dev/null; then
+    curl -fsSL https://get.docker.com | sh >/dev/null
+    ok "Docker installé"
+  else ok "Docker $(docker version --format '{{.Server.Version}}' 2>/dev/null) déjà présent"; fi
+  if [[ ! -f /etc/docker/daemon.json ]]; then
+    printf '{"log-driver":"json-file","log-opts":{"max-size":"10m","max-file":"3"},"live-restore":true}\n' > /etc/docker/daemon.json
+    if [[ -z $(docker ps -q) ]]; then systemctl restart docker; ok "Journaux Docker bornés"
+    else warn "Journaux Docker bornés au prochain redémarrage de Docker (conteneurs en cours, pas de redémarrage forcé)"; fi
+  else ok "Configuration Docker existante conservée"; fi
+
+  titre "3. Pare-feu"
+  ufw allow 22/tcp >/dev/null; ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null; ufw allow 443/udp >/dev/null
+  ufw --force enable >/dev/null
+  ok "Entrées autorisées : SSH (22), HTTP (80), HTTPS (443 TCP et UDP)"
+  info "Docker publie ses ports hors du pare-feu : ne publiez jamais une base de données (ports: 5432…)"
+
+  titre "4. Mémoire d'appoint (swap)"
+  if [[ -z $(swapon --show --noheadings) ]]; then
+    fallocate -l 4G /swapfile && chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile
+    grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+    ok "Swap de 4 Go créé"
+  else ok "Swap déjà présent ($(swapon --show=SIZE --noheadings | head -n 1 | tr -d ' '))"; fi
+  if [[ $(grep -c '^/swapfile ' /etc/fstab || true) -gt 1 ]]; then
+    awk '!(/^\/swapfile / && n++)' /etc/fstab > /tmp/fstab.vps && cat /tmp/fstab.vps > /etc/fstab && rm -f /tmp/fstab.vps
+    ok "Ligne de swap en double retirée de /etc/fstab"
+  fi
+  echo 'vm.swappiness=10' > /etc/sysctl.d/60-vps.conf; sysctl -q -p /etc/sysctl.d/60-vps.conf
+
+  titre "5. Accès SSH"
+  local keys=0 f
+  for f in /root/.ssh/authorized_keys /home/*/.ssh/authorized_keys; do [[ -f $f ]] && keys=$((keys + $(grep -c '^ssh-\|^ecdsa-' "$f" || true))); done
+  if [[ $ssh_keys_only == yes ]]; then
+    ((keys > 0)) || die "Aucune clé SSH autorisée sur ce serveur : connexion par mot de passe conservée"
+    cat > /etc/ssh/sshd_config.d/00-vps.conf <<'CONF'
+# Écrit par vps : « 00- » est lu avant 50-cloud-init.conf, et sshd garde la première valeur lue
+PermitRootLogin prohibit-password
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+MaxAuthTries 3
+CONF
+    sshd -t && systemctl reload ssh
+    ok "SSH : clés seulement (gardez votre session ouverte et testez une nouvelle connexion)"
+  else
+    info "SSH : $keys clé(s) autorisée(s). Après avoir testé votre clé :  vps preparer --ssh-cle-seulement"
+  fi
+
+  titre "6. Caddy frontal"
+  [[ -n $email || -n $(edge_email) ]] || die "Indiquez l'adresse pour Let's Encrypt : vps preparer --email vous@domaine"
+  edge_install "$email"
+  edge_start || true
+  install -d -m 750 "$APPS_DIR" "$BACKUP_DIR"
+  [[ -f /var/run/reboot-required ]] && warn "Le système demande un redémarrage (noyau) : faites-le en heure creuse"
+  ok "Serveur prêt"
+}
+
+# ───────────────────────────────────────────────────────────────── sites
+cmd_site() {
+  local sub=${1:-liste}; shift || true
+  case $sub in
+    ajouter) site_ajouter "$@" ;;
+    retirer) site_retirer "$@" ;;
+    liste) site_liste ;;
+    existant) site_existant "$@" ;;
+    *) die "vps site ajouter|retirer|liste|existant" ;;
+  esac
+}
+
+site_ajouter() {
+  need_root site; need_docker
+  local name=${1:-}; shift || true
+  valid_name "$name"; [[ $# -gt 0 ]] || die "Indiquez au moins une route : <domaine>=<conteneur>:<port>"
+  local tmp; tmp=$(mktemp)
+  echo "# Site $name — écrit par vps le $(date -u +%F)" > "$tmp"
+  local r d t
+  for r in "$@"; do
+    d=${r%%=*}; t=${r#*=}
+    [[ $r == *=* ]] || die "Route attendue : <domaine>=<conteneur>:<port> (reçu : $r)"
+    valid_domain "$d"; valid_target "$t"
+    printf '\n%s {\n\timport securite\n\treverse_proxy %s\n}\n' "$d" "$t" >> "$tmp"
+  done
+  site_put "$name" "$tmp"; rm -f "$tmp"
+  edge_running || edge_start || true
+  for r in "$@"; do info "${r%%=*} → ${r#*=}"; done
+}
+
+site_retirer() {
+  need_root site
+  local name=${1:-}; valid_name "$name"
+  [[ -f $EDGE_DIR/sites/$name.caddy ]] || die "Site inconnu : $name"
+  local keep; keep=$(mktemp); cp "$EDGE_DIR/sites/$name.caddy" "$keep"
+  rm -f "$EDGE_DIR/sites/$name.caddy"
+  if ! edge_validate; then cp "$keep" "$EDGE_DIR/sites/$name.caddy"; rm -f "$keep"; die "Retrait refusé par Caddy"; fi
+  install -d -m 750 "$BACKUP_DIR/sites-retires"; mv "$keep" "$BACKUP_DIR/sites-retires/$name-$(stamp).caddy"
+  edge_reload; ok "Site $name retiré (copie dans $BACKUP_DIR/sites-retires)"
+}
+
+site_liste() {
+  local f
+  shopt -s nullglob
+  for f in "$EDGE_DIR"/sites/*.caddy; do
+    printf '%s%s%s : %s\n' "$B" "$(basename "$f" .caddy)" "$N" "$(site_domains "$f" | tr '\n' ' ')"
+  done
+}
+
+# compose : retire la publication de ports d'un service (copie de sauvegarde gardée par l'appelant)
+compose_drop_ports() {
+  python3 - "$1" "$2" <<'PY'
+import re, sys
+path, service = sys.argv[1], sys.argv[2]
+lines = open(path, encoding='utf-8').read().split('\n')
+out, i, in_services, in_svc, svc_indent, removed = [], 0, False, False, None, 0
+def indent(s): return len(s) - len(s.lstrip(' '))
+while i < len(lines):
+    line = lines[i]
+    stripped = line.strip()
+    if re.match(r'^services:\s*$', line): in_services = True
+    elif in_services and stripped and indent(line) == 0: in_services = False
+    if in_services and re.match(r'^(\s+)' + re.escape(service) + r':\s*$', line) and svc_indent is None:
+        in_svc, svc_indent = True, indent(line)
+    elif in_svc and stripped and not stripped.startswith('#') and indent(line) <= svc_indent:
+        in_svc = False
+    if in_svc and re.match(r'^\s+ports:', line) and indent(line) > svc_indent:
+        p_indent = indent(line); removed += 1
+        if re.match(r'^\s+ports:\s*\[', line):
+            i += 1; continue
+        i += 1
+        while i < len(lines) and (not lines[i].strip() or indent(lines[i]) > p_indent or lines[i].strip().startswith('- ') and indent(lines[i]) >= p_indent):
+            if not lines[i].strip() and i + 1 < len(lines) and indent(lines[i + 1]) <= p_indent and not lines[i + 1].strip().startswith('- '):
+                break
+            i += 1
+        continue
+    out.append(line); i += 1
+if not removed:
+    sys.exit(3)
+open(path, 'w', encoding='utf-8').write('\n'.join(out))
+PY
+}
+
+site_existant() {
+  need_root site; need_docker
+  local ctr=${1:-} domains="" mode=auto
+  [[ -n $ctr ]] || die "Usage : vps site existant <conteneur> [--domaines d1,d2] [--http]"
+  shift
+  while [[ $# -gt 0 ]]; do
+    case $1 in
+      --domaines) domains=${2:?}; shift ;;
+      --http) mode=http ;;
+      --https) mode=https ;;
+      *) die "Option inconnue : $1" ;;
+    esac; shift
+  done
+  docker inspect "$ctr" >/dev/null 2>&1 || die "Conteneur inconnu : $ctr"
+  [[ -n $(edge_email) ]] || die "Caddy frontal absent : vps preparer --email …"
+  local project service files wd net name
+  project=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$ctr")
+  service=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.service"}}' "$ctr")
+  files=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project.config_files"}}' "$ctr")
+  wd=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project.working_dir"}}' "$ctr")
+  [[ -n $project && -n $service && -n $files ]] || die "$ctr n'a pas été lancé par docker compose : bascule manuelle (DEPLOIEMENT.md)"
+  local file=${files%%,*}
+  [[ -f $file ]] || die "Fichier compose introuvable : $file"
+  net=$(docker inspect -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}' "$ctr" | awk '{print $1}')
+  name=$(tr '[:upper:]_' '[:lower:]-' <<< "$project" | sed 's/[^a-z0-9-]//g'); valid_name "$name"
+  if [[ -z $domains ]]; then
+    # domaines lus dans la configuration nginx du conteneur
+    domains=$(docker exec "$ctr" sh -c 'cat /etc/nginx/nginx.conf /etc/nginx/conf.d/*.conf 2>/dev/null' \
+      | sed -n 's/^[[:space:]]*server_name[[:space:]]\+\([^;]*\);.*/\1/p' | tr ' ' '\n' | grep -E '^[a-z0-9.-]+\.[a-z]{2,}$' | sort -u | paste -sd, -) || true
+    [[ -n $domains ]] || die "Domaines introuvables : précisez --domaines exemple.com,www.exemple.com"
+  fi
+  local d first=""
+  IFS=, read -ra dl <<< "$domains"
+  for d in "${dl[@]}"; do valid_domain "$d"; first=${first:-$d}; done
+  if [[ $mode == auto ]]; then
+    if docker exec "$ctr" sh -c 'netstat -ltn 2>/dev/null || ss -ltn 2>/dev/null' 2>/dev/null | grep -q ':443 '; then mode=https
+    elif docker port "$ctr" 2>/dev/null | grep -q '^443/'; then mode=https; else mode=http; fi
+  fi
+
+  titre "Bascule de $ctr derrière le Caddy frontal"
+  info "Projet : $project · service : $service · fichier : $file"
+  info "Réseau : $net · domaines : ${dl[*]} · transmission : $mode"
+  confirmer "Le site sera coupé moins d'une minute. Continuer ?" || die "Annulé, rien n'a changé"
+
+  # 1. préparation, sans coupure
+  edge_join_network "$net"
+  local tmp; tmp=$(mktemp)
+  {
+    echo "# Site existant $ctr — écrit par vps le $(date -u +%F) ; le conteneur garde sa propre configuration"
+    printf '%s {\n\timport securite\n' "$(IFS=,; echo "${dl[*]}" | sed 's/,/, /g')"
+    if [[ $mode == https ]]; then
+      printf '\treverse_proxy https://%s:443 {\n\t\ttransport http {\n\t\t\ttls_server_name %s\n\t\t\ttls_insecure_skip_verify\n\t\t}\n' "$ctr" "$first"
+    else
+      printf '\treverse_proxy http://%s:80 {\n' "$ctr"
+    fi
+    printf '\t\theader_up Host {host}\n\t\theader_up X-Real-IP {remote_host}\n\t}\n}\n'
+  } > "$tmp"
+  site_put "$name" "$tmp"; rm -f "$tmp"
+
+  # 2. sauvegarde puis retrait des ports publiés
+  local backup
+  backup="$file.avant-vps-$(stamp)"
+  cp -p "$file" "$backup"
+  compose_drop_ports "$file" "$service" || { rm -f "$backup"; die "Aucun bloc « ports » trouvé pour $service dans $file : rien n'a changé"; }
+  ok "Copie de sauvegarde : $backup"
+
+  rollback() {
+    warn "Retour arrière : le site reprend les ports 80/443"
+    edge_compose stop caddy >/dev/null 2>&1 || true
+    cp -p "$backup" "$file"
+    (cd "$wd" && docker compose -p "$project" -f "$file" up -d "$service" >/dev/null 2>&1) || true
+    rm -f "$EDGE_DIR/sites/$name.caddy"
+    die "Bascule annulée, le site est revenu à son état d'origine ($1)"
+  }
+
+  # 3. bascule
+  (cd "$wd" && docker compose -p "$project" -f "$file" up -d "$service" >/dev/null 2>&1) || rollback "le conteneur n'a pas redémarré"
+  edge_start || rollback "ports 80/443 toujours pris"
+  edge_reload
+
+  # 4. contrôle
+  local code
+  for d in "${dl[@]}"; do
+    code=$(wait_domain "$d" 60) || rollback "$d ne répond pas (code $code)"
+    ok "$d répond par le Caddy frontal (HTTP $code)"
+  done
+  ok "Bascule réussie. Le renouvellement certbot du site n'est plus nécessaire (Caddy gère le certificat public)"
+  info "Retour arrière manuel : cp $backup $file && cd $EDGE_DIR && docker compose down && cd $wd && docker compose up -d $service"
+}
+
+# ───────────────────────────────────────────────────────────────── applications génériques
+cmd_app() {
+  local sub=${1:-liste}; shift || true
+  case $sub in
+    installer) app_installer "$@" ;;
+    deployer) app_deployer "$@" ;;
+    liste) app_liste ;;
+    journal) app_dc "${1:-}" logs --tail 200 -f ;;
+    redemarrer) need_root app; app_dc "${1:-}" restart; ok "${1:-} redémarré" ;;
+    arreter) need_root app; app_dc "${1:-}" stop; ok "${1:-} arrêté" ;;
+    *) die "vps app installer|deployer|liste|journal|redemarrer|arreter" ;;
+  esac
+}
+
+app_dc() { local n=${1:-}; shift; valid_name "$n"; [[ -d $APPS_DIR/$n ]] || die "Application inconnue : $n"; (cd "$APPS_DIR/$n" && docker compose "$@"); }
+
+app_installer() {
+  need_root app; need_docker
+  local name=${1:-}; shift || true
+  valid_name "$name"
+  local compose="" envf="" routes=()
+  while [[ $# -gt 0 ]]; do
+    case $1 in
+      --compose) compose=${2:?}; shift ;;
+      --env) envf=${2:?}; shift ;;
+      --route) routes+=("${2:?}"); shift ;;
+      *) die "Option inconnue : $1" ;;
+    esac; shift
+  done
+  [[ -n $compose ]] || die "Indiquez --compose <fichier ou url>"
+  ((${#routes[@]})) || die "Indiquez au moins une route : --route <domaine>=<service>:<port>"
+  local dir=$APPS_DIR/$name
+  install -d -m 750 "$dir"
+  if [[ $compose =~ ^https:// ]]; then curl -fsSL "$compose" -o "$dir/docker-compose.yml" || die "Téléchargement impossible : $compose"
+  else [[ -f $compose ]] || die "Fichier introuvable : $compose"; cp "$compose" "$dir/docker-compose.yml"; fi
+  if [[ -n $envf ]]; then [[ -f $envf ]] || die "Fichier introuvable : $envf"; install -m 600 "$envf" "$dir/.env"; fi
+  touch "$dir/.env"; chmod 600 "$dir/.env"
+
+  # les services routés rejoignent « edge » sous le nom <app>-<service> et ne publient aucun port
+  local services r svc port site_routes=()
+  services=$( (cd "$dir" && COMPOSE_FILE=docker-compose.yml docker compose config --services) ) || die "docker-compose.yml invalide"
+  {
+    echo "# Écrit par vps : services publiés par le Caddy frontal, sans port ouvert sur le serveur"
+    echo "services:"
+    for r in "${routes[@]}"; do
+      [[ $r == *=*:* ]] || die "Route attendue : <domaine>=<service>:<port> (reçu : $r)"
+      svc=${r#*=}; port=${svc##*:}; svc=${svc%%:*}
+      valid_domain "${r%%=*}"
+      grep -qx "$svc" <<< "$services" || die "Service « $svc » absent de docker-compose.yml (services : $(echo "$services" | paste -sd' '))"
+      [[ $port =~ ^[0-9]{1,5}$ ]] || die "Port invalide : $port"
+      site_routes+=("${r%%=*}=$name-$svc:$port")
+    done
+    for svc in $(printf '%s\n' "${routes[@]}" | sed 's/^[^=]*=//; s/:.*//' | sort -u); do
+      printf '  %s:\n    ports: !reset []\n    networks:\n      default: {}\n      edge:\n        aliases: [%s-%s]\n' "$svc" "$name" "$svc"
+    done
+    echo "networks:"; echo "  edge: { external: true, name: edge }"
+  } > "$dir/docker-compose.vps.yml"
+  setkv "$dir/.env" COMPOSE_PROJECT_NAME "$name"
+  setkv "$dir/.env" COMPOSE_FILE docker-compose.yml:docker-compose.vps.yml
+  (cd "$dir" && docker compose config -q) || die "Configuration compose refusée"
+  ok "Application $name préparée dans $dir"
+  app_deployer "$name"
+  site_ajouter "$name" "${site_routes[@]}"
+  local d
+  for r in "${site_routes[@]}"; do
+    d=${r%%=*}
+    if code=$(wait_domain "$d" 60); then ok "$d répond (HTTP $code)"; else warn "$d ne répond pas encore (HTTP $code)"; fi
+  done
+}
+
+app_deployer() {
+  need_root app; need_docker
+  local name=${1:-}; valid_name "$name"
+  local dir=$APPS_DIR/$name
+  [[ -d $dir ]] || die "Application inconnue : $name"
+  titre "Déploiement de $name"
+  # images en service avant la mise à jour : point de retour
+  local prev; prev=$(mktemp)
+  # chaque image en service reçoit une étiquette « vps-retour/<app>:<service> » : sans elle,
+  # Docker peut effacer l'ancienne image dès que son étiquette passe à la nouvelle version
+  local id ref svc keep
+  while read -r id; do
+    [[ -n $id ]] || continue
+    ref=$(docker inspect -f '{{.Config.Image}}' "$id")
+    svc=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.service"}}' "$id" | tr -c 'a-z0-9_.\n-' '-')
+    keep="vps-retour/$name:${svc:-x}"
+    docker tag "$(docker inspect -f '{{.Image}}' "$id")" "$keep" 2>/dev/null || docker image inspect "$keep" >/dev/null 2>&1 || continue
+    echo "$ref $keep"
+  done < <(cd "$dir" && docker compose ps -q) | sort -u > "$prev"
+  (cd "$dir" && docker compose pull --quiet --ignore-buildable) || warn "Certaines images n'ont pas pu être téléchargées"
+  if (cd "$dir" && docker compose up -d --remove-orphans >/dev/null 2>&1) && app_healthy "$dir"; then
+    rm -f "$prev"; app_pin "$name" "$dir"; ok "$name en service"; log "deploiement $name"; return 0
+  fi
+  warn "$name ne démarre pas correctement"
+  if [[ -s $prev ]]; then
+    while read -r ref keep; do docker tag "$keep" "$ref" 2>/dev/null || true; done < "$prev"
+    if (cd "$dir" && docker compose up -d --remove-orphans >/dev/null 2>&1) && app_healthy "$dir"; then
+      rm -f "$prev"; alerte "Déploiement de $name échoué : version précédente rétablie"; die "Échec : version précédente rétablie"
+    fi
+  fi
+  rm -f "$prev"
+  alerte "Déploiement de $name échoué"
+  die "Échec du déploiement de $name (journal : vps app journal $name)"
+}
+
+# version en service = point de retour du prochain déploiement
+app_pin() {
+  local name=$1 dir=$2 id svc
+  while read -r id; do
+    [[ -n $id ]] || continue
+    svc=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.service"}}' "$id" | tr -c 'a-z0-9_.\n-' '-')
+    docker tag "$(docker inspect -f '{{.Image}}' "$id")" "vps-retour/$name:${svc:-x}" 2>/dev/null || true
+  done < <(cd "$dir" && docker compose ps -q)
+}
+
+# santé d'une application : chaque conteneur en marche, sain s'il a un contrôle de santé,
+# et sans redémarrage pendant une période d'observation (un conteneur qui boucle est refusé)
+app_healthy() {
+  local dir=$1 ids id st i stable=${HEALTH_STABLE:-10} before after
+  for ((i = 0; i < HEALTH_TIMEOUT; i += 2)); do
+    mapfile -t ids < <(cd "$dir" && docker compose ps -aq)
+    ((${#ids[@]})) || return 1
+    st=ok
+    for id in "${ids[@]}"; do
+      case $(docker inspect -f '{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}} {{.State.ExitCode}} {{index .Config.Labels "com.docker.compose.oneoff"}}' "$id") in
+        "running healthy"* | "running none"*) ;;
+        "exited "*" 0 "*) ;;                    # tâche ponctuelle terminée normalement (migration…)
+        "running starting"* | "created"* | "restarting"*) st="wait" ;;
+        *) st=ko ;;
+      esac
+    done
+    [[ $st == ko ]] && return 1
+    if [[ $st == ok ]]; then
+      before=$(for id in "${ids[@]}"; do docker inspect -f '{{.RestartCount}}{{.State.Status}}' "$id"; done)
+      sleep "$stable"
+      after=$(for id in "${ids[@]}"; do docker inspect -f '{{.RestartCount}}{{.State.Status}}' "$id"; done)
+      [[ $before == "$after" ]] && return 0
+      return 1
+    fi
+    sleep 2
+  done
+  return 1
+}
+
+app_liste() {
+  local d n
+  shopt -s nullglob
+  for d in "$APPS_DIR"/*/; do
+    n=$(basename "$d")
+    printf '%s%s%s : %s\n' "$B" "$n" "$N" "$(cd "$d" && docker compose ps --format '{{.Service}}={{.State}}' 2>/dev/null | paste -sd' ')"
+  done
+}
+
+# ───────────────────────────────────────────────────────────────── recettes (plateformes du dépôt)
+cmd_recettes() {
+  echo "Recettes disponibles :"
+  echo "  sondaa   Sondaa (Niger) : API, console, base, sauvegardes, déploiement continu"
+  echo "  taago    TaaGo (Mali) : même plateforme"
+  echo "  app      toute application Docker Compose : vps app installer …"
+}
+
+cmd_installer() {
+  need_root installer
+  local recette=${1:-}; shift || true
+  case $recette in
+    sondaa) recette_plateforme sondaa optimiumnexusllc/Sondaa "$@" ;;
+    taago) recette_plateforme taago optimiumnexusllc/TaaGo "$@" ;;
+    "") cmd_recettes; exit 2 ;;
+    *) die "Recette inconnue : $recette (vps recettes). Pour une autre application : vps app installer" ;;
+  esac
+}
+
+# Sondaa et TaaGo : leur install.sh complet (secrets, base, données initiales, CI) en mode proxy partagé
+recette_plateforme() {
+  local app=$1 repo=$2; shift 2
+  local api="" admin="" email="" admin_email="" extra=()
+  while [[ $# -gt 0 ]]; do
+    case $1 in
+      --api) api=${2:?}; shift ;;
+      --admin) admin=${2:?}; shift ;;
+      --email) email=${2:?}; shift ;;
+      --admin-email) admin_email=${2:?}; shift ;;
+      *) extra+=("$1") ;;
+    esac; shift
+  done
+  need_docker
+  [[ -n $(edge_email) ]] || die "Préparez d'abord le serveur : vps preparer --email …"
+  ask() { local v=$1 q=$2; [[ -n ${!v} ]] && return; [[ -t 0 ]] || die "Option manquante : $3"; read -rp "$q : " "${v?}"; }
+  ask api "Domaine de l'API (ex. api.$app.com)" --api
+  ask admin "Domaine de la console (ex. admin.$app.com)" --admin
+  email=${email:-$(edge_email)}
+  ask admin_email "E-mail du super-administrateur" --admin-email
+  valid_domain "$api"; valid_domain "$admin"
+
+  titre "DNS"
+  local ip d r
+  ip=$(curl -fsS -4 --max-time 5 https://api.ipify.org 2>/dev/null || hostname -I | awk '{print $1}')
+  for d in "$api" "$admin"; do
+    r=$(getent ahostsv4 "$d" 2>/dev/null | awk '{print $1; exit}')
+    if [[ $r == "$ip" ]]; then ok "$d → $ip"; else warn "$d pointe vers « ${r:-rien} » au lieu de $ip : le certificat HTTPS attendra le DNS"; fi
+  done
+
+  # jeton GitHub (images privées) : saisi masqué, jamais affiché ni écrit dans l'historique
+  if [[ -z ${GHCR_TOKEN:-} && -t 0 ]]; then
+    read -rsp "Jeton GitHub read:packages (Entrée si les images sont publiques) : " GHCR_TOKEN; echo
+  fi
+  local tmp; tmp=$(mktemp -d)
+  curl -fsSL "https://raw.githubusercontent.com/$repo/main/deploy/install.sh" -o "$tmp/install.sh" || die "Téléchargement de install.sh impossible"
+  titre "Installation de $app (mode proxy partagé)"
+  GHCR_TOKEN=${GHCR_TOKEN:-} API_DOMAIN=$api ADMIN_DOMAIN=$admin ACME_EMAIL=$email ADMIN_EMAIL=$admin_email \
+    REPO=$repo PROXY_PARTAGE=yes bash "$tmp/install.sh" --proxy-partage "${extra[@]}"
+  rm -rf "$tmp"; unset GHCR_TOKEN
+  edge_running || edge_start || true
+  for d in "$api" "$admin"; do
+    if code=$(wait_domain "$d" 90); then ok "https://$d répond (HTTP $code)"; else warn "https://$d ne répond pas encore (HTTP $code)"; fi
+  done
+  ok "$app installé. Supprimez le jeton GitHub s'il ne sert plus. Tableau de bord : vps etat"
+}
+
+# ───────────────────────────────────────────────────────────────── sauvegardes
+# conteneurs PostgreSQL en service, sauf ceux dont le projet a déjà son service « backup » (sauf --toutes)
+pg_containers() {
+  local all=$1 id img proj
+  docker ps --format '{{.ID}} {{.Image}}' | while read -r id img; do
+    [[ $img == *postgres* || $(docker inspect -f '{{index .Config.Labels "vps.sauvegarde"}}' "$id") == postgres ]] || continue
+    proj=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$id")
+    if [[ $all != yes && -n $proj && -n $(docker ps -q --filter "label=com.docker.compose.project=$proj" --filter label=com.docker.compose.service=backup) ]]; then
+      continue
+    fi
+    docker inspect -f '{{.Name}}' "$id" | sed 's#^/##'
+  done
+}
+
+cmd_sauvegarder() {
+  need_root sauvegarder; need_docker
+  local all=no; [[ ${1:-} == --toutes ]] && all=yes
+  install -d -m 700 "$BACKUP_DIR"
+  local c dir f user n=0 fail=0
+  for c in $(pg_containers "$all"); do
+    dir=$BACKUP_DIR/postgres/$c; install -d -m 700 "$dir"
+    f=$dir/$(stamp).sql.gz
+    user=$(docker exec "$c" printenv POSTGRES_USER 2>/dev/null || echo postgres)
+    if docker exec "$c" pg_dumpall -U "${user:-postgres}" 2>/dev/null | gzip -9 > "$f" && gzip -t "$f" && [[ $(stat -c %s "$f") -gt 200 ]]; then
+      chmod 600 "$f"; ok "$c : $(du -h "$f" | cut -f1)"; n=$((n + 1))
+    else
+      rm -f "$f"; warn "$c : sauvegarde échouée"; fail=1; alerte "Sauvegarde PostgreSQL échouée : $c"
+    fi
+  done
+  # configuration : sites, compose et .env des applications (secrets : lecture root seulement)
+  install -d -m 700 "$BACKUP_DIR/config"
+  f=$BACKUP_DIR/config/$(stamp).tar.gz
+  local items=("${EDGE_DIR#/}/sites" "${EDGE_DIR#/}/docker-compose.yml" "${EDGE_DIR#/}/.env")
+  [[ -d $APPS_DIR ]] && items+=("${APPS_DIR#/}")
+  [[ -f /etc/vps.conf ]] && items+=(etc/vps.conf)
+  tar -czf "$f" --ignore-failed-read -C / "${items[@]}" 2>/dev/null || true
+  [[ -f $f ]] && chmod 600 "$f" && ok "Configuration du serveur : $(du -h "$f" | cut -f1)"
+  find "$BACKUP_DIR/postgres" "$BACKUP_DIR/config" -type f -mtime +"$VPS_RETENTION_JOURS" -delete 2>/dev/null || true
+  info "$n base(s) sauvegardée(s) dans $BACKUP_DIR, conservation $VPS_RETENTION_JOURS jours"
+  ((fail == 0)) || exit 1
+}
+
+cmd_restaurer() {
+  need_root restaurer; need_docker
+  local c=${1:-} f=${2:-}
+  [[ -n $c && -f $f ]] || die "Usage : vps restaurer <conteneur> <fichier.sql.gz>"
+  gzip -t "$f" || die "Fichier de sauvegarde illisible : $f"
+  local user; user=$(docker exec "$c" printenv POSTGRES_USER 2>/dev/null || echo postgres)
+  confirmer "Restaurer $f dans $c ? Les données actuelles de ce conteneur seront écrasées." || die "Annulé"
+  cmd_sauvegarder --toutes >/dev/null 2>&1 || true
+  gunzip -c "$f" | docker exec -i "$c" psql -q -v ON_ERROR_STOP=0 -U "${user:-postgres}" -d postgres >/dev/null
+  ok "Restauration terminée (une sauvegarde de l'état précédent a été faite juste avant)"
+}
+
+# ───────────────────────────────────────────────────────────────── surveillance et état
+cmd_planifier() {
+  need_root planifier
+  install -m 750 "$0" /usr/local/sbin/vps 2>/dev/null || true
+  cat > /etc/cron.d/vps <<CRON
+# Écrit par vps : sauvegarde quotidienne et surveillance des domaines
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+30 2 * * * root vps sauvegarder >> $VPS_LOG 2>&1
+*/15 * * * * root vps surveiller >> $VPS_LOG 2>&1
+CRON
+  chmod 644 /etc/cron.d/vps
+  ok "Planifié : sauvegarde chaque nuit à 2 h 30, surveillance toutes les 15 minutes (journal : $VPS_LOG)"
+  [[ -n $VPS_ALERTE_URL ]] || info "Alertes : ajoutez VPS_ALERTE_URL=<webhook Slack, Discord ou Teams> dans /etc/vps.conf"
+}
+
+cmd_surveiller() {
+  need_docker
+  local f d code days bad=0
+  shopt -s nullglob
+  edge_running || { alerte "Caddy frontal arrêté"; echo "Caddy frontal arrêté"; exit 1; }
+  for f in "$EDGE_DIR"/sites/*.caddy; do
+    while read -r d; do
+      [[ -n $d ]] || continue
+      code=$(http_code "$d")
+      if [[ ! $code =~ ^[1-4] ]]; then alerte "$d ne répond pas (HTTP $code)"; echo "✗ $d HTTP $code"; bad=1; continue; fi
+      [[ $d == *.localhost ]] && continue   # certificats internes de test, de courte durée
+      days=$(cert_days "$d")
+      if [[ -n $days && $days -lt 14 ]]; then alerte "Certificat de $d : expire dans $days jours"; echo "! $d certificat $days j"; fi
+    done < <(site_domains "$f")
+  done
+  local use; use=$(df --output=pcent / | tail -n 1 | tr -dc 0-9)
+  ((use < 85)) || { alerte "Disque rempli à $use %"; bad=1; }
+  ((bad == 0)) && log "surveillance ok"
+  exit "$bad"
+}
+
+cmd_etat() {
+  need_docker
+  titre "Serveur $(hostname) — vps $VPS_VERSION"
+  info "Mémoire : $(free -h | awk '/Mem:/ {print $3" / "$2}') · swap : $(free -h | awk '/Swap:/ {print $2}') · disque : $(df -h --output=used,size,pcent / | tail -n 1 | xargs)"
+  info "Caddy frontal : $(docker inspect -f '{{.State.Status}}' edge-caddy 2>/dev/null || echo absent) · port 80 : $(port_holder 80) · port 443 : $(port_holder 443)"
+  [[ -f /var/run/reboot-required ]] && warn "Redémarrage du système en attente"
+  titre "Domaines"
+  local f d code days
+  shopt -s nullglob
+  for f in "$EDGE_DIR"/sites/*.caddy; do
+    while read -r d; do
+      [[ -n $d ]] || continue
+      code=$(http_code "$d"); days=$(cert_days "$d")
+      printf '  %-34s HTTP %s · certificat %s · site %s\n' "$d" "$code" "${days:+$days j}" "$(basename "$f" .caddy)"
+    done < <(site_domains "$f")
+  done
+  titre "Conteneurs"
+  docker ps --format '{{.Names}}\t{{.Status}}' | sort | sed 's/^/  /'
+  titre "Sauvegardes"
+  local last; last=$( (find "$BACKUP_DIR/postgres" -type f -name '*.sql.gz' -printf '%T@ %p\n' 2>/dev/null || true) | sort -n | tail -n 1 | cut -d' ' -f2-)
+  info "Dernière : ${last:-aucune (vps sauvegarder)}"
+  if [[ -f /etc/cron.d/vps ]]; then info "Planification : active"; else info "Planification : absente (vps planifier)"; fi
+}
+
+cmd_mettre_a_jour() {
+  need_root mettre-a-jour
+  local tmp; tmp=$(mktemp)
+  fetch hebergement/vps "$tmp"
+  bash -n "$tmp" || die "Version téléchargée invalide : rien n'a changé"
+  install -m 750 "$tmp" /usr/local/sbin/vps; rm -f "$tmp"
+  [[ -d $EDGE_DIR ]] && edge_install ""
+  ok "vps mis à jour ($(/usr/local/sbin/vps version))"
+}
+
+cmd_edge() {
+  need_root edge; need_docker
+  case ${1:-etat} in
+    installer) [[ ${2:-} == --email ]] && edge_install "${3:?}" || edge_install "" ;;
+    demarrer) edge_start ;;
+    recharger) edge_reload ;;
+    verifier) edge_validate && ok "Configuration du Caddy frontal valide" ;;
+    *) die "vps edge installer [--email …]|demarrer|recharger|verifier" ;;
+  esac
+}
+
+# ───────────────────────────────────────────────────────────────── aiguillage
+case ${1:-aide} in
+  preparer) shift; cmd_preparer "$@" ;;
+  installer) shift; cmd_installer "$@" ;;
+  recettes) cmd_recettes ;;
+  app) shift; cmd_app "$@" ;;
+  site) shift; cmd_site "$@" ;;
+  edge) shift; cmd_edge "$@" ;;
+  etat) cmd_etat ;;
+  sauvegarder) shift; cmd_sauvegarder "$@" ;;
+  restaurer) shift; cmd_restaurer "$@" ;;
+  planifier) cmd_planifier ;;
+  surveiller) cmd_surveiller ;;
+  mettre-a-jour) cmd_mettre_a_jour ;;
+  version) echo "$VPS_VERSION" ;;
+  aide | -h | --help) sed -n '2,34p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) die "Commande inconnue : $1 (vps aide)" ;;
+esac

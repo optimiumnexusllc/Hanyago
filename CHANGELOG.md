@@ -3,6 +3,19 @@
 Les versions les plus récentes en premier. Les chiffres de tests sont ceux obtenus à la date de chaque version.
 
 <details open>
+<summary><b>vps : hébergement multi-SaaS industrialisé (décembre 2026)</b></summary>
+
+| Domaine | Changement |
+|---|---|
+| Outil | `hebergement/vps`, installé en une commande : préparation du serveur, Caddy frontal, recettes `sondaa` et `taago`, toute application Docker Compose |
+| Site existant | `vps site existant <conteneur>` : bascule derrière le Caddy frontal, détection automatique (projet, réseau, domaines), contrôle de chaque domaine, retour à l'état d'origine si un domaine ne répond pas |
+| Déploiement | `vps app deployer` : la version précédente est épinglée, un conteneur qui boucle ou reste malade déclenche le retour à cette version |
+| Exploitation | `vps etat` (domaines, certificats, conteneurs, sauvegardes), sauvegardes PostgreSQL et configuration chaque nuit, surveillance toutes les 15 minutes avec alertes webhook |
+| CI | Test d'intégration sur un vrai Docker : 9 vérifications (bascule ratée puis réussie, application, déploiement cassé, sites à chaud, sauvegardes, surveillance) |
+
+</details>
+
+<details>
 <summary><b>Proxy partagé : plusieurs plateformes sur un serveur (décembre 2026)</b></summary>
 
 | Domaine | Changement |
