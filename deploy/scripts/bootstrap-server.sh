@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prépare un serveur Ubuntu 22.04 / 24.04 neuf pour Sondaa. À lancer UNE fois, en root :
-#   curl -fsSL https://raw.githubusercontent.com/optimiumnexusllc/Hanyago/main/deploy/scripts/bootstrap-server.sh -o bootstrap.sh
+#   curl -fsSL https://raw.githubusercontent.com/optimiumnexusllc/Sondaa/main/deploy/scripts/bootstrap-server.sh -o bootstrap.sh
 #   less bootstrap.sh                      # relisez avant d'exécuter
 #   sudo DEPLOY_PUBKEY="ssh-ed25519 AAAA… github-actions" \
 #        API_DOMAIN=api.sondaa.ne ADMIN_DOMAIN=admin.sondaa.ne ACME_EMAIL=tech@sondaa.ne \
@@ -23,7 +23,8 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
 apt-get -yq upgrade
 apt-get -yq install ca-certificates curl gnupg ufw fail2ban unattended-upgrades jq rclone cron
-timedatectl set-timezone "$TZ_NAME" || true
+# serveur partagé avec d'autres sites (KEEP_TZ=yes) : on ne change pas son fuseau horaire
+[[ ${KEEP_TZ:-no} == yes ]] || timedatectl set-timezone "$TZ_NAME" || true
 # mises à jour de sécurité automatiques
 dpkg-reconfigure -f noninteractive unattended-upgrades
 
@@ -56,7 +57,9 @@ fi
 step "SSH : connexion par clé uniquement"
 # on ne coupe les mots de passe que si une clé permet déjà d'entrer (évite de s'enfermer dehors)
 if [[ -s /root/.ssh/authorized_keys || -s /home/$DEPLOY_USER/.ssh/authorized_keys ]]; then
-  cat > /etc/ssh/sshd_config.d/60-sondaa.conf <<'CONF'
+  # « 00- » : sshd garde la première valeur lue, et le 50-cloud-init.conf d'Ubuntu réactive les mots de passe
+  rm -f /etc/ssh/sshd_config.d/60-sondaa.conf
+  cat > /etc/ssh/sshd_config.d/00-sondaa.conf <<'CONF'
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 PermitRootLogin prohibit-password

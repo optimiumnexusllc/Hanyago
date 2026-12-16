@@ -5,7 +5,7 @@
 Sur un serveur **Ubuntu 22.04 ou 24.04** neuf (2 Go de RAM minimum, 4 Go conseillés), en root :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/optimiumnexusllc/Hanyago/main/deploy/install.sh -o install.sh
+curl -fsSL https://raw.githubusercontent.com/optimiumnexusllc/Sondaa/main/deploy/install.sh -o install.sh
 less install.sh          # relisez toujours un script avant de le lancer en root
 sudo bash install.sh     # 4 questions : domaine de l'API, domaine du back-office, e-mail HTTPS, e-mail admin
 ```
@@ -95,7 +95,7 @@ ssh-keygen -t ed25519 -f ~/.ssh/sondaa_deploy -C "github-actions-sondaa" -N ""
 Puis, sur chaque serveur, en root :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/optimiumnexusllc/Hanyago/main/deploy/scripts/bootstrap-server.sh -o bootstrap.sh
+curl -fsSL https://raw.githubusercontent.com/optimiumnexusllc/Sondaa/main/deploy/scripts/bootstrap-server.sh -o bootstrap.sh
 less bootstrap.sh   # relisez toujours un script avant de l'exécuter en root
 sudo DEPLOY_PUBKEY="$(cat sondaa_deploy.pub)" \
      API_DOMAIN=api.sondaa.ne ADMIN_DOMAIN=admin.sondaa.ne ACME_EMAIL=tech@sondaa.ne \
@@ -268,6 +268,67 @@ docker compose exec -T postgres psql -U sondaa -d sondaa -c 'DROP ROLE bascule'
 7. Une fois la plateforme vérifiée (`scripts/mise-en-service.sh`), supprimer les anciens volumes : `docker volume rm ${ANCIEN}_pgdata ${ANCIEN}_redisdata ${ANCIEN}_uploads ${ANCIEN}_caddydata ${ANCIEN}_caddyconfig`.
 
 Les apps déjà installées sous l'ancien nom continuent de fonctionner : l'API accepte encore les identifiants `hanyago-ne` et `sonda-ne` et les mène à la marque Sondaa. Les nouvelles apps ont de nouveaux identifiants Android (`ne.sondaa.*`) : sur Google Play, ce sont de nouvelles fiches.
+
+## Proxy partagé : plusieurs plateformes sur un même serveur
+
+Un seul programme peut ouvrir les ports 80 et 443. Pour héberger Sondaa à côté d'autres sites (TaaGo, un autre SaaS…), on place devant eux un **Caddy frontal commun** (`/opt/edge`, sources dans `deploy/proxy-partage/`). Il obtient les certificats HTTPS de tous les domaines et envoie chaque domaine à la bonne plateforme par le réseau Docker `edge`. Sondaa n'ouvre alors aucun port et son Caddy intégré n'est pas lancé.
+
+```
+Internet ──80/443──► edge-caddy (/opt/edge)
+                       ├─ api.sondaa.com, admin.sondaa.com ─► sondaa-api, sondaa-admin (réseau edge)
+                       └─ site-existant.com ─────────────────► nginx du site (son propre réseau Docker)
+```
+
+### Installer Sondaa en mode partagé
+
+```bash
+sudo bash install.sh --proxy-partage
+```
+
+Le mode est choisi d'office quand les ports 80/443 sont déjà pris par un autre programme. Le script :
+- écrit `PROXY_PARTAGE=oui` et `COMPOSE_FILE=docker-compose.yml:docker-compose.proxy-partage.yml` dans `/opt/sondaa/.env`, si bien que toutes les commandes `docker compose --env-file .env …` du dossier suivent ce mode ;
+- prépare `/opt/edge`, crée le réseau `edge` et y installe le site `sondaa.caddy` (domaines de l'API et de la console) ;
+- démarre le Caddy frontal si les ports 80/443 sont libres. Sinon, Sondaa est installé mais pas encore joignable de l'extérieur : faites passer le site existant derrière le Caddy frontal (section suivante) ;
+- ne change pas le fuseau horaire du serveur : les tâches planifiées des autres sites en dépendent.
+
+Commandes du Caddy frontal (`sudo bash /opt/edge/edge.sh …`) :
+
+| Commande | Effet |
+|---|---|
+| `etat` | sites installés, réseaux, état du conteneur, qui tient les ports 80/443 |
+| `site <fichier>.caddy` | ajoute ou remplace un site ; la configuration est vérifiée avant, l'ancienne est gardée en cas d'erreur, rechargement sans coupure |
+| `reseau <réseau>` | relie le Caddy frontal au réseau Docker d'un site existant |
+| `demarrer` | démarre le Caddy frontal, seulement si les ports 80/443 sont libres |
+| `verifier` · `recharger` | contrôle de la configuration · rechargement sans coupure |
+
+Les en-têtes de sécurité de Sondaa vivent alors dans `/opt/edge/sites/sondaa.caddy` : un changement de `deploy/Caddyfile` se reporte dans ce fichier.
+
+### Faire passer un site existant derrière le Caddy frontal
+
+Cas type : un site servi par son propre nginx en conteneur, qui tient les ports 80/443 avec un certificat certbot. Sa configuration nginx ne change pas : Caddy lui transmet le trafic en HTTPS sur le réseau Docker du site. Coupure attendue : moins d'une minute, à faire en heure creuse.
+
+1. **Préparer, sans coupure.** Relevez le réseau et le conteneur du site (`docker network ls`, `docker ps`), puis :
+   ```bash
+   sudo bash /opt/edge/edge.sh reseau <reseau_du_site>
+   sed 's/exemple_nginx/<conteneur_nginx>/; s/exemple.com/<domaine>/g' /opt/edge/modeles/site-existant-https.caddy > /tmp/<site>.caddy
+   sudo bash /opt/edge/edge.sh site /tmp/<site>.caddy
+   ```
+2. **Sauvegarder la configuration du site** : `cp <dossier_du_site>/docker-compose.yml <dossier_du_site>/docker-compose.yml.avant-edge`.
+3. **Bascule.** Dans le `docker-compose.yml` du site, retirez le bloc `ports` (`80:80`, `443:443`) du nginx, puis enchaînez :
+   ```bash
+   cd <dossier_du_site> && docker compose up -d nginx && sudo bash /opt/edge/edge.sh demarrer
+   ```
+4. **Vérifier** : `curl -sI https://<domaine> | head -n 1` doit répondre `200` (ou la redirection habituelle du site), de même pour `https://api.sondaa.com/health`.
+5. **Retour arrière** si quelque chose ne va pas :
+   ```bash
+   cd /opt/edge && docker compose down
+   cd <dossier_du_site> && cp docker-compose.yml.avant-edge docker-compose.yml && docker compose up -d nginx
+   ```
+
+Après la bascule :
+- le certificat public du site est géré par Caddy ; le renouvellement certbot du site ne sert plus et peut être retiré de sa crontab ;
+- le nginx du site voit l'adresse de Caddy : pour journaliser l'adresse des visiteurs, ajoutez dans son bloc `server` `set_real_ip_from 172.16.0.0/12;` et `real_ip_header X-Real-IP;` ;
+- si le site est redéployé par son propre outil, vérifiez que celui-ci ne remet pas les `ports` 80/443.
 
 ## Ce qui a été vérifié, et ce qui reste à valider
 

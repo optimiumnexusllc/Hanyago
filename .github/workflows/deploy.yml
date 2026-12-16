@@ -177,6 +177,7 @@ jobs:
         run: |
           scp -q deploy/docker-compose.prod.yml cible:/opt/sondaa/docker-compose.yml
           scp -q deploy/Caddyfile cible:/opt/sondaa/Caddyfile
+          scp -q deploy/docker-compose.proxy-partage.yml cible:/opt/sondaa/docker-compose.proxy-partage.yml
           scp -q deploy/scripts/*.sh cible:/opt/sondaa/scripts/
           ssh cible 'chmod 750 /opt/sondaa/scripts/*.sh'
       - name: Connexion du serveur au registre (jeton éphémère de ce job)

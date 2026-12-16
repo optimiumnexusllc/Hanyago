@@ -3,6 +3,19 @@
 Les versions les plus récentes en premier. Les chiffres de tests sont ceux obtenus à la date de chaque version.
 
 <details open>
+<summary><b>Proxy partagé : plusieurs plateformes sur un serveur (décembre 2026)</b></summary>
+
+| Domaine | Changement |
+|---|---|
+| Déploiement | `install.sh --proxy-partage` : Sondaa n'ouvre aucun port et passe par un Caddy frontal commun (`/opt/edge`), choisi d'office si 80/443 sont déjà pris |
+| Caddy frontal | `deploy/proxy-partage/edge.sh` : sites ajoutés avec vérification et rechargement sans coupure, réseaux des sites existants, démarrage seulement ports libres |
+| Site existant | Procédure et modèle pour faire passer un nginx qui tient 80/443 derrière le Caddy frontal, avec retour arrière |
+| Serveur | SSH par clé enfin effectif sur Ubuntu (fichier `00-sondaa.conf`, lu avant `50-cloud-init.conf`) ; fuseau horaire d'un serveur partagé laissé tel quel |
+| CI | Fichiers du mode partagé validés (compose et configuration Caddy) |
+
+</details>
+
+<details>
 <summary><b>Sondaa : le nom définitif (décembre 2026)</b></summary>
 
 | Domaine | Changement |
