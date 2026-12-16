@@ -23,7 +23,9 @@ if docker network inspect edge >/dev/null 2>&1 || docker inspect edge-caddy >/de
   echo "✗ Un Caddy frontal existe déjà sur cette machine : ce test ne se lance pas sur un serveur en service" >&2
   rm -rf "$W"; exit 1
 fi
-port_free() { ! (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
+port_free() {
+  if command -v ss >/dev/null; then [[ -z $(ss -Htln "( sport = :$1 )") ]]; else ! (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; fi
+}
 for p in 80 443; do port_free "$p" || { echo "✗ Port $p déjà pris sur cette machine" >&2; rm -rf "$W"; exit 1; }; done
 
 cleanup() {

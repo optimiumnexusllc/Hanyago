@@ -96,6 +96,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      - name: Libérer les ports 80/443 du runner
+        run: |
+          sudo systemctl stop nginx apache2 caddy 2>/dev/null || true
+          sudo ss -Htlpn '( sport = :80 or sport = :443 )' || true
       - name: Test d'intégration de vps
         run: sudo -E bash hebergement/tests/integration.sh
 
