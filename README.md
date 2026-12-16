@@ -86,9 +86,9 @@ Charte claire, lisible en plein soleil ; seul l'écran de démarrage reste fonc�
 <table>
 <tr>
 <td width="20%" align="center"><img src="docs/images/app-client-demarrage.jpg" alt="Démarrage de l'app client"/><br/><sub><b>Démarrage</b> : le S se trace, le soleil se lève</sub></td>
-<td width="20%" align="center"><img src="docs/images/app-client-accueil.jpg" alt="Accueil client"/><br/><sub><b>Accueil</b> : services et « Où allons-nous ? »</sub></td>
+<td width="20%" align="center"><img src="docs/images/app-client-accueil.jpg" alt="Accueil client"/><br/><sub><b>Accueil</b> : course, colis, repas, boutiques et « Où allons-nous ? »</sub></td>
 <td width="20%" align="center"><img src="docs/images/app-client-services.jpg" alt="Services de proximité"/><br/><sub><b>Services</b> : WhatsApp, gaz, cars, fret, école…</sub></td>
-<td width="20%" align="center"><img src="docs/images/app-client-mon-compte.jpg" alt="Mon compte"/><br/><sub><b>Mon compte</b> : tout en un écran</sub></td>
+<td width="20%" align="center"><img src="docs/images/app-client-mon-compte.jpg" alt="Mon compte"/><br/><sub><b>Mon compte</b> : commandes, mon commerce, tout en un écran</sub></td>
 <td width="20%" align="center"><img src="docs/images/app-client-travaillez-comme-chauffeur.jpg" alt="Travaillez comme chauffeur"/><br/><sub><b>Travaillez comme chauffeur</b> : du client au chauffeur</sub></td>
 </tr>
 </table>
@@ -98,6 +98,13 @@ Charte claire, lisible en plein soleil ; seul l'écran de démarrage reste fonc�
 <td width="33%" align="center"><img src="docs/images/app-chauffeur-demarrage.jpg" alt="Démarrage de l'app chauffeur" width="220"/><br/><sub><b>App chauffeur</b> : symbole orangé, pour la distinguer</sub></td>
 <td width="33%" align="center"><img src="docs/images/app-chauffeur-bandeau.jpg" alt="Bandeau chauffeur" width="220"/><br/><sub><b>Bandeau</b> : priorité, gains et courses du jour</sub></td>
 <td width="33%" align="center"><img src="docs/images/app-chauffeur-plus-de-services.jpg" alt="Plus de services chauffeur" width="220"/><br/><sub><b>Plus de services</b> : fret, départs, école, tontine, location-vente</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="docs/images/app-client-vitrine-restaurants.jpg" alt="Repas livrés" width="260"/><br/><sub><b>Repas livrés</b> : ouverts et proches d'abord, préparation, « ouvre à 18:00 »</sub></td>
+<td width="50%" align="center"><img src="docs/images/app-client-plat-options.jpg" alt="Options d'un plat" width="260"/><br/><sub><b>Options d'un plat</b> : taille obligatoire, suppléments, quantité</sub></td>
 </tr>
 </table>
 
