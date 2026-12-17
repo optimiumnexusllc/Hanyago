@@ -37,12 +37,12 @@ Réglées par `prepare-native.sh` ; rien à ajouter à la main.
 | | Android | iOS |
 |---|---|---|
 | Position | position précise et approximative | « pendant l'utilisation » ; chauffeur : aussi en arrière-plan (`UIBackgroundModes` : `location`) |
-| GPS en arrière-plan (chauffeur) | service de premier plan avec notification permanente, **seulement en service** | mode arrière-plan avec l'indicateur bleu, **seulement en service** |
+| GPS en arrière-plan (chauffeur) | service de premier plan avec notification permanente | mode arrière-plan avec l'indicateur bleu |
 | Caméra, photos | caméra (documents, selfie de vérification, photo de marchandise) | caméra et photothèque, avec leur texte d'explication |
 | Notifications | `POST_NOTIFICATIONS` | droit `aps-environment`, `UIBackgroundModes` : `remote-notification` |
 | Réseau | HTTPS seulement (`usesCleartextTraffic="false"`) | HTTPS seulement (règle par défaut d'iOS) |
 
-Hors service, l'app chauffeur n'utilise la position qu'écran allumé : ni notification permanente sur Android, ni suivi en arrière-plan sur iOS.
+Hors service, la position du chauffeur n'est pas envoyée au serveur (sauf suivi d'un transport de fret en cours).
 
 ## 2 bis. Notifications push (Firebase)
 
