@@ -1,9 +1,14 @@
 /// Paramètres fixés à la compilation de chaque marque (white label) :
-///   flutter build apk --flavor sondaa --dart-define=TENANT_SLUG=sondaa-ne --dart-define=API_URL=https://api.sondaa.ne
+///   flutter build apk --flavor sondaa --dart-define=TENANT_SLUG=sondaa-ne --dart-define=API_URL=https://api.sondaa.com
 class Env {
   static const tenantSlug = String.fromEnvironment('TENANT_SLUG', defaultValue: 'sondaa-ne');
   static const apiUrl = String.fromEnvironment('API_URL', defaultValue: 'http://10.0.2.2:3000');
   /// Lien qui ouvre l'app chauffeur de la marque depuis l'app client : <marque>-driver://open
   /// (même construction dans scripts/prepare-native.sh, à partir de TENANT_SLUG)
   static const driverScheme = '$tenantSlug-driver';
+  /// Configuration Firebase de l'app (notifications), sans fichier natif à ajouter au projet :
+  ///   --dart-define=FIREBASE_OPTIONS='{"apiKey":"…","appId":"…","messagingSenderId":"…","projectId":"…"}'
+  /// Ces valeurs ne sont pas secrètes (elles figurent dans toute app publiée). Vide : fichiers natifs
+  /// google-services.json / GoogleService-Info.plist s'ils existent, sinon pas de notifications push.
+  static const firebaseOptions = String.fromEnvironment('FIREBASE_OPTIONS');
 }

@@ -17,7 +17,8 @@ Une API, un back-office, une app client et une app chauffeur, en marque blanche 
   <a href="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/ci.yml/badge.svg?event=pull_request"/></a>
   <a href="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/deploy.yml"><img alt="Déploiement" src="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/deploy.yml/badge.svg"/></a>
   <a href="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/android.yml"><img alt="Android" src="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/android.yml/badge.svg"/></a>
-  <img alt="Tests" src="https://img.shields.io/badge/tests%20e2e-705%20r%C3%A9ussis-2EA44F"/>
+  <a href="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/ios.yml"><img alt="iOS" src="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/ios.yml/badge.svg"/></a>
+  <img alt="Tests" src="https://img.shields.io/badge/tests%20e2e-708%20r%C3%A9ussis-2EA44F"/>
   <img alt="Installation" src="https://img.shields.io/badge/installation-1%20commande-FF8A1F"/>
   <img alt="Pays" src="https://img.shields.io/badge/lancement-Niger-F59E0B"/>
 </p>
@@ -74,10 +75,19 @@ Une API, un back-office, une app client et une app chauffeur, en marque blanche 
 
 ## 📸 Aperçu
 
-<sub>Captures prises le 15 décembre 2026 sur la version actuelle, avec les données de démonstration (voir [Données de démonstration](#données-de-démonstration)).</sub>
+<sub>Captures prises du 15 au 17 décembre 2026 sur la version actuelle, avec les données de démonstration (voir [Données de démonstration](#données-de-démonstration)).</sub>
 
 <p align="center"><img src="docs/images/admin-tableau-de-bord.png" alt="Tableau de bord" width="100%"/></p>
 <p align="center"><i>Tableau de bord en temps réel : courses, volume d'affaires, commission, chauffeurs en ligne, activité sur 14 jours.</i></p>
+
+### Le site sondaa.com
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/site-vitrine-accueil.jpg" alt="Accueil du site"/><br/><sub><b>Accueil</b> : sur le plan de Niamey, la moto, le taxi et le tricycle se relaient sur le trajet commandé pendant qu'un camion et une camionnette circulent.</sub></td>
+<td width="50%"><img src="docs/images/site-vitrine-vehicules.jpg" alt="Véhicules et services"/><br/><sub><b>Véhicules et services</b> : moto, tricycle, taxi, voiture confort, camionnette et camion défilent ; chaque service a son illustration animée.</sub></td>
+</tr>
+</table>
 
 ### Les apps client et chauffeur
 
@@ -192,6 +202,10 @@ Le fond de carte n'apparaît pas dans la capture du suivi (prise sans accès aux
 <tr>
 <td><img src="docs/images/admin-tableau-de-bord-clair.png" alt="Thème clair"/><br/><sub><b>Thème clair</b> : un clic pour basculer, contrastes vérifiés.</sub></td>
 <td><img src="docs/images/admin-connexion.png" alt="Connexion"/><br/><sub><b>Connexion</b> : double authentification (TOTP) pour l'équipe, verrouillage après 5 échecs.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/images/console-equipe.jpg" alt="Équipe"/><br/><sub><b>Équipe</b> : chaque membre avec son rôle (intégré ou personnalisé), sa double authentification, et les actions permises : modifier, bloquer, nouveau mot de passe.</sub></td>
+<td><img src="docs/images/console-roles-permissions.jpg" alt="Rôles et permissions"/><br/><sub><b>Rôles et permissions</b> : 42 permissions par groupe (lecture, modification, sensible) ; personne ne donne une permission qu'il n'a pas.</sub></td>
 </tr>
 </table>
 
@@ -500,7 +514,7 @@ sondaa/
 ├── brand/     Logos, icônes, favicons, images de partage
 ├── docs/      Captures d'écran (régénérées sur les données de démonstration)
 ├── deploy/    Production : install.sh (tout-en-un), compose, Caddy, scripts (déploiement, retour arrière, sauvegardes)
-├── .github/   CI, déploiement continu, surveillance, apps Android, Dependabot
+├── .github/   CI, déploiement continu, surveillance, apps Android et iOS (TestFlight), Dependabot
 ├── Makefile   Raccourcis (make aide)
 ```
 
@@ -611,7 +625,7 @@ La plupart relèvent d'un expert dont l'appel à candidatures et le cahier des c
 - [ ] **SMS** : compte SMS chez un opérateur nigérien ou un agrégateur (Africa's Talking, Twilio) avec un nom d'expéditeur validé.
 - [ ] **Notifications push** : projet Firebase et clé de compte de service à déposer en secret Docker (voir `SECURITY.md`).
 - [ ] **Serveur** : un VPS de 4 Go de RAM suffit au départ. Les sauvegardes de la base et des fichiers téléversés sont automatiques ; il reste à brancher un stockage distant chiffré (`backup-offsite.sh`) et à tester une restauration.
-- [ ] **Stores** : compte Google Play (Android en priorité au Niger), compte Apple Developer, captures et fiches.
+- [ ] **Stores** : compte Google Play (Android en priorité au Niger), compte Apple Developer (la CI envoie les apps iPhone sur TestFlight : voir `mobile/README.md`), captures et fiches, compte d'examen (`STORE_REVIEW_ACCOUNTS`).
 - [ ] **Tarifs** : les tarifs de départ (colis à moto à partir de 500 FCFA, éco à 1 000, confort à 2 000) sont indicatifs. Calibrez-les sur le marché de Niamey.
 - [ ] **Traductions en haoussa et en zarma** : faites traduire `mobile/i18n/haoussa-a-traduire.csv` et `zarma-a-traduire.csv` (59 phrases chacun), puis relire par un second locuteur natif.
 - [ ] **Téléphonie** : numéro voix au Niger chez Africa's Talking ou Twilio pour les appels masqués (vérifiez la couverture des opérateurs nigériens et le prix par minute).
@@ -626,7 +640,7 @@ La plupart relèvent d'un expert dont l'appel à candidatures et le cahier des c
 
 ## 🧪 Tests
 
-`npm run test:e2e` lance **56 tests unitaires** puis **18 suites de bout en bout** sur une vraie base PostgreSQL et un vrai Redis, l'API redémarrée entre chaque suite : **705 vérifications réussies** au 17 décembre 2026. La CI les rejoue à chaque modification, avec l'analyse et les tests des apps Flutter.
+`npm run test:e2e` lance **59 tests unitaires** puis **18 suites de bout en bout** sur une vraie base PostgreSQL et un vrai Redis, l'API redémarrée entre chaque suite : **708 vérifications réussies** au 17 décembre 2026. La CI les rejoue à chaque modification, avec l'analyse et les tests des apps Flutter.
 
 | Suite | Vérif. | Ce qu'elle prouve |
 |---|---:|---|
@@ -641,7 +655,7 @@ La plupart relèvent d'un expert dont l'appel à candidatures et le cahier des c
 | `e2e-v9.js` | 102 | Services de proximité : USSD, SMS, liens WhatsApp, relais, école, convois, cars, colis par car, fret hors réseau, tontine, location-vente |
 | `e2e-auto.js` | 23 | Envois automatiques, plafonds, rapprochement, surveillance des camions silencieux |
 | `e2e-payments.js` | 40 | Paramétrage des paiements : secrets masqués, webhook signé par marque, code marchand de bout en bout, secours, santé |
-| `e2e-audit.js` | 32 | Non-régression de l'audit de sécurité : cloisonnement des marques (aussi parcs et prospects), champs protégés, retraits simultanés, codes bloqués après 5 erreurs, racine de l'API sans détail sensible |
+| `e2e-audit.js` | 35 | Non-régression de l'audit de sécurité : cloisonnement des marques (aussi parcs et prospects), champs protégés, retraits simultanés, codes bloqués après 5 erreurs, racine de l'API sans détail sensible, compte d'examen des boutiques limité à son numéro et sans retrait |
 | `e2e-workflows.js` | 43 | Dossier chauffeur et refus motivés, candidatures partenaires, portail des parcs, webhooks sortants |
 | `e2e-partner-tools.js` | 70 | Code d'invitation des parcs (essais et changements limités), prospects (import, invitation, STOP définitif, rattachement), brouillons créés à la validation, offres de véhicules et contrats aux montants vus par le chauffeur |
 | `e2e-shops.js` | 80 | Restauration et vitrine : brouillon à la validation, menu et options, prix recalculés, pause et horaires, acceptation unique sous concurrence, refus, expiration, livreur lancé à la fin de la préparation, une seule course par commande, code de retrait au comptoir, pas de « passager absent », course perdue relancée, commerce crédité, stock disputé, numéro du client jamais montré, cloisonnement |
@@ -649,7 +663,7 @@ La plupart relèvent d'un expert dont l'appel à candidatures et le cahier des c
 | `e2e-rides.js` | 32 | Voitures autour du client, chauffeur prioritaire, attente au départ, annulation équitable, commandes en chaîne, même compte client et chauffeur |
 | `e2e-niger.js` | 52 | Réglages réels du Niger : pas de moto-taxi ni de moto vers Dosso, aucune espèce, USSD et SMS avec choix du mobile money, colis payé par le destinataire, séquestre, anciens identifiants `hanyago-ne` et `sonda-ne` toujours acceptés |
 
-Les tests unitaires couvrent le classement des chauffeurs, la fiabilité du client, les signatures de webhook, les montants, les envois ambigus, les domaines autorisés, le masquage du journal, le code de connexion WhatsApp, les adresses des webhooks sortants, les codes devinés en parallèle, le dossier chauffeur, les horaires des commerces (plages de nuit, fuseau de la marque) et les options des plats. Pour accélérer le test d'arrêt anormal, lancez l'API avec `LONG_STOP_MINUTES=0.05`.
+Les tests unitaires couvrent le classement des chauffeurs, la fiabilité du client, les signatures de webhook, les montants, les envois ambigus, les domaines autorisés, le masquage du journal, le code de connexion WhatsApp, les adresses des webhooks sortants, les codes devinés en parallèle, le dossier chauffeur, les horaires des commerces (plages de nuit, fuseau de la marque), les options des plats, la permission déclarée sur chaque route de l'équipe et les comptes d'examen des boutiques. Pour accélérer le test d'arrêt anormal, lancez l'API avec `LONG_STOP_MINUTES=0.05`.
 
 ## 🗂️ Historique
 
@@ -666,7 +680,7 @@ Le dossier [`.claude/skills/`](.claude/skills) contient huit guides de travail. 
 | `cloisonnement-multimarque` | marques, rôles, endpoints du back-office |
 | `integrite-argent` | soldes, cagnottes, avances, concurrence |
 | `donnees-personnelles-mali-niger` | APDP (Mali), HAPDP (Niger), notifications |
-| `mobile-flutter-terrain` | apps Android pour le terrain |
+| `mobile-flutter-terrain` | apps Android et iPhone pour le terrain |
 | `exploitation-production` | déploiement, sauvegardes, incidents |
 | `tests-non-regression` | suites de tests, compteurs, preuves |
 
