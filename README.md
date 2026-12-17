@@ -17,7 +17,7 @@ Une API, un back-office, une app client et une app chauffeur, en marque blanche 
   <a href="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/ci.yml/badge.svg?event=pull_request"/></a>
   <a href="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/deploy.yml"><img alt="Déploiement" src="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/deploy.yml/badge.svg"/></a>
   <a href="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/android.yml"><img alt="Android" src="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/android.yml/badge.svg"/></a>
-  <img alt="Tests" src="https://img.shields.io/badge/tests%20e2e-659%20r%C3%A9ussis-2EA44F"/>
+  <img alt="Tests" src="https://img.shields.io/badge/tests%20e2e-704%20r%C3%A9ussis-2EA44F"/>
   <img alt="Installation" src="https://img.shields.io/badge/installation-1%20commande-FF8A1F"/>
   <img alt="Pays" src="https://img.shields.io/badge/lancement-Niger-F59E0B"/>
 </p>
@@ -215,8 +215,8 @@ Le fond de carte n'apparaît pas dans la capture du suivi (prise sans accès aux
 | **Repas et boutiques** | Vitrine des restaurants et boutiques, menus avec options, acceptation par le commerce avec temps de préparation, livreur lancé à la fin de la préparation, paiement à la livraison crédité au commerce (voir [Restauration](#restauration-et-vitrine-des-commerces)) |
 | **Services de proximité** | USSD et SMS, liens de vente WhatsApp, gaz et eau, points relais, transport scolaire, offres de saison, convois, cars et taxis collectifs, colis par car, bourse de fret avec suivi hors réseau, tontine, location-vente, partage des bénéfices (voir [Services de proximité](#services-de-proximité)) |
 | **White label** | Chaque marque a son pays, sa devise, son indicatif, son fuseau, ses langues, ses couleurs, son logo, ses moyens de paiement, sa commission et son support. Les apps lisent leur configuration au démarrage |
-| **Back-office** | Tableau de bord en temps réel, carte en direct, courses, chauffeurs (documents, validation, solde), passagers, paiements, reversements commerçants, services de proximité, tarifs, promos, SOS, marques avec aperçu de l'app, équipe et rôles, journal d'audit |
-| **Sécurité** | JWT avec renouvellement, limite de requêtes sur les OTP, rôles (superadmin, admin, support, gestionnaire de parc), documents privés servis par liens signés et expirants, journal d'audit |
+| **Back-office** | Tableau de bord en temps réel, carte en direct, courses, chauffeurs (documents, validation, solde), passagers, paiements, reversements commerçants, services de proximité, tarifs, promos, SOS, marques avec aperçu de l'app, équipe, rôles personnalisés et matrice des permissions, journal d'audit |
+| **Sécurité** | JWT avec renouvellement, limite de requêtes sur les OTP, rôles intégrés (superadmin, admin, support, gestionnaire de parc) et rôles personnalisés par marque avec 42 permissions vérifiées sur chaque route du back-office, sans escalade possible, documents privés servis par liens signés et expirants, journal d'audit |
 
 ### Recherche de chauffeurs et parcours de course
 
@@ -626,7 +626,7 @@ La plupart relèvent d'un expert dont l'appel à candidatures et le cahier des c
 
 ## 🧪 Tests
 
-`npm run test:e2e` lance **49 tests unitaires** puis **17 suites de bout en bout** sur une vraie base PostgreSQL et un vrai Redis, l'API redémarrée entre chaque suite : **659 vérifications réussies** au 16 décembre 2026. La CI les rejoue à chaque modification, avec l'analyse et les tests des apps Flutter.
+`npm run test:e2e` lance **56 tests unitaires** puis **18 suites de bout en bout** sur une vraie base PostgreSQL et un vrai Redis, l'API redémarrée entre chaque suite : **704 vérifications réussies** au 17 décembre 2026. La CI les rejoue à chaque modification, avec l'analyse et les tests des apps Flutter.
 
 | Suite | Vérif. | Ce qu'elle prouve |
 |---|---:|---|
@@ -645,6 +645,7 @@ La plupart relèvent d'un expert dont l'appel à candidatures et le cahier des c
 | `e2e-workflows.js` | 43 | Dossier chauffeur et refus motivés, candidatures partenaires, portail des parcs, webhooks sortants |
 | `e2e-partner-tools.js` | 70 | Code d'invitation des parcs (essais et changements limités), prospects (import, invitation, STOP définitif, rattachement), brouillons créés à la validation, offres de véhicules et contrats aux montants vus par le chauffeur |
 | `e2e-shops.js` | 80 | Restauration et vitrine : brouillon à la validation, menu et options, prix recalculés, pause et horaires, acceptation unique sous concurrence, refus, expiration, livreur lancé à la fin de la préparation, une seule course par commande, code de retrait au comptoir, pas de « passager absent », course perdue relancée, commerce crédité, stock disputé, numéro du client jamais montré, cloisonnement |
+| `e2e-rbac.js` | 45 | Rôles et permissions de l'équipe : rôles personnalisés par marque, permission vérifiée sur chaque route, refus par défaut, pas d'escalade de droits, effet immédiat d'un changement de rôle, blocage et réinitialisations, cloisonnement, journal sans mot de passe, blocage d'un membre par la liste des clients refusé, création concurrente |
 | `e2e-rides.js` | 32 | Voitures autour du client, chauffeur prioritaire, attente au départ, annulation équitable, commandes en chaîne, même compte client et chauffeur |
 | `e2e-niger.js` | 52 | Réglages réels du Niger : pas de moto-taxi ni de moto vers Dosso, aucune espèce, USSD et SMS avec choix du mobile money, colis payé par le destinataire, séquestre, anciens identifiants `hanyago-ne` et `sonda-ne` toujours acceptés |
 
