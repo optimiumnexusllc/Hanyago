@@ -17,7 +17,7 @@ Une API, un back-office, une app client et une app chauffeur, en marque blanche 
   <a href="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/ci.yml/badge.svg?event=pull_request"/></a>
   <a href="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/deploy.yml"><img alt="Déploiement" src="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/deploy.yml/badge.svg"/></a>
   <a href="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/android.yml"><img alt="Android" src="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/android.yml/badge.svg"/></a>
-  <img alt="Tests" src="https://img.shields.io/badge/tests%20e2e-704%20r%C3%A9ussis-2EA44F"/>
+  <img alt="Tests" src="https://img.shields.io/badge/tests%20e2e-705%20r%C3%A9ussis-2EA44F"/>
   <img alt="Installation" src="https://img.shields.io/badge/installation-1%20commande-FF8A1F"/>
   <img alt="Pays" src="https://img.shields.io/badge/lancement-Niger-F59E0B"/>
 </p>
@@ -626,7 +626,7 @@ La plupart relèvent d'un expert dont l'appel à candidatures et le cahier des c
 
 ## 🧪 Tests
 
-`npm run test:e2e` lance **56 tests unitaires** puis **18 suites de bout en bout** sur une vraie base PostgreSQL et un vrai Redis, l'API redémarrée entre chaque suite : **704 vérifications réussies** au 17 décembre 2026. La CI les rejoue à chaque modification, avec l'analyse et les tests des apps Flutter.
+`npm run test:e2e` lance **56 tests unitaires** puis **18 suites de bout en bout** sur une vraie base PostgreSQL et un vrai Redis, l'API redémarrée entre chaque suite : **705 vérifications réussies** au 17 décembre 2026. La CI les rejoue à chaque modification, avec l'analyse et les tests des apps Flutter.
 
 | Suite | Vérif. | Ce qu'elle prouve |
 |---|---:|---|
@@ -641,7 +641,7 @@ La plupart relèvent d'un expert dont l'appel à candidatures et le cahier des c
 | `e2e-v9.js` | 102 | Services de proximité : USSD, SMS, liens WhatsApp, relais, école, convois, cars, colis par car, fret hors réseau, tontine, location-vente |
 | `e2e-auto.js` | 23 | Envois automatiques, plafonds, rapprochement, surveillance des camions silencieux |
 | `e2e-payments.js` | 40 | Paramétrage des paiements : secrets masqués, webhook signé par marque, code marchand de bout en bout, secours, santé |
-| `e2e-audit.js` | 31 | Non-régression de l'audit de sécurité : cloisonnement des marques (aussi parcs et prospects), champs protégés, retraits simultanés, codes bloqués après 5 erreurs |
+| `e2e-audit.js` | 32 | Non-régression de l'audit de sécurité : cloisonnement des marques (aussi parcs et prospects), champs protégés, retraits simultanés, codes bloqués après 5 erreurs, racine de l'API sans détail sensible |
 | `e2e-workflows.js` | 43 | Dossier chauffeur et refus motivés, candidatures partenaires, portail des parcs, webhooks sortants |
 | `e2e-partner-tools.js` | 70 | Code d'invitation des parcs (essais et changements limités), prospects (import, invitation, STOP définitif, rattachement), brouillons créés à la validation, offres de véhicules et contrats aux montants vus par le chauffeur |
 | `e2e-shops.js` | 80 | Restauration et vitrine : brouillon à la validation, menu et options, prix recalculés, pause et horaires, acceptation unique sous concurrence, refus, expiration, livreur lancé à la fin de la préparation, une seule course par commande, code de retrait au comptoir, pas de « passager absent », course perdue relancée, commerce crédité, stock disputé, numéro du client jamais montré, cloisonnement |
