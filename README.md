@@ -18,7 +18,7 @@ Une API, un back-office, une app client et une app chauffeur, en marque blanche 
   <a href="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/deploy.yml"><img alt="Déploiement" src="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/deploy.yml/badge.svg"/></a>
   <a href="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/android.yml"><img alt="Android" src="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/android.yml/badge.svg"/></a>
   <a href="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/ios.yml"><img alt="iOS" src="https://github.com/optimiumnexusllc/Sondaa/actions/workflows/ios.yml/badge.svg"/></a>
-  <img alt="Tests" src="https://img.shields.io/badge/tests%20e2e-708%20r%C3%A9ussis-2EA44F"/>
+  <img alt="Tests" src="https://img.shields.io/badge/tests%20e2e-746%20r%C3%A9ussis-2EA44F"/>
   <img alt="Installation" src="https://img.shields.io/badge/installation-1%20commande-FF8A1F"/>
   <img alt="Pays" src="https://img.shields.io/badge/lancement-Niger-F59E0B"/>
 </p>
@@ -640,7 +640,7 @@ La plupart relèvent d'un expert dont l'appel à candidatures et le cahier des c
 
 ## 🧪 Tests
 
-`npm run test:e2e` lance **59 tests unitaires** puis **18 suites de bout en bout** sur une vraie base PostgreSQL et un vrai Redis, l'API redémarrée entre chaque suite : **708 vérifications réussies** au 17 décembre 2026. La CI les rejoue à chaque modification, avec l'analyse et les tests des apps Flutter.
+`npm run test:e2e` lance **64 tests unitaires** puis **19 suites de bout en bout** sur une vraie base PostgreSQL et un vrai Redis, l'API redémarrée entre chaque suite : **746 vérifications réussies** au 17 décembre 2026. La CI les rejoue à chaque modification, avec l'analyse et les tests des apps Flutter.
 
 | Suite | Vérif. | Ce qu'elle prouve |
 |---|---:|---|
@@ -662,8 +662,9 @@ La plupart relèvent d'un expert dont l'appel à candidatures et le cahier des c
 | `e2e-rbac.js` | 45 | Rôles et permissions de l'équipe : rôles personnalisés par marque, permission vérifiée sur chaque route, refus par défaut, pas d'escalade de droits, effet immédiat d'un changement de rôle, blocage et réinitialisations, cloisonnement, journal sans mot de passe, blocage d'un membre par la liste des clients refusé, création concurrente |
 | `e2e-rides.js` | 32 | Voitures autour du client, chauffeur prioritaire, attente au départ, annulation équitable, commandes en chaîne, même compte client et chauffeur |
 | `e2e-niger.js` | 52 | Réglages réels du Niger : pas de moto-taxi ni de moto vers Dosso, aucune espèce, USSD et SMS avec choix du mobile money, colis payé par le destinataire, séquestre, anciens identifiants `hanyago-ne` et `sonda-ne` toujours acceptés |
+| `e2e-acces.js` | 38 | Accès à l'API : app absente, trop ancienne ou mauvaise app refusée (426) à la connexion, au renouvellement et sur chaque appel ; chauffeur dans l'app client ; back-office non concerné ; session web bornée à 12 h même renouvelée, jeton d'accès compris ; compte de l'équipe ou d'un parc jamais ouvert par code SMS ; jetons non signés, d'une autre clé, sans émetteur ou d'un autre algorithme refusés ; changement de clé sans déconnexion ; temps réel sans jeton dans l'adresse |
 
-Les tests unitaires couvrent le classement des chauffeurs, la fiabilité du client, les signatures de webhook, les montants, les envois ambigus, les domaines autorisés, le masquage du journal, le code de connexion WhatsApp, les adresses des webhooks sortants, les codes devinés en parallèle, le dossier chauffeur, les horaires des commerces (plages de nuit, fuseau de la marque), les options des plats, la permission déclarée sur chaque route de l'équipe et les comptes d'examen des boutiques. Pour accélérer le test d'arrêt anormal, lancez l'API avec `LONG_STOP_MINUTES=0.05`.
+Les tests unitaires couvrent le classement des chauffeurs, la fiabilité du client, les signatures de webhook, les montants, les envois ambigus, les domaines autorisés, le masquage du journal, le code de connexion WhatsApp, les adresses des webhooks sortants, les codes devinés en parallèle, le dossier chauffeur, les horaires des commerces (plages de nuit, fuseau de la marque), les options des plats, la permission déclarée sur chaque route de l'équipe, les comptes d'examen des boutiques, l'en-tête des apps et les versions minimales, la durée des sessions web et le changement de clé des jetons. Pour accélérer le test d'arrêt anormal, lancez l'API avec `LONG_STOP_MINUTES=0.05`.
 
 ## 🗂️ Historique
 
