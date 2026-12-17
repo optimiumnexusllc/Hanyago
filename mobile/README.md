@@ -7,20 +7,21 @@ mobile/
 └── apps/driver/           App chauffeur
 ```
 
-> **Important** : ce dossier contient le code Dart (`lib/`) et les `pubspec.yaml`. Les dossiers natifs `android/` et `ios/` se génèrent en une commande (étape 1). Ce code n'a pas encore été compilé : faites un premier `flutter analyze` puis un essai sur un téléphone Android avant toute publication.
+> Ce dossier contient le code Dart (`lib/`) et les `pubspec.yaml`. Les projets natifs `android/` et `ios/` ne sont pas versionnés : `scripts/prepare-native.sh` les génère et les règle en une commande (étape 1). La CI compile les deux apps à chaque modification : APK d'essai (workflow **Android**) et compilation iOS sur Mac (workflow **iOS**).
 
-## 1. Générer les projets natifs
+## 1. Préparer les projets natifs
 
 ```bash
-cd mobile/apps/passenger
-flutter create --org ne.sondaa --project-name sondaa_passenger --platforms android,ios .
-flutter pub get
-
-cd ../driver
-flutter create --org ne.sondaa --project-name sondaa_driver --platforms android,ios .
-flutter pub get
+bash mobile/scripts/prepare-native.sh passenger android   # ou ios, ou all
+bash mobile/scripts/prepare-native.sh driver all
 ```
-`flutter create .` conserve le dossier `lib/` existant.
+
+| Plateforme | Ce que fait le script |
+|---|---|
+| Android | projet généré s'il manque, permissions, liens d'appel et de navigation, nom affiché, `minSdk 23`, signature de publication si `android/key.properties` existe |
+| iOS | projet généré s'il manque, identifiant (`ne.sondaa.passenger` / `ne.sondaa.driver`, ou `IOS_BUNDLE_ID`), iPhone seulement, iOS 15 minimum (exigé par Firebase), textes d'autorisation en français (position, caméra, photos), GPS en arrière-plan pour le chauffeur, notifications, lien d'ouverture de l'app chauffeur depuis l'app client, `Podfile` |
+
+Le script est idempotent (on peut le relancer) et conserve `lib/`. Variables utiles : `TENANT_SLUG`, `BRAND_NAME`, `APP_ORG`, `IOS_BUNDLE_ID`, `ALLOW_CLEARTEXT=1` (API locale en http, développement seulement). La compilation iOS demande un Mac avec Xcode ; sans Mac, la CI s'en charge.
 
 ## Sécurité des apps
 
@@ -29,34 +30,31 @@ flutter pub get
 - **Publication** : la construction signée refuse de partir sans clé de signature ni adresse d'API en `https://`.
 - **Tests** : `flutter test` dans `packages/sondaa_core` (montants, statuts, configuration de marque, jetons, bouton principal), lancé par la CI à chaque modification.
 
-## 2. Permissions
+## 2. Autorisations demandées
 
-**Android** : dans `android/app/src/main/AndroidManifest.xml`, avant `<application>` :
-```xml
-<uses-permission android:name="android.permission.INTERNET"/>
-<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
-<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
-<uses-permission android:name="android.permission.CAMERA"/>          <!-- app chauffeur -->
-<uses-permission android:name="android.permission.WAKE_LOCK"/>       <!-- app chauffeur -->
-```
-```xml
-<!-- app chauffeur : GPS en arrière-plan (service de premier plan) et notifications -->
-<uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
-<uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
-<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-```
-Pour le GPS en arrière-plan sur iOS, ajoutez dans `Info.plist` la clé `UIBackgroundModes` avec la valeur `location`, ainsi que `NSLocationAlwaysAndWhenInUseUsageDescription`.
+Réglées par `prepare-native.sh` ; rien à ajouter à la main.
 
-En développement avec une API en `http://`, ajoutez `android:usesCleartextTraffic="true"` sur `<application>`. Retirez-le en production, où l'API est en HTTPS.
+| | Android | iOS |
+|---|---|---|
+| Position | position précise et approximative | « pendant l'utilisation » ; chauffeur : aussi en arrière-plan (`UIBackgroundModes` : `location`) |
+| GPS en arrière-plan (chauffeur) | service de premier plan avec notification permanente, **seulement en service** | mode arrière-plan avec l'indicateur bleu, **seulement en service** |
+| Caméra, photos | caméra (documents, selfie de vérification, photo de marchandise) | caméra et photothèque, avec leur texte d'explication |
+| Notifications | `POST_NOTIFICATIONS` | droit `aps-environment`, `UIBackgroundModes` : `remote-notification` |
+| Réseau | HTTPS seulement (`usesCleartextTraffic="false"`) | HTTPS seulement (règle par défaut d'iOS) |
 
-**iOS** : dans `ios/Runner/Info.plist`, ajoutez `NSLocationWhenInUseUsageDescription` et `NSCameraUsageDescription` (chauffeur), avec une phrase en français.
+Hors service, l'app chauffeur n'utilise la position qu'écran allumé : ni notification permanente sur Android, ni suivi en arrière-plan sur iOS.
 
 ## 2 bis. Notifications push (Firebase)
 
-1. Créez un projet Firebase et ajoutez-y une app Android et une app iOS par application (passager, chauffeur).
-2. Placez `google-services.json` dans `android/app/` et `GoogleService-Info.plist` dans `ios/Runner/`. Suivez la procédure FlutterFire (`flutterfire configure`).
-3. Côté serveur, téléchargez une clé de compte de service (Firebase → Paramètres → Comptes de service) et renseignez `FCM_SERVICE_ACCOUNT_FILE` (chemin du fichier) ou `FCM_SERVICE_ACCOUNT_JSON`.
-4. Android : créez le canal de notification `rides` (importance haute) au démarrage de l'app chauffeur, pour que les offres sonnent.
+1. Créez un projet Firebase et ajoutez-y une app Android et une app iOS par application (client, chauffeur), avec les identifiants ci-dessus.
+2. **iOS** : dans Firebase → Paramètres → Cloud Messaging, déposez une clé APNs (Apple Developer → Keys → « Apple Push Notifications service »).
+3. **Configuration des apps, sans fichier à ajouter au projet** : pour chaque app et plateforme, copiez depuis Firebase les valeurs `apiKey`, `appId`, `messagingSenderId` et `projectId` dans une variable GitHub (Settings → Secrets and variables → Actions → Variables) :
+   - `FIREBASE_ANDROID_PASSENGER`, `FIREBASE_ANDROID_DRIVER`, `FIREBASE_IOS_PASSENGER`, `FIREBASE_IOS_DRIVER` ;
+   - valeur : `{"apiKey":"…","appId":"…","messagingSenderId":"…","projectId":"…"}` (ces valeurs ne sont pas secrètes : elles figurent dans toute app publiée).
+
+   La CI les passe à la compilation (`--dart-define=FIREBASE_OPTIONS=…`). En local, faites de même, ou placez `google-services.json` / `GoogleService-Info.plist` avec `flutterfire configure`.
+4. Côté serveur, téléchargez une clé de compte de service (Firebase → Paramètres → Comptes de service) et déposez-la en secret Docker (voir `SECURITY.md`).
+5. Android : créez le canal de notification `rides` (importance haute) au démarrage de l'app chauffeur, pour que les offres sonnent.
 
 Sans Firebase, les apps fonctionnent : tout passe par le temps réel tant que l'app est ouverte.
 
@@ -65,7 +63,9 @@ Sans Firebase, les apps fonctionnent : tout passe par le temps réel tant que l'
 ```bash
 flutter run --dart-define=TENANT_SLUG=sondaa-ne --dart-define=API_URL=http://10.0.2.2:3000
 ```
-`10.0.2.2` désigne votre ordinateur depuis l'émulateur Android. Sur un vrai téléphone, utilisez l'IP locale de l'ordinateur. En développement, le code OTP est `123456`.
+`10.0.2.2` désigne votre ordinateur depuis l'émulateur Android (sur le simulateur iOS : `http://localhost:3000`). Sur un vrai téléphone, utilisez l'IP locale de l'ordinateur. Préparez alors le projet avec `ALLOW_CLEARTEXT=1`. En développement, le code OTP est `123456`.
+
+Contre le serveur de production : `--dart-define=API_URL=https://api.sondaa.com`. Il faut alors un fournisseur de SMS configuré sur le serveur pour recevoir le code de connexion.
 
 ## 4. Une app par marque (white label)
 
@@ -76,7 +76,7 @@ Quatre éléments doivent être fixés à la compilation : l'**identifiant de ma
 ```bash
 flutter build appbundle --release \
   --dart-define=TENANT_SLUG=sondaa-ne \
-  --dart-define=API_URL=https://api.sondaa.ne
+  --dart-define=API_URL=https://api.sondaa.com
 ```
 
 Pour publier plusieurs marques depuis le même code, créez des *flavors* Android dans `android/app/build.gradle` :
@@ -92,9 +92,29 @@ Ensuite :
 - placez les icônes de chaque marque dans `android/app/src/<flavor>/res/` ;
 - compilez avec `flutter build appbundle --flavor sondaa --dart-define=TENANT_SLUG=sondaa-ne ...`.
 
-## 5. Avant publication
+## 5. Essais et publication
 
-- [ ] `flutter analyze` sans erreur, puis tests sur 2 ou 3 téléphones Android d'entrée de gamme
+### Android
+- **Essais** : à chaque modification, GitHub → Actions → **Android** → dernière exécution → *Artifacts* : APK client et chauffeur, à installer directement (21 jours). Adresse de l'API : variable `API_URL_MOBILE` (par défaut `https://api.sondaa.com`).
+- **Google Play** : tag `mobile-vX.Y.Z` → workflow **Apps mobiles** → AAB signé. Secrets : `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+
+### iPhone (TestFlight puis App Store)
+Une fois :
+1. Compte **Apple Developer** (99 $ par an) au nom de la société.
+2. **App Store Connect → Apps → +** : créez les deux apps avec les identifiants `ne.sondaa.passenger` et `ne.sondaa.driver` (ou les vôtres, en variables `IOS_BUNDLE_PASSENGER` / `IOS_BUNDLE_DRIVER`).
+3. **App Store Connect → Utilisateurs et accès → Intégrations → Clés** : créez une clé d'API avec le rôle **Admin** (la CI crée et renouvelle seule les certificats et profils).
+4. Secrets GitHub : `APPLE_TEAM_ID` (Apple Developer → Membership), `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_KEY` (contenu complet du fichier `.p8`) ; variable `IOS_ENABLED` = `true`.
+
+Ensuite, chaque tag `mobile-vX.Y.Z` construit, signe et envoie les deux apps sur **TestFlight**. Ajoutez vos testeurs dans App Store Connect → TestFlight (jusqu'à 10 000, par e-mail ou lien public).
+
+Pour l'examen d'Apple, préparez :
+- l'explication du GPS en arrière-plan (chauffeur en service, suivi du trajet par le client) et une courte vidéo ;
+- un compte de démonstration avec un code de connexion fixe, ou une note expliquant la connexion par SMS ;
+- la politique de confidentialité (`https://sondaa.com/confidentialite`) et les captures d'écran iPhone 6,9 pouces.
+
+### Avant publication
+
+- [ ] Tests sur 2 ou 3 téléphones Android d'entrée de gamme et sur un iPhone (TestFlight)
 - [ ] Icônes et écran de démarrage de la marque (paquets `flutter_launcher_icons` et `flutter_native_splash`)
 - [ ] Recherche d'adresse : aujourd'hui, on choisit le point sur la carte. Pour une saisie texte, branchez un géocodeur (Google Places, Photon ou Nominatim auto-hébergé)
 - [ ] Tuiles de carte : les serveurs publics d'OpenStreetMap ne sont pas faits pour un usage commercial intensif. Passez à un fournisseur de tuiles (MapTiler, Stadia…) ou à vos propres tuiles

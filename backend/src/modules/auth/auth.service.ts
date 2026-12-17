@@ -46,6 +46,21 @@ export class AuthService implements OnModuleInit {
     };
   }
 
+  /**
+   * Code fixe d'un compte d'examen des boutiques (STORE_REVIEW_ACCOUNTS), sinon undefined.
+   * Format : « +22790000001:482915,+22370000001:193847 » ; une entrée mal formée est ignorée.
+   * Numéro : « + » et 8 à 15 chiffres (ex. "+22790000001") ; code : 6 chiffres (ex. "482915") ;
+   * testeur : https://regex101.com
+   */
+  private reviewCode(phone: string): string | undefined {
+    const raw = this.cfg.get<string>('otp.reviewAccounts') ?? '';
+    const entry = raw
+      .split(',')
+      .map((e) => e.trim().split(':'))
+      .find(([p, c]) => p === phone && /^\+\d{8,15}$/.test(p) && /^\d{6}$/.test(c ?? ''));
+    return entry?.[1];
+  }
+
   async requestOtp(slug: string, rawPhone: string, channel?: 'sms' | 'whatsapp') {
     const tenant = await this.tenants.bySlug(slug);
     const phone = this.phone(rawPhone, tenant.phonePrefix);
@@ -63,7 +78,9 @@ export class AuthService implements OnModuleInit {
     if (lastHour >= 5) throw new BadRequestException('Trop de demandes pour ce numéro, réessayez dans une heure');
 
     const fixed = this.cfg.get<string>('env') !== 'production' ? this.cfg.get<string>('otp.devFixedCode') : undefined;
-    const code = fixed ?? String(randomInt(0, 1_000_000)).padStart(6, '0');
+    // compte d'examen d'Apple ou de Google : code fixe connu de l'examinateur, rien n'est envoyé
+    const review = this.reviewCode(phone);
+    const code = review ?? fixed ?? String(randomInt(0, 1_000_000)).padStart(6, '0');
     await this.otps.save(
       this.otps.create({
         phone,
@@ -72,6 +89,7 @@ export class AuthService implements OnModuleInit {
         expiresAt: new Date(Date.now() + this.cfg.get<number>('otp.ttlSeconds')! * 1000),
       }),
     );
+    if (review) return { phone, expiresIn: this.cfg.get<number>('otp.ttlSeconds'), channel: 'sms' };
     const sentBy = await this.notifications.sendOtp(phone, code, `${tenant.branding.appName} : votre code est ${code}. Ne le partagez avec personne.`, channel === 'whatsapp');
     return { phone, expiresIn: this.cfg.get<number>('otp.ttlSeconds'), channel: sentBy };
   }
