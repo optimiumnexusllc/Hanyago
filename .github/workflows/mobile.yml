@@ -11,6 +11,7 @@
 #   - iOS, variable IOS_ENABLED=true et secrets : APPLE_TEAM_ID, APP_STORE_CONNECT_KEY_ID,
 #     APP_STORE_CONNECT_ISSUER_ID, APP_STORE_CONNECT_KEY (contenu du fichier AuthKey_XXXX.p8, rôle Admin)
 #     ; les deux apps créées au préalable dans App Store Connect (identifiants IOS_BUNDLE_*)
+#     ; au moins un iPhone enregistré dans le compte Apple Developer (la signature automatique en a besoin)
 name: Apps mobiles
 
 on:
@@ -20,6 +21,11 @@ on:
 
 permissions:
   contents: read
+
+# bash -eo pipefail : une commande qui échoue au milieu d'un tube fait échouer l'étape
+defaults:
+  run:
+    shell: bash
 
 jobs:
   android:
@@ -56,7 +62,7 @@ jobs:
         id: v
         run: |
           name=${GITHUB_REF_NAME#mobile-v}; [[ $name =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || name=0.0.0
-          echo "name=$name" >> "$GITHUB_OUTPUT"; echo "code=${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"; echo "code=$(( ${{ github.run_number }} * 10 + ${{ github.run_attempt }} ))" >> "$GITHUB_OUTPUT"
       - name: Clé de signature
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -106,13 +112,15 @@ jobs:
       TENANT_SLUG: ${{ vars.TENANT_SLUG || 'sondaa-ne' }}
       FIREBASE_OPTIONS: ${{ vars[matrix.firebase] }}
       IOS_BUNDLE_ID: ${{ vars[matrix.bundle] }}
-      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-      ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-      ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
     steps:
       - uses: actions/checkout@v7
-      - name: Prérequis (API en HTTPS, compte Apple)
+      - name: Prérequis (tag de version, API en HTTPS, compte Apple)
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
         run: |
+          [[ $GITHUB_REF_NAME =~ ^mobile-v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Envoi sur TestFlight seulement depuis un tag mobile-vX.Y.Z (numéro de version)"; exit 1; }
           [[ $API_URL == https://* ]] || { echo "::error::Variable API_URL_MOBILE absente ou pas en https:// : publication refusée"; exit 1; }
           for v in TEAM_ID ASC_KEY_ID ASC_ISSUER_ID; do
             [[ -n ${!v} ]] || { echo "::error::Secret manquant pour iOS : $v (voir l'en-tête de ce fichier)"; exit 1; }
@@ -125,15 +133,17 @@ jobs:
         with: { channel: stable, cache: true }
       - name: Projet iOS (identifiant, autorisations, notifications, iOS 15)
         working-directory: .
+        # « all » : le projet Android aussi, pour que les icônes (déclarées pour les deux) se génèrent
         run: bash mobile/scripts/prepare-native.sh ${{ matrix.app }} all
       - name: Numéro de version
         id: v
         run: |
           name=${GITHUB_REF_NAME#mobile-v}; [[ $name =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || name=0.0.0
-          echo "name=$name" >> "$GITHUB_OUTPUT"; echo "code=${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"; echo "code=$(( ${{ github.run_number }} * 10 + ${{ github.run_attempt }} ))" >> "$GITHUB_OUTPUT"
       - name: Clé App Store Connect
         env:
           ASC_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
         run: |
           [[ -n $ASC_KEY ]] || { echo "::error::Secret APP_STORE_CONNECT_KEY manquant"; exit 1; }
           umask 077
@@ -145,16 +155,25 @@ jobs:
             --build-name "${{ steps.v.outputs.name }}" --build-number "${{ steps.v.outputs.code }}" \
             --dart-define=API_URL="$API_URL" --dart-define=TENANT_SLUG="$TENANT_SLUG" --dart-define=FIREBASE_OPTIONS="$FIREBASE_OPTIONS"
       - name: Archive signée (certificats gérés par Apple)
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
         run: |
+          mkdir -p "$RUNNER_TEMP/journaux"
           xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Runner.xcarchive" \
             -allowProvisioningUpdates \
             -authenticationKeyPath "$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8" \
             -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
-            archive | tail -n 40
-          test -d "$RUNNER_TEMP/Runner.xcarchive"
+            archive > "$RUNNER_TEMP/journaux/archive.log" 2>&1 || { tail -n 80 "$RUNNER_TEMP/journaux/archive.log"; exit 1; }
+          grep -q "ARCHIVE SUCCEEDED" "$RUNNER_TEMP/journaux/archive.log" && test -d "$RUNNER_TEMP/Runner.xcarchive"
       - name: Envoi sur TestFlight
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
         run: |
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
@@ -172,11 +191,22 @@ jobs:
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
             -allowProvisioningUpdates \
             -authenticationKeyPath "$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" | tail -n 40
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            > "$RUNNER_TEMP/journaux/envoi.log" 2>&1 || { tail -n 80 "$RUNNER_TEMP/journaux/envoi.log"; exit 1; }
+          # l'export avec destination « upload » n'est réussi que si Apple a reçu l'archive
+          grep -qE "EXPORT SUCCEEDED|Upload succeeded" "$RUNNER_TEMP/journaux/envoi.log" || { tail -n 80 "$RUNNER_TEMP/journaux/envoi.log"; echo "::error::Envoi sur TestFlight non confirmé"; exit 1; }
       - name: Nettoyage de la clé
         if: always()
         working-directory: .
         run: rm -f "$RUNNER_TEMP/AuthKey_"*.p8
+      - name: Journaux Xcode
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-${{ matrix.app }}-journaux
+          path: ${{ runner.temp }}/journaux/
+          retention-days: 14
+          if-no-files-found: ignore
       - name: Résumé
         run: |
           {

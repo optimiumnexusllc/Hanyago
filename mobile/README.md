@@ -103,13 +103,14 @@ Une fois :
 1. Compte **Apple Developer** (99 $ par an) au nom de la société.
 2. **App Store Connect → Apps → +** : créez les deux apps avec les identifiants `ne.sondaa.passenger` et `ne.sondaa.driver` (ou les vôtres, en variables `IOS_BUNDLE_PASSENGER` / `IOS_BUNDLE_DRIVER`).
 3. **App Store Connect → Utilisateurs et accès → Intégrations → Clés** : créez une clé d'API avec le rôle **Admin** (la CI crée et renouvelle seule les certificats et profils).
-4. Secrets GitHub : `APPLE_TEAM_ID` (Apple Developer → Membership), `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_KEY` (contenu complet du fichier `.p8`) ; variable `IOS_ENABLED` = `true`.
+4. **Apple Developer → Devices** : enregistrez au moins un iPhone (le vôtre) ; la signature automatique en a besoin pour préparer l'archive.
+5. Secrets GitHub : `APPLE_TEAM_ID` (Apple Developer → Membership), `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_KEY` (contenu complet du fichier `.p8`) ; variable `IOS_ENABLED` = `true`.
 
-Ensuite, chaque tag `mobile-vX.Y.Z` construit, signe et envoie les deux apps sur **TestFlight**. Ajoutez vos testeurs dans App Store Connect → TestFlight (jusqu'à 10 000, par e-mail ou lien public).
+Ensuite, chaque tag `mobile-vX.Y.Z` construit, signe et envoie les deux apps sur **TestFlight** (l'envoi n'est accepté que depuis un tag ; les journaux Xcode sont joints à l'exécution). Ajoutez vos testeurs dans App Store Connect → TestFlight (jusqu'à 10 000, par e-mail ou lien public).
 
 Pour l'examen d'Apple, préparez :
 - l'explication du GPS en arrière-plan (chauffeur en service, suivi du trajet par le client) et une courte vidéo ;
-- un compte de démonstration avec un code de connexion fixe, ou une note expliquant la connexion par SMS ;
+- un compte de démonstration : sur le serveur, `STORE_REVIEW_ACCOUNTS=+227XXXXXXXX:<6 chiffres au hasard>` dans `backend.env` (connexion sans SMS avec ce code fixe, retraits refusés, chaque connexion journalisée) ; validez dans la console la fiche chauffeur de ce numéro pour que l'examinateur puisse passer en service ;
 - la politique de confidentialité (`https://sondaa.com/confidentialite`) et les captures d'écran iPhone 6,9 pouces.
 
 ### Avant publication

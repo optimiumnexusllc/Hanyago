@@ -15,6 +15,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash
+
 concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
@@ -40,6 +44,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with: { channel: stable, cache: true }
       - name: Projet iOS (identifiant, autorisations, notifications, iOS 15)
+        # « all » : le projet Android aussi, pour que les icônes (déclarées pour les deux) se génèrent
         run: bash mobile/scripts/prepare-native.sh ${{ matrix.app }} all
       - name: Réglages vérifiés
         working-directory: mobile/apps/${{ matrix.app }}/ios

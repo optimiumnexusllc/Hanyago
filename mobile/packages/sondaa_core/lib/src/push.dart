@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:firebase_core/firebase_core.dart';
@@ -34,18 +35,42 @@ class PushService {
       await (options == null ? Firebase.initializeApp() : Firebase.initializeApp(options: options));
       final fm = FirebaseMessaging.instance;
       await fm.requestPermission(alert: true, sound: true, badge: true);
-      final token = await fm.getToken();
-      if (token != null && Api.I.isLoggedIn) await Api.I.patch('/auth/me', {'pushToken': token});
-      fm.onTokenRefresh.listen((t) {
-        if (Api.I.isLoggedIn) Api.I.patch('/auth/me', {'pushToken': t});
-      });
-      // notification touchée : ouvrir l'écran concerné
+      // écouteurs branchés d'abord : un jeton pas encore prêt ne doit pas les empêcher
+      fm.onTokenRefresh.listen(_sendToken);
       FirebaseMessaging.onMessageOpenedApp.listen((m) => onOpen?.call(m.data));
       final initial = await fm.getInitialMessage();
       if (initial != null) onOpen?.call(initial.data);
       _ready = true;
+      unawaited(_firstToken(fm));
     } catch (e) {
       debugPrint('Push non configuré : $e');
     }
+  }
+
+  /// Sur iOS, le jeton Firebase n'existe qu'après le jeton APNs, souvent quelques secondes
+  /// après le premier lancement : on l'attend avant de demander le jeton Firebase.
+  static Future<void> _firstToken(FirebaseMessaging fm) async {
+    try {
+      if (defaultTargetPlatform == TargetPlatform.iOS) {
+        for (var i = 0; i < _apnsTries && await fm.getAPNSToken() == null; i++) {
+          await Future<void>.delayed(_apnsWait);
+        }
+      }
+      final token = await fm.getToken();
+      if (token != null) await _sendToken(token);
+    } catch (e) {
+      // jeton indisponible pour l'instant : onTokenRefresh l'enverra dès qu'il arrive
+      debugPrint('Jeton de notification en attente : $e');
+    }
+  }
+
+  static const _apnsTries = 10;
+  static const _apnsWait = Duration(seconds: 2);
+
+  static Future<void> _sendToken(String token) async {
+    if (!Api.I.isLoggedIn) return;
+    try {
+      await Api.I.patch('/auth/me', {'pushToken': token});
+    } catch (_) {/* réseau : nouvel essai au prochain lancement ou rafraîchissement */}
   }
 }

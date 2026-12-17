@@ -8,7 +8,7 @@
   notifications, lien d'ouverture de l'app chauffeur, chiffrement standard déclaré (pas de formulaire export)
 - project.pbxproj : identifiant de l'app, iPhone seulement, iOS 15 minimum, droits (notifications)
 - Runner.entitlements : notifications (aps-environment)
-- Podfile : iOS 15 minimum pour toutes les dépendances (Firebase l'exige)
+- Podfile : seulement s'il existe (Flutter passe par Swift Package Manager), iOS 15 minimum
 """
 import argparse
 import plistlib
@@ -23,11 +23,10 @@ TEXTS = {
         'passenger': "Votre position sert à trouver le chauffeur le plus proche et à fixer le point de départ.",
         'driver': "Votre position sert à vous proposer les courses proches et à guider le client jusqu'à vous.",
     },
-    'location_always': "Pendant une course ou une livraison, votre position continue d'être envoyée écran éteint, "
-                       "pour que le client et l'équipe suivent le trajet. Elle n'est plus suivie quand vous êtes hors service.",
+    'location_always': "En service et pendant un transport, votre position continue d'être envoyée écran éteint, "
+                       "pour recevoir des courses et pour que le client et l'équipe suivent le trajet. Hors service, elle n'est pas envoyée.",
     'camera': "L'appareil photo sert à photographier vos documents, la marchandise ou à vérifier votre identité.",
     'photos': "Vos photos ne servent qu'à joindre un document ou une image que vous choisissez.",
-    'microphone': "Le micro n'est pas utilisé ; cette autorisation n'est jamais demandée.",
 }
 
 
@@ -39,7 +38,7 @@ def edit_plist(path: Path, app: str, label: str, scheme: str, cleartext: bool) -
     p['NSLocationWhenInUseUsageDescription'] = TEXTS['location_when_in_use'][app]
     p['NSCameraUsageDescription'] = TEXTS['camera']
     p['NSPhotoLibraryUsageDescription'] = TEXTS['photos']
-    p['NSMicrophoneUsageDescription'] = TEXTS['microphone']
+    p.pop('NSMicrophoneUsageDescription', None)
     # HTTPS seulement : chiffrement standard, exempté de déclaration d'export
     p['ITSAppUsesNonExemptEncryption'] = False
     modes = ['remote-notification']
@@ -47,19 +46,22 @@ def edit_plist(path: Path, app: str, label: str, scheme: str, cleartext: bool) -
         p['NSLocationAlwaysAndWhenInUseUsageDescription'] = TEXTS['location_always']
         p['NSLocationAlwaysUsageDescription'] = TEXTS['location_always']
         modes = ['location', 'remote-notification']
-        # l'app client ouvre l'app chauffeur par <marque>-driver://open
-        types = [t for t in p.get('CFBundleURLTypes', []) if scheme not in t.get('CFBundleURLSchemes', [])]
+        # l'app client ouvre l'app chauffeur par <marque>-driver://open ; le lien d'une autre marque
+        # (préparation précédente) est retiré
+        types = [t for t in p.get('CFBundleURLTypes', []) if not str(t.get('CFBundleURLName', '')).endswith('-driver.open')]
         types.append({'CFBundleURLName': f'{scheme}.open', 'CFBundleURLSchemes': [scheme]})
         p['CFBundleURLTypes'] = types
     else:
-        # pouvoir savoir si l'app chauffeur est installée avant de l'ouvrir
-        queried = set(p.get('LSApplicationQueriesSchemes', []))
+        # pouvoir savoir si l'app chauffeur de la marque est installée avant de l'ouvrir
+        queried = {q for q in p.get('LSApplicationQueriesSchemes', []) if not q.endswith('-driver')}
         queried.add(scheme)
         p['LSApplicationQueriesSchemes'] = sorted(queried)
+    # le lien ouvre seulement l'app : Flutter n'en fait pas une route (comme sur Android)
+    p['FlutterDeepLinkingEnabled'] = False
     p['UIBackgroundModes'] = sorted(set(p.get('UIBackgroundModes', [])) | set(modes))
     if cleartext:
-        # développement seulement : API locale en http
-        p['NSAppTransportSecurity'] = {'NSAllowsArbitraryLoads': True}
+        # développement seulement : API sur le réseau local en http (ex. http://192.168.1.10:3000)
+        p['NSAppTransportSecurity'] = {'NSAllowsLocalNetworking': True}
     else:
         p.pop('NSAppTransportSecurity', None)
     with path.open('wb') as f:
@@ -94,61 +96,15 @@ def write_entitlements(path: Path) -> None:
         plistlib.dump({'aps-environment': 'development'}, f)
 
 
-PODFILE = f"""# Créé par mobile/scripts/prepare-ios.py (modèle Flutter, iOS {IOS_MIN} minimum pour Firebase)
-platform :ios, '{IOS_MIN}'
-ENV['COCOAPODS_DISABLE_STATS'] = 'true'
-
-project 'Runner', {{
-  'Debug' => :debug,
-  'Profile' => :release,
-  'Release' => :release,
-}}
-
-def flutter_root
-  generated_xcode_build_settings_path = File.expand_path(File.join('..', 'Flutter', 'Generated.xcconfig'), __FILE__)
-  unless File.exist?(generated_xcode_build_settings_path)
-    raise "#{{generated_xcode_build_settings_path}} must exist. If you're running pod install manually, make sure flutter pub get is executed first"
-  end
-
-  File.foreach(generated_xcode_build_settings_path) do |line|
-    matches = line.match(/FLUTTER_ROOT\\=(.*)/)
-    return matches[1].strip if matches
-  end
-  raise "FLUTTER_ROOT not found in #{{generated_xcode_build_settings_path}}. Try deleting Generated.xcconfig, then run flutter pub get"
-end
-
-require File.expand_path(File.join('packages', 'flutter_tools', 'bin', 'podhelper'), flutter_root)
-
-flutter_ios_podfile_setup
-
-target 'Runner' do
-  use_frameworks!
-
-  flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
-  target 'RunnerTests' do
-    inherit! :search_paths
-  end
-end
-
-post_install do |installer|
-  installer.pods_project.targets.each do |target|
-    flutter_additional_ios_build_settings(target)
-    target.build_configurations.each do |config|
-      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '{IOS_MIN}'
-    end
-  end
-end
-"""
-
-
 def write_podfile(path: Path) -> None:
-    if path.exists():
-        s = path.read_text(encoding='utf-8')
-        # ex. "# platform :ios, '13.0'" ou "platform :ios, '12.0'"
-        s = re.sub(r"^#?\s*platform :ios, '[0-9.]+'", f"platform :ios, '{IOS_MIN}'", s, flags=re.M)
-        path.write_text(s, encoding='utf-8')
-    else:
-        path.write_text(PODFILE, encoding='utf-8')
+    # Swift Package Manager (par défaut avec Flutter) : pas de Podfile, rien à faire ;
+    # si un plugin en fait créer un par Flutter, on aligne sa version minimale d'iOS
+    if not path.exists():
+        return
+    s = path.read_text(encoding='utf-8')
+    # ex. "# platform :ios, '13.0'" ou "platform :ios, '12.0'"
+    s = re.sub(r"^#?\s*platform :ios, '[0-9.]+'", f"platform :ios, '{IOS_MIN}'", s, flags=re.M)
+    path.write_text(s, encoding='utf-8')
 
 
 def main() -> None:

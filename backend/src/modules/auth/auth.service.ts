@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable, OnModuleInit, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, OnModuleInit, UnauthorizedException, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -10,6 +10,7 @@ import { MoreThan, Repository } from 'typeorm';
 import { AuthUser } from '../../common/auth';
 import { normalizePhone } from '../../common/util';
 import { Driver, OtpCode, User, UserRole } from '../../database/entities';
+import { isReviewPhone, reviewCodeFor } from '../../common/review-accounts';
 import { NotificationsService } from '../notifications/notifications.service';
 import { GrowthService } from '../growth/growth.service';
 import { InjectRedis } from '../geo/redis.provider';
@@ -46,21 +47,6 @@ export class AuthService implements OnModuleInit {
     };
   }
 
-  /**
-   * Code fixe d'un compte d'examen des boutiques (STORE_REVIEW_ACCOUNTS), sinon undefined.
-   * Format : « +22790000001:482915,+22370000001:193847 » ; une entrée mal formée est ignorée.
-   * Numéro : « + » et 8 à 15 chiffres (ex. "+22790000001") ; code : 6 chiffres (ex. "482915") ;
-   * testeur : https://regex101.com
-   */
-  private reviewCode(phone: string): string | undefined {
-    const raw = this.cfg.get<string>('otp.reviewAccounts') ?? '';
-    const entry = raw
-      .split(',')
-      .map((e) => e.trim().split(':'))
-      .find(([p, c]) => p === phone && /^\+\d{8,15}$/.test(p) && /^\d{6}$/.test(c ?? ''));
-    return entry?.[1];
-  }
-
   async requestOtp(slug: string, rawPhone: string, channel?: 'sms' | 'whatsapp') {
     const tenant = await this.tenants.bySlug(slug);
     const phone = this.phone(rawPhone, tenant.phonePrefix);
@@ -79,7 +65,7 @@ export class AuthService implements OnModuleInit {
 
     const fixed = this.cfg.get<string>('env') !== 'production' ? this.cfg.get<string>('otp.devFixedCode') : undefined;
     // compte d'examen d'Apple ou de Google : code fixe connu de l'examinateur, rien n'est envoyé
-    const review = this.reviewCode(phone);
+    const review = reviewCodeFor(this.cfg.get<string>('otp.reviewAccounts'), phone);
     const code = review ?? fixed ?? String(randomInt(0, 1_000_000)).padStart(6, '0');
     await this.otps.save(
       this.otps.create({
@@ -110,6 +96,10 @@ export class AuthService implements OnModuleInit {
     }
     otp.used = true;
     await this.otps.save(otp);
+    if (isReviewPhone(this.cfg.get<string>('otp.reviewAccounts'), phone)) {
+      // trace de chaque connexion d'un examinateur (Apple, Google), sans le numéro complet
+      new Logger('Auth').warn(`Connexion d'un compte d'examen des boutiques (${app}, …${phone.slice(-4)}, marque ${tenant.slug})`);
+    }
 
     let user = await this.users.findOne({ where: { tenantId: tenant.id, phone } });
     const isNew = !user;

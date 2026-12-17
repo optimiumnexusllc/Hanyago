@@ -130,13 +130,6 @@ class _DriverHomeState extends State<DriverHome> {
     } catch (_) {}
   }
 
-  /// Relance le GPS après un passage en service ou hors service (réglages d'arrière-plan différents)
-  Future<void> _restartGps() async {
-    await _gps?.cancel();
-    _gps = null;
-    if (mounted) await _startGps();
-  }
-
   Future<void> _startGps() async {
     var perm = await Geolocator.checkPermission();
     if (perm == LocationPermission.denied) perm = await Geolocator.requestPermission();
@@ -144,31 +137,27 @@ class _DriverHomeState extends State<DriverHome> {
       if (mounted) toast(context, 'La localisation est indispensable pour recevoir des courses.');
       return;
     }
-    // En service seulement : Android garde le GPS par un service de premier plan (notification permanente),
-    // iOS par le mode arrière-plan (indicateur bleu), pour que la position continue quand le chauffeur
-    // passe sur WhatsApp ou Maps. Hors service : position à l'écran seulement, rien en arrière-plan.
-    final background = _online;
+    // Android : service de premier plan (notification permanente) pour que le GPS
+    // continue quand le chauffeur passe sur WhatsApp ou Maps ; iOS : mode arrière-plan.
     final LocationSettings settings = switch (defaultTargetPlatform) {
       TargetPlatform.android => AndroidSettings(
           accuracy: LocationAccuracy.high,
           distanceFilter: 15,
           intervalDuration: const Duration(seconds: 5),
-          foregroundNotificationConfig: background
-              ? ForegroundNotificationConfig(
-                  notificationTitle: '${c.branding.appName} Chauffeur',
-                  notificationText: 'Localisation active : vous pouvez recevoir des courses',
-                  enableWakeLock: true,
-                  setOngoing: true,
-                )
-              : null,
+          foregroundNotificationConfig: ForegroundNotificationConfig(
+            notificationTitle: '${c.branding.appName} Chauffeur',
+            notificationText: 'Localisation active : vous pouvez recevoir des courses',
+            enableWakeLock: true,
+            setOngoing: true,
+          ),
         ),
       TargetPlatform.iOS => AppleSettings(
           accuracy: LocationAccuracy.high,
           distanceFilter: 15,
           activityType: ActivityType.automotiveNavigation,
-          pauseLocationUpdatesAutomatically: !background,
-          allowBackgroundLocationUpdates: background,
-          showBackgroundLocationIndicator: background,
+          pauseLocationUpdatesAutomatically: false,
+          allowBackgroundLocationUpdates: true,
+          showBackgroundLocationIndicator: true,
         ),
       _ => const LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: 15),
     };
@@ -228,7 +217,6 @@ class _DriverHomeState extends State<DriverHome> {
     } else if (name == 'driver:offline') {
       WakelockPlus.disable();
       setState(() => _online = false);
-      _restartGps();
       toast(context, 'Vous avez été mis hors ligne : position GPS non reçue depuis 10 minutes.');
     } else if (name == 'tip:received') {
       toast(context, 'Pourboire reçu : ${formatMoney(data['amount'], c.currency)} 🎉');
@@ -276,7 +264,6 @@ class _DriverHomeState extends State<DriverHome> {
         WakelockPlus.enable();
       }
       setState(() => _online = !_online);
-      await _restartGps();
     } on ApiException catch (e) {
       final code = e.body?['code'];
       if (code == 'SELFIE_REQUIRED' && mounted) {

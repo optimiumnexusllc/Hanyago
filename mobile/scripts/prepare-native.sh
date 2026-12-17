@@ -8,7 +8,7 @@
 # iOS (voir prepare-ios.py) :
 # - génère ios/ s'il manque, identifiant de l'app, iPhone seulement, iOS 15 minimum (Firebase)
 # - textes d'autorisation (position, caméra, photos), GPS en arrière-plan pour le chauffeur,
-#   notifications, lien d'ouverture de l'app chauffeur, Podfile
+#   notifications, lien d'ouverture de l'app chauffeur (dépendances par Swift Package Manager)
 # Variables : APP_ORG (défaut ne.sondaa), APP_LABEL (défaut « Sondaa » / « Sondaa Chauffeur »),
 #   IOS_BUNDLE_ID (défaut <APP_ORG>.passenger / <APP_ORG>.driver),
 #   ALLOW_CLEARTEXT=1 pour autoriser une API locale en http (développement seulement)
@@ -156,8 +156,9 @@ if [[ $PLATFORM != android ]]; then
   BUNDLE_ID=${IOS_BUNDLE_ID:-$ORG.$APP}
   # identifiant Apple : lettres, chiffres, points et tirets (ex. "ne.sondaa.driver") ; testeur : https://regex101.com
   [[ $BUNDLE_ID =~ ^[A-Za-z][A-Za-z0-9-]*(\.[A-Za-z0-9-]+)+$ ]] || { echo "Identifiant iOS invalide : $BUNDLE_ID" >&2; exit 2; }
-  python3 "$ROOT/scripts/prepare-ios.py" --app "$APP" --label "$LABEL" --bundle-id "$BUNDLE_ID" \
-    --driver-scheme "$DRIVER_SCHEME" ${ALLOW_CLEARTEXT:+--allow-cleartext} ios
+  IOS_ARGS=(--app "$APP" --label "$LABEL" --bundle-id "$BUNDLE_ID" --driver-scheme "$DRIVER_SCHEME")
+  [[ ${ALLOW_CLEARTEXT:-} == 1 ]] && IOS_ARGS+=(--allow-cleartext)
+  python3 "$ROOT/scripts/prepare-ios.py" "${IOS_ARGS[@]}" ios
 fi
 
 flutter pub get >/dev/null
